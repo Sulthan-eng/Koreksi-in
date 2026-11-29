@@ -261,7 +261,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-56"
                 >
                   Peserta Didik
                 </th>
