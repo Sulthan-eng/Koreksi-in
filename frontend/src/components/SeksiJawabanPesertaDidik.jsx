@@ -725,14 +725,14 @@ function SeksiJawabanPesertaDidik({
                     <th
                       role="columnheader"
                       scope="col"
-                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-56"
+                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
                     >
                       Peserta Didik
                     </th>
                     <th
                       role="columnheader"
                       scope="col"
-                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-40"
+                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
                     >
                       Status
                     </th>
@@ -765,7 +765,7 @@ function SeksiJawabanPesertaDidik({
                           <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
                             Peserta Didik
                           </span>
-                          <span className="wrap-anywhere lg:block lg:max-w-48 text-teks">
+                          <span className="wrap-anywhere text-teks">
                             {fileJawaban.nama_peserta_didik}
                           </span>
                           {fileJawaban.status_proses === "gagal" &&

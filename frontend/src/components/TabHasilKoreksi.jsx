@@ -261,7 +261,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-56"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
                 >
                   Peserta Didik
                 </th>
@@ -333,7 +333,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                       <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
                         Peserta Didik
                       </span>
-                      <span className="wrap-anywhere lg:block lg:max-w-48 text-teks">
+                      <span className="wrap-anywhere text-teks">
                         {item.nama_peserta_didik}
                       </span>
                     </td>
