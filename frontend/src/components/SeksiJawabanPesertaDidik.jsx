@@ -765,7 +765,7 @@ function SeksiJawabanPesertaDidik({
                           <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
                             Peserta Didik
                           </span>
-                          <span className="text-teks">
+                          <span className="wrap-anywhere lg:block lg:max-w-48 text-teks">
                             {fileJawaban.nama_peserta_didik}
                           </span>
                           {fileJawaban.status_proses === "gagal" &&

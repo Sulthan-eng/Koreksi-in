@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, Pencil } from "lucide-react";
+import { BadgeCheck, ChevronDown, Pencil } from "lucide-react";
 import * as batchApi from "../api/batch.js";
 import { PESAN_KODE } from "../api/pesan.js";
 import { rapikanTeksOcr, teksUntukDisimpan } from "../lib/teksOcr.js";
@@ -228,21 +228,27 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
   return (
     <div>
       {daftarSoal.length > 0 && (
-        <select
-          aria-label="Soal"
-          disabled={idKoreksiDiedit !== null}
-          value={noSoalDipilih ?? ""}
-          onChange={(peristiwa) =>
-            setNoSoalDipilih(Number(peristiwa.target.value))
-          }
-          className="mb-4 h-11 w-fit min-w-40 rounded-lg border border-garis bg-permukaan px-3 text-teks disabled:opacity-50"
-        >
-          {daftarSoal.map((soal) => (
-            <option key={soal.id_soal} value={soal.no_soal}>
-              Soal {soal.no_soal}
-            </option>
-          ))}
-        </select>
+        <div className="relative mb-4 w-fit min-w-40">
+          <select
+            aria-label="Soal"
+            disabled={idKoreksiDiedit !== null}
+            value={noSoalDipilih ?? ""}
+            onChange={(peristiwa) =>
+              setNoSoalDipilih(Number(peristiwa.target.value))
+            }
+            className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks disabled:opacity-50"
+          >
+            {daftarSoal.map((soal) => (
+              <option key={soal.id_soal} value={soal.no_soal}>
+                Soal {soal.no_soal}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
+            aria-hidden="true"
+          />
+        </div>
       )}
 
       {hasilSoalTerpilih.length === 0 ? (
@@ -327,7 +333,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                       <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
                         Peserta Didik
                       </span>
-                      <span className="text-teks">
+                      <span className="wrap-anywhere lg:block lg:max-w-48 text-teks">
                         {item.nama_peserta_didik}
                       </span>
                     </td>
@@ -557,7 +563,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                               if (kunciEdit) return;
                               mulaiEdit(item);
                             }}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-garis bg-permukaan px-3 text-sm font-semibold text-teks aria-disabled:opacity-50"
+                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border border-garis bg-permukaan px-3 text-sm font-semibold text-teks aria-disabled:opacity-50"
                           >
                             <Pencil className="size-4" aria-hidden="true" />
                             Edit
@@ -573,7 +579,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                               if (kunciNilai) return;
                               mulaiEditNilai(item);
                             }}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-garis bg-permukaan px-3 text-sm font-semibold text-teks aria-disabled:opacity-50"
+                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border border-garis bg-permukaan px-3 text-sm font-semibold text-teks aria-disabled:opacity-50"
                           >
                             <BadgeCheck className="size-4" aria-hidden="true" />
                             Ubah Nilai Akhir
