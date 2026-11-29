@@ -255,41 +255,44 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
         <KeadaanData keadaan="kosong" pesan={PESAN_KODE.BELUM_ADA_HASIL_SOAL} />
       ) : (
         <div className="overflow-hidden rounded-lg border border-garis bg-permukaan max-lg:overflow-visible max-lg:border-0 max-lg:bg-transparent">
-          <table role="table" className="w-full border-collapse max-lg:block">
+          <table
+            role="table"
+            className="w-full border-collapse max-lg:block lg:table-fixed"
+          >
             <thead role="rowgroup" className="max-lg:hidden">
               <tr role="row">
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[18%]"
                 >
                   Peserta Didik
                 </th>
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[35%]"
                 >
                   Teks OCR
                 </th>
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[11%]"
                 >
                   Skor Kemiripan
                 </th>
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[12%]"
                 >
                   Kategori Kualitatif
                 </th>
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[8%]"
                 >
                   Nilai Akhir
                 </th>
@@ -297,7 +300,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                   <th
                     role="columnheader"
                     scope="col"
-                    className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                    className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[16%]"
                   >
                     Aksi
                   </th>
