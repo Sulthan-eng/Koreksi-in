@@ -264,14 +264,14 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[18%]"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[19%]"
                 >
                   Peserta Didik
                 </th>
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[35%]"
+                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[29%]"
                 >
                   Teks OCR
                 </th>
@@ -300,7 +300,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                   <th
                     role="columnheader"
                     scope="col"
-                    className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[16%]"
+                    className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[21%]"
                   >
                     Aksi
                   </th>
