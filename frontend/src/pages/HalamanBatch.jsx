@@ -311,48 +311,44 @@ function HalamanBatch() {
 
   if (status === "memuat") {
     return (
-      <div className="min-h-screen bg-latar">
-        <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold text-biru-utama underline"
-          >
-            <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-            Batch Koreksi
-          </Link>
-          <KeadaanData keadaan="memuat" className="min-h-48" />
-        </main>
-      </div>
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold text-biru-utama underline"
+        >
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          Batch Koreksi
+        </Link>
+        <KeadaanData keadaan="memuat" className="min-h-48" />
+      </main>
     );
   }
 
   if (status === "gagal") {
     return (
-      <div className="min-h-screen bg-latar">
-        <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold text-biru-utama underline"
-          >
-            <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-            Batch Koreksi
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
+        <Link
+          to="/"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold text-biru-utama underline"
+        >
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          Batch Koreksi
+        </Link>
+        <div
+          role="alert"
+          className="flex flex-col items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+        >
+          <p>{kesalahan || PESAN_KODE.KONEKSI_TERPUTUS}</p>
+          <Link to="/" className="font-semibold underline">
+            Kembali ke Beranda
           </Link>
-          <div
-            role="alert"
-            className="flex flex-col items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
-          >
-            <p>{kesalahan || PESAN_KODE.KONEKSI_TERPUTUS}</p>
-            <Link to="/" className="font-semibold underline">
-              Kembali ke Beranda
-            </Link>
-          </div>
-        </main>
-      </div>
+        </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-latar">
+    <>
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
         <Link
           to="/"
@@ -694,7 +690,7 @@ function HalamanBatch() {
         onBatal={tanganiGantiKunciBatal}
         onYa={tanganiGantiKunciYa}
       />
-    </div>
+    </>
   );
 }
 

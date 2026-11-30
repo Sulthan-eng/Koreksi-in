@@ -160,7 +160,7 @@ function AkunPengajar() {
   const tampilkanBilahAlat = pernahAdaAkun;
 
   return (
-    <div className="min-h-screen bg-latar text-teks">
+    <>
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
         <h1
           ref={judulHalamanRef}
@@ -323,7 +323,7 @@ function AkunPengajar() {
         onBatal={tutupDialogStatus}
         onYa={konfirmasiUbahStatus}
       />
-    </div>
+    </>
   );
 }
 
