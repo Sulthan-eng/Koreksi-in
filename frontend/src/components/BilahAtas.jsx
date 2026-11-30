@@ -154,22 +154,26 @@ function BilahAtas({
             <span className="text-lg font-bold">Koreksi-in</span>
           </div>
 
-          <nav
-            aria-label="Seksi halaman"
-            className="hidden flex-1 items-center justify-center gap-1 lg:flex"
-          >
-            {TAUTAN_JANGKAR_PEMASARAN.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(peristiwa) => tanganiKlikJangkar(peristiwa, item.id)}
-                aria-current={seksiAktif === item.id ? "true" : undefined}
-                className={KELAS_TAUTAN_JANGKAR}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
+          {onPilihSeksi && (
+            <nav
+              aria-label="Seksi halaman"
+              className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+            >
+              {TAUTAN_JANGKAR_PEMASARAN.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(peristiwa) =>
+                    tanganiKlikJangkar(peristiwa, item.id)
+                  }
+                  aria-current={seksiAktif === item.id ? "true" : undefined}
+                  className={KELAS_TAUTAN_JANGKAR}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          )}
 
           <div className="ml-auto flex items-center gap-2">
             <Link
