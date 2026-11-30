@@ -61,9 +61,18 @@ export function buatPesanKendalaPembayaran({ nama, email, transaksi } = {}) {
   return baris.join("\n");
 }
 
+export const PESAN_HUBUNGI_KAMI = "Halo Admin Koreksi-in, saya ingin bertanya.";
+
 export function buatTautanWhatsAppAdmin({ nomor, pesan } = {}) {
   const nomorBersih =
     typeof nomor === "string" ? nomor.replace(/[\s+-]/g, "") : "";
   if (!nomorBersih) return null;
   return `https://wa.me/${nomorBersih}?text=${encodeURIComponent(pesan ?? "")}`;
+}
+
+export function buatTautanHubungiKami(nomor) {
+  return buatTautanWhatsAppAdmin({
+    nomor,
+    pesan: PESAN_HUBUNGI_KAMI,
+  });
 }
