@@ -1,7 +1,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  PESAN_HUBUNGI_KAMI,
   buatPesanKendalaPembayaran,
+  buatTautanHubungiKami,
   buatTautanWhatsAppAdmin,
 } from "./kontakAdmin.js";
 
@@ -132,5 +134,26 @@ describe("buatTautanWhatsAppAdmin", () => {
       tautan,
       `https://wa.me/628123456789?text=${encodeURIComponent("Kendala 😀 / pembayaran?")}`,
     );
+  });
+});
+
+describe("buatTautanHubungiKami (footer)", () => {
+  it("memakai pesan generik sesuai UI.md dan membersihkan nomor admin", () => {
+    assert.equal(
+      PESAN_HUBUNGI_KAMI,
+      "Halo Admin Koreksi-in, saya ingin bertanya.",
+    );
+
+    const tautan = buatTautanHubungiKami("+62 812-3456-789");
+    assert.equal(
+      tautan,
+      `https://wa.me/628123456789?text=${encodeURIComponent("Halo Admin Koreksi-in, saya ingin bertanya.")}`,
+    );
+  });
+
+  it("mengembalikan null bila nomor kosong sehingga tautan Hubungi kami disembunyikan", () => {
+    assert.equal(buatTautanHubungiKami(""), null);
+    assert.equal(buatTautanHubungiKami(undefined), null);
+    assert.equal(buatTautanHubungiKami("   "), null);
   });
 });

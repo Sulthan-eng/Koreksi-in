@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { berandaUntukPeran } from "../lib/peran.js";
 import BilahAtas from "./BilahAtas.jsx";
+import Footer from "./Footer.jsx";
 
 function TataLetakTerproteksi({ peran }) {
   const { status, keluarSengaja, peran: peranPengguna } = useAuth();
@@ -15,10 +16,11 @@ function TataLetakTerproteksi({ peran }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col bg-latar text-teks print:min-h-0 print:bg-permukaan">
       <BilahAtas varian={peran || "pengajar"} />
       <Outlet />
-    </>
+      <Footer />
+    </div>
   );
 }
 

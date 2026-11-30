@@ -131,7 +131,7 @@ function Pemasaran() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen bg-latar text-teks">
+    <>
       <BilahAtas
         varian="publik"
         seksiAktif={seksiAktif}
@@ -484,7 +484,7 @@ function Pemasaran() {
           </div>
         </section>
       </main>
-    </div>
+    </>
   );
 }
 

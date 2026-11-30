@@ -1,0 +1,426 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  apakahRuteBerfooter,
+  daftarTautanFooter,
+  varianBilahUntukStatus,
+} from "./tataLetak.js";
+import { PESAN_HUBUNGI_KAMI } from "./kontakAdmin.js";
+
+const DIR_SAAT_INI = dirname(fileURLToPath(import.meta.url));
+
+function bacaSumber(jalurRelatifDariSrc) {
+  return readFileSync(resolve(DIR_SAAT_INI, "..", jalurRelatifDariSrc), "utf8");
+}
+
+describe("varianBilahUntukStatus (Bilah atas Kebijakan Privasi)", () => {
+  it("menahan bilah atas (mengembalikan null) saat status login masih memuat", () => {
+    assert.equal(varianBilahUntukStatus("memuat", null), null);
+    assert.equal(varianBilahUntukStatus("memuat", "pengajar"), null);
+    assert.equal(varianBilahUntukStatus("memuat", "admin"), null);
+  });
+
+  it("mengembalikan varian publik saat belum login", () => {
+    assert.equal(
+      varianBilahUntukStatus("tidak_terautentikasi", null),
+      "publik",
+    );
+    assert.equal(varianBilahUntukStatus(undefined, undefined), "publik");
+  });
+
+  it("mengembalikan varian pengajar atau admin saat sudah login sesuai peran", () => {
+    assert.equal(
+      varianBilahUntukStatus("terautentikasi", "pengajar"),
+      "pengajar",
+    );
+    assert.equal(varianBilahUntukStatus("terautentikasi", "admin"), "admin");
+    assert.equal(varianBilahUntukStatus("terautentikasi", null), "pengajar");
+  });
+});
+
+describe("apakahRuteBerfooter", () => {
+  it("mengembalikan true untuk halaman publik konten dan seluruh halaman setelah login sesuai UI.md", () => {
+    const halamanBerfooter = [
+      "/",
+      "/kebijakan-privasi",
+      "/beranda",
+      "/batch/123e4567-e89b-12d3-a456-426614174000",
+      "/langganan",
+      "/invoice/KRS-abc123",
+      "/profil",
+      "/admin",
+      "/admin/akun-pengajar",
+    ];
+
+    for (const rute of halamanBerfooter) {
+      assert.equal(
+        apakahRuteBerfooter(rute),
+        true,
+        `Rute ${rute} seharusnya menampilkan footer`,
+      );
+    }
+  });
+
+  it("mengembalikan false untuk halaman kartu publik dan halaman 404", () => {
+    const halamanTanpaFooter = [
+      "/masuk",
+      "/daftar",
+      "/lupa-password",
+      "/atur-ulang-password",
+      "/halaman-tidak-dikenal",
+      "",
+    ];
+
+    for (const rute of halamanTanpaFooter) {
+      assert.equal(
+        apakahRuteBerfooter(rute),
+        false,
+        `Rute ${rute} seharusnya TIDAK menampilkan footer`,
+      );
+    }
+  });
+});
+
+describe("daftarTautanFooter dan Hubungi kami", () => {
+  it("menyertakan Kebijakan Privasi dan Hubungi kami saat nomor admin terisi (tanpa Beranda)", () => {
+    const tautan = daftarTautanFooter("628123456789");
+
+    assert.equal(tautan.length, 2);
+    assert.deepEqual(tautan[0], {
+      jenis: "internal",
+      label: "Kebijakan Privasi",
+      to: "/kebijakan-privasi",
+    });
+    assert.deepEqual(tautan[1], {
+      jenis: "eksternal",
+      label: "Hubungi kami",
+      href: `https://wa.me/628123456789?text=${encodeURIComponent(PESAN_HUBUNGI_KAMI)}`,
+    });
+  });
+
+  it("menyembunyikan Hubungi kami bila nomor admin kosong", () => {
+    for (const nomorKosong of ["", undefined, null, "  + -- "]) {
+      const tautan = daftarTautanFooter(nomorKosong);
+      assert.equal(tautan.length, 1);
+      assert.deepEqual(
+        tautan.map((item) => item.label),
+        ["Kebijakan Privasi"],
+      );
+    }
+  });
+});
+
+describe("integrasi tata letak, rute, Kebijakan Privasi, dan Footer", () => {
+  it("memasang rute /kebijakan-privasi di dalam TataLetakPublikKonten dan di luar RouteTamu maupun RuteUtama", () => {
+    const appSrc = bacaSumber("App.jsx");
+
+    assert.match(appSrc, /path="\/kebijakan-privasi"/);
+    assert.match(
+      appSrc,
+      /<Route element={<TataLetakPublikKonten \/>}>\s*<Route path="\/kebijakan-privasi" element={<KebijakanPrivasi \/>} \/>\s*<\/Route>/,
+    );
+    // Pastikan /kebijakan-privasi tidak dibungkus RouteTamu (yang mengalihkan pengguna login)
+    assert.doesNotMatch(
+      appSrc,
+      /<RouteTamu>\s*<KebijakanPrivasi \/>\s*<\/RouteTamu>/,
+    );
+  });
+
+  it("memasang Footer hanya di TataLetakTerproteksi dan TataLetakPublikKonten, bukan di halaman kartu publik", () => {
+    const terproteksiSrc = bacaSumber("components/TataLetakTerproteksi.jsx");
+    const publikKontenSrc = bacaSumber("components/TataLetakPublikKonten.jsx");
+
+    assert.match(terproteksiSrc, /<Footer \/>/);
+    assert.match(terproteksiSrc, /min-h-dvh/);
+    assert.match(terproteksiSrc, /print:min-h-0/);
+    assert.match(publikKontenSrc, /<Footer \/>/);
+    assert.match(publikKontenSrc, /min-h-dvh/);
+
+    for (const halamanKartu of [
+      "pages/Masuk.jsx",
+      "pages/Daftar.jsx",
+      "pages/LupaPassword.jsx",
+      "pages/AturUlangPassword.jsx",
+      "pages/HalamanTidakDitemukan.jsx",
+    ]) {
+      const src = bacaSumber(halamanKartu);
+      assert.doesNotMatch(
+        src,
+        /Footer/,
+        `${halamanKartu} tidak boleh memuat Footer`,
+      );
+    }
+  });
+
+  it("melepas min-h-screen dari halaman di dalam tata letak ber-footer agar footer menempel di dasar layar pada halaman pendek", () => {
+    const halamanDiDalamTataLetak = [
+      "pages/Pemasaran.jsx",
+      "pages/KebijakanPrivasi.jsx",
+      "pages/Beranda.jsx",
+      "pages/HalamanBatch.jsx",
+      "pages/Langganan.jsx",
+      "pages/Invoice.jsx",
+      "pages/Profil.jsx",
+      "pages/DashboardPantauan.jsx",
+      "pages/AkunPengajar.jsx",
+    ];
+
+    for (const halaman of halamanDiDalamTataLetak) {
+      const src = bacaSumber(halaman);
+      assert.doesNotMatch(
+        src,
+        /min-h-screen/,
+        `${halaman} tidak boleh memiliki min-h-screen sendiri di dalam tata letak ber-footer`,
+      );
+    }
+  });
+
+  it("merender KebijakanPrivasi dengan bilah atas menurut status login dan teks 5 seksi sesuai UI.md", () => {
+    const kebijakanSrc = bacaSumber("pages/KebijakanPrivasi.jsx");
+    const bilahSrc = bacaSumber("components/BilahAtas.jsx");
+
+    // Bilah atas mengikuti varianBilahUntukStatus dan ditahan saat null ("memuat")
+    assert.match(
+      kebijakanSrc,
+      /const varianBilah = varianBilahUntukStatus\(status, peran\)/,
+    );
+    assert.match(
+      kebijakanSrc,
+      /\{varianBilah && <BilahAtas varian=\{varianBilah\} \/>\}/,
+    );
+    // BilahAtas varian publik selalu menampilkan tautan jangkar Pemasaran dan mengarahkan ke /#id bila seksi tidak ada di halaman saat ini
+    assert.match(bilahSrc, /aria-label="Seksi halaman"/);
+    assert.match(bilahSrc, /navigate\(`\/#\$\{idSeksi\}`\)/);
+
+    // Teks wajib halaman Kebijakan Privasi sesuai UI.md dan mockup
+    const teksWajib = [
+      "Kebijakan Privasi",
+      "Diperbarui 30 November 2026. Halaman ini menjelaskan cara kerja Koreksi-in, proyek mata kuliah, dan bukan nasihat hukum.",
+      "1. Data yang disimpan",
+      "2. Pemrosesan oleh pihak ketiga",
+      "3. Yang bisa dilihat Admin",
+      "4. Penghapusan",
+      "5. Email yang kami kirim",
+      "Skor adalah prediksi model dan bukan pengganti penilaian pengajar.",
+    ];
+    for (const teks of teksWajib) {
+      assert.ok(
+        kebijakanSrc.includes(teks) ||
+          kebijakanSrc.replace(/\s+/g, " ").includes(teks),
+        `KebijakanPrivasi.jsx harus memuat teks: ${teks}`,
+      );
+    }
+  });
+
+  it("merender Footer dengan print:hidden, mt-auto, teks UI.md, dan kondisi sembunyi Hubungi kami", () => {
+    const footerSrc = bacaSumber("components/Footer.jsx");
+
+    assert.match(footerSrc, /mt-auto/);
+    assert.match(footerSrc, /print:hidden/);
+    assert.match(footerSrc, /aria-label="Tautan footer"/);
+    assert.match(
+      footerSrc,
+      /Penilaian jawaban esai otomatis berdasarkan kemiripan makna/,
+    );
+    assert.match(
+      footerSrc,
+      /© 2026 Koreksi-in · Proyek Informatika Institut Teknologi Kalimantan/,
+    );
+    assert.match(footerSrc, /\{tautanWhatsApp && \(/);
+  });
+});
+
+describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () => {
+  it("merender KebijakanPrivasi sebelum login, saat memuat, dan sesudah login (Pengajar & Admin), serta visibilitas Footer dan Hubungi kami", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { MemoryRouter } = await import("react-router-dom");
+    const { createRunnableDevEnvironment, resolveConfig } =
+      await import("vite");
+
+    const config = await resolveConfig(
+      {
+        configFile: false,
+        envDir: false,
+        environments: {
+          inline: {
+            consumer: "server",
+            dev: { moduleRunnerTransform: true },
+            resolve: { external: true },
+          },
+        },
+      },
+      "serve",
+    );
+    const environment = createRunnableDevEnvironment("inline", config, {
+      runnerOptions: { hmr: { logger: false } },
+      hot: false,
+    });
+    await environment.init();
+
+    try {
+      const authMod = await environment.runner.import(
+        resolve(DIR_SAAT_INI, "../context/AuthContext.jsx"),
+      );
+      const kebijakanMod = await environment.runner.import(
+        resolve(DIR_SAAT_INI, "../pages/KebijakanPrivasi.jsx"),
+      );
+      const footerMod = await environment.runner.import(
+        resolve(DIR_SAAT_INI, "../components/Footer.jsx"),
+      );
+      const tataPublikMod = await environment.runner.import(
+        resolve(DIR_SAAT_INI, "../components/TataLetakPublikKonten.jsx"),
+      );
+      const masukMod = await environment.runner.import(
+        resolve(DIR_SAAT_INI, "../pages/Masuk.jsx"),
+      );
+
+      const { AuthContext } = authMod;
+      const KebijakanPrivasi = kebijakanMod.default;
+      const Footer = footerMod.default;
+      const TataLetakPublikKonten = tataPublikMod.default;
+      const Masuk = masukMod.default;
+
+      function renderDenganAuth(
+        elemen,
+        nilaiAuth,
+        entriAwal = "/kebijakan-privasi",
+      ) {
+        return renderToStaticMarkup(
+          createElement(
+            AuthContext.Provider,
+            {
+              value: {
+                status: "tidak-terautentikasi",
+                nama: null,
+                email: null,
+                statusLangganan: null,
+                masaBerlakuPro: null,
+                dibuatPada: null,
+                peran: "pengajar",
+                pesanSesi: null,
+                keluarSengaja: false,
+                bersihkanPesanSesi: () => {},
+                tandaiMasuk: () => {},
+                muatUlangProfil: async () => {},
+                keluar: async () => {},
+                ...nilaiAuth,
+              },
+            },
+            createElement(
+              MemoryRouter,
+              { initialEntries: [entriAwal] },
+              elemen,
+            ),
+          ),
+        );
+      }
+
+      // 1. Saat status masih "memuat": bilah atas ditahan (tidak menampilkan bilah Publik)
+      const htmlMemuat = renderDenganAuth(createElement(KebijakanPrivasi), {
+        status: "memuat",
+      });
+      assert.ok(
+        !htmlMemuat.includes("<header"),
+        "Bilah atas tidak boleh dirender saat status autentikasi masih memuat",
+      );
+      assert.ok(htmlMemuat.includes("Kebijakan Privasi"));
+
+      // 2. Sebelum login: tampil bilah atas Publik (Cara kerja, Fitur utama, Free dan Pro, Masuk, Daftar) + Footer
+      const htmlPublik = renderDenganAuth(
+        createElement(
+          TataLetakPublikKonten,
+          null,
+          createElement(KebijakanPrivasi),
+        ),
+        { status: "tidak-terautentikasi" },
+      );
+      assert.ok(htmlPublik.includes("<header"));
+      assert.ok(htmlPublik.includes(">Masuk<"));
+      assert.ok(htmlPublik.includes(">Daftar<"));
+      assert.ok(htmlPublik.includes("Cara kerja"));
+      assert.ok(htmlPublik.includes("Fitur utama"));
+      assert.ok(htmlPublik.includes("Free dan Pro"));
+      assert.ok(htmlPublik.includes("<footer"));
+      assert.ok(htmlPublik.includes("Data yang disimpan"));
+      assert.ok(htmlPublik.includes("Email yang kami kirim"));
+      assert.ok(
+        htmlPublik.includes("from-biru-utama via-merek-biru to-merek-hijau"),
+      );
+      assert.ok(htmlPublik.includes("marker:text-merek-hijau"));
+
+      // 3. Sesudah login sebagai Pengajar: tampil bilah atas Pengajar (Beranda, Langganan, Profil, Keluar)
+      const htmlPengajar = renderDenganAuth(
+        createElement(
+          TataLetakPublikKonten,
+          null,
+          createElement(KebijakanPrivasi),
+        ),
+        {
+          status: "terautentikasi",
+          peran: "pengajar",
+          nama: "Sari Lestari",
+          statusLangganan: "pro",
+        },
+      );
+      assert.ok(htmlPengajar.includes(">Beranda<"));
+      assert.ok(htmlPengajar.includes(">Langganan<"));
+      assert.ok(htmlPengajar.includes("Sari Lestari"));
+      assert.ok(htmlPengajar.includes("Keluar"));
+      assert.ok(!htmlPengajar.includes(">Daftar<"));
+      assert.ok(htmlPengajar.includes("<footer"));
+
+      // 4. Sesudah login sebagai Admin: tampil bilah atas Admin (Dashboard Pantauan, Akun Pengajar, Keluar)
+      const htmlAdmin = renderDenganAuth(
+        createElement(
+          TataLetakPublikKonten,
+          null,
+          createElement(KebijakanPrivasi),
+        ),
+        {
+          status: "terautentikasi",
+          peran: "admin",
+          nama: "Admin Utama",
+        },
+      );
+      assert.ok(htmlAdmin.includes(">Dashboard Pantauan<"));
+      assert.ok(htmlAdmin.includes(">Akun Pengajar<"));
+      assert.ok(htmlAdmin.includes("Keluar"));
+      assert.ok(!htmlAdmin.includes(">Langganan<"));
+      assert.ok(htmlAdmin.includes("<footer"));
+
+      // 5. Footer dengan nomor WA terisi vs kosong
+      const htmlFooterDenganWa = renderDenganAuth(
+        createElement(Footer, { nomorWaAdmin: "628123456789" }),
+        {},
+      );
+      assert.ok(htmlFooterDenganWa.includes("Hubungi kami"));
+      assert.ok(
+        htmlFooterDenganWa.includes(
+          `https://wa.me/628123456789?text=${encodeURIComponent(PESAN_HUBUNGI_KAMI)}`,
+        ),
+      );
+
+      const htmlFooterTanpaWa = renderDenganAuth(
+        createElement(Footer, { nomorWaAdmin: "" }),
+        {},
+      );
+      assert.ok(
+        !htmlFooterTanpaWa.includes("Hubungi kami"),
+        "Hubungi kami harus tersembunyi bila nomor WA Admin kosong",
+      );
+      assert.ok(!htmlFooterTanpaWa.includes(">Beranda<"));
+      assert.ok(htmlFooterTanpaWa.includes(">Kebijakan Privasi<"));
+
+      // 6. Halaman kartu publik (Masuk) tidak menampilkan Footer maupun BilahAtas
+      const htmlMasuk = renderDenganAuth(createElement(Masuk), {}, "/masuk");
+      assert.ok(!htmlMasuk.includes("<footer"));
+      assert.ok(!htmlMasuk.includes("<header"));
+    } finally {
+      await environment.close();
+    }
+  });
+});

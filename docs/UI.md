@@ -96,6 +96,9 @@ Pesan error dan validasi memakai `text-kurang-mirip`.
 | `sangat-mirip` di atas latarnya | 6,49 | Ya |
 | `cukup-mirip` di atas latarnya | 6,37 | Ya |
 | `kurang-mirip` di atas latarnya | 6,80 | Ya |
+| `permukaan` di atas `teks` (footer) | 14,66 | Ya |
+| `garis` di atas `teks` (footer) | 11,03 | Ya |
+| `merek-hijau` di atas `teks` (footer, hover dan fokus) | 6,74 | Ya |
 
 ## Logo
 
@@ -196,10 +199,11 @@ Semua ikon `stroke="currentColor"`, `stroke-width` 2, `aria-hidden="true"`. Ukur
 | Kolom Email | `mail` | `size-4` | Ikon kiri di dalam `KolomIsian` Email (Masuk, Daftar, Lupa Password) |
 | Kolom Password | `lock` | `size-4` | Ikon kiri di dalam `KolomPassword` (Masuk, Daftar, Atur Ulang Password) |
 | Halaman tidak ditemukan / keadaan kosong | `search-x` | `size-6` (`size-8` pada keadaan tidak ditemukan di Invoice) | Halaman 404 (`size-6` adalah ukuran baru untuk ilustrasi keadaan kosong pada halaman 404), Invoice tidak ditemukan |
-| Hubungi Admin via WhatsApp | `message-circle` | `size-4` | Tombol "Hubungi Admin via WhatsApp" di halaman Langganan |
+| Hubungi Admin via WhatsApp | `message-circle` | `size-4` | Tombol "Hubungi Admin via WhatsApp" di halaman Langganan; tautan "Hubungi kami" di footer |
 | Lencana Lunas | `circle-check` | `size-4` | Lencana "LUNAS" di kepala halaman Invoice |
 | Cetak / Simpan PDF | `printer` | `size-4` | Tombol "Cetak / Simpan PDF" di halaman Invoice |
 | Lihat detail / riwayat | `chevron-right` | `size-4` | Tautan "Lihat riwayat pembayaran" di Profil, "Lihat invoice" di Langganan |
+| Catatan informasi | `info` | `size-4` dalam kotak `size-8 rounded-lg border border-garis bg-biru-muda text-biru-utama` | Panel bawah kalimat penutup di halaman Kebijakan Privasi |
 
 ### Catatan
 
@@ -221,19 +225,20 @@ Daftar halaman target sistem penuh, sumber kebutuhan di `docs/SPEC.md` bagian 9.
 
 | # | Halaman | Rute | Peran | FR dan UC | Isi utama | Status fitur | Rancangan |
 |---|---|---|---|---|---|---|---|
-| 1 | Pemasaran | `/` | Publik (yang sudah login dialihkan ke Beranda atau Dashboard Pantauan) | FR28 | Penjelasan fitur, cara kerja, perbedaan Free dan Pro, tautan Daftar dan Masuk | Selesai | Ada |
+| 1 | Pemasaran | `/` | Publik (yang sudah login dialihkan ke Beranda atau Dashboard Pantauan) | FR28 | Penjelasan fitur, cara kerja, perbedaan Free dan Pro, tautan Daftar dan Masuk; footer (disetujui pemilik proyek, 30 November 2026) | Selesai | Ada |
 | 2 | Daftar | `/daftar` | Publik | FR1 | Form nama, email, password | Selesai | Ada |
 | 3 | Masuk | `/masuk` | Publik | FR1 | Form email dan password; pesan "Akun berhasil dibuat, silakan masuk" dan "Sesi berakhir, silakan masuk kembali." | Selesai | Ada |
-| 4 | Beranda | `/beranda` | Pengajar | FR2, FR3, FR21, FR22, FR23, UC-01, UC-02, UC-03, UC-13, UC-14 | Sapaan, label FREE atau PRO, ringkasan, daftar batch dengan lencana status dan menu aksi (Selesaikan Batch, Hapus Batch), "Buat Batch Baru" | Sebagian selesai | Ada |
-| 5 | Halaman Batch | `/batch/:id_batch` | Pengajar | FR4 sampai FR11, FR14 sampai FR17, FR23 | Judul batch, status batch, dua tab: Soal dan Jawaban, dan Dashboard Hasil Koreksi. Aksi: Selesaikan Batch, Ekspor Rekap Nilai, Hapus Batch | Selesai | Ada |
-| 6 | Langganan | `/langganan` | Pengajar | FR2, FR19, FR20, FR29, UC-10, UC-11, UC-19 | Status langganan dan masa berlaku, paket Pro, "Upgrade ke Pro", status transaksi terakhir, riwayat transaksi (tautan "Lihat invoice" untuk transaksi Berhasil), kartu kendala pembayaran via WhatsApp | Selesai | Ada |
-| 7 | Dashboard Pantauan | `/admin` | Admin | FR27, UC-18 | Angka jumlah akun (total, Free, Pro), jumlah batch, file jawaban per status, pemakaian kuota API harian | Selesai | Ada |
-| 8 | Akun Pengajar | `/admin/akun-pengajar` | Admin | FR24 sampai FR26, UC-15 sampai UC-17 | Tabel akun, cari, filter, "Ubah Langganan", "Nonaktifkan" atau "Aktifkan" | Selesai | Ada |
+| 4 | Beranda | `/beranda` | Pengajar | FR2, FR3, FR21, FR22, FR23, UC-01, UC-02, UC-03, UC-13, UC-14 | Sapaan, label FREE atau PRO, ringkasan, daftar batch dengan lencana status dan menu aksi (Selesaikan Batch, Hapus Batch), "Buat Batch Baru"; footer (disetujui pemilik proyek, 30 November 2026) | Sebagian selesai | Ada |
+| 5 | Halaman Batch | `/batch/:id_batch` | Pengajar | FR4 sampai FR11, FR14 sampai FR17, FR23 | Judul batch, status batch, dua tab: Soal dan Jawaban, dan Dashboard Hasil Koreksi. Aksi: Selesaikan Batch, Ekspor Rekap Nilai, Hapus Batch; footer (disetujui pemilik proyek, 30 November 2026) | Selesai | Ada |
+| 6 | Langganan | `/langganan` | Pengajar | FR2, FR19, FR20, FR29, UC-10, UC-11, UC-19 | Status langganan dan masa berlaku, paket Pro, "Upgrade ke Pro", status transaksi terakhir, riwayat transaksi (tautan "Lihat invoice" untuk transaksi Berhasil), kartu kendala pembayaran via WhatsApp; footer (disetujui pemilik proyek, 30 November 2026) | Selesai | Ada |
+| 7 | Dashboard Pantauan | `/admin` | Admin | FR27, UC-18 | Angka jumlah akun (total, Free, Pro), jumlah batch, file jawaban per status, pemakaian kuota API harian; footer (disetujui pemilik proyek, 30 November 2026) | Selesai | Ada |
+| 8 | Akun Pengajar | `/admin/akun-pengajar` | Admin | FR24 sampai FR26, UC-15 sampai UC-17 | Tabel akun, cari, filter, "Ubah Langganan", "Nonaktifkan" atau "Aktifkan"; footer (disetujui pemilik proyek, 30 November 2026) | Selesai | Ada |
 | 9 | Lupa Password | `/lupa-password` | Publik | FR1 | Form email, tombol "Kirim Tautan" (hitung mundur 60 detik "Kirim ulang dalam N detik"), pesan sukses dengan `{email}` dan masa berlaku 30 menit | Selesai | Ada |
 | 10 | Atur Ulang Password | `/atur-ulang-password` | Publik (lewat tautan email) | FR1 | Form password baru dan konfirmasi, tombol "Simpan Password", pesan token tidak berlaku | Selesai | Ada |
 | 11 | Halaman 404 | `/*` (catch-all, semua rute tak dikenali) | Publik (semua peran; tombol kembali menyesuaikan) | – | Judul "Halaman tidak ditemukan", satu kalimat penjelas, ikon Lucide `search-x`, tombol kembali menurut peran | Rancangan | Ada |
-| 12 | Profil | `/profil` | Pengajar | FR31 sampai FR33, UC-20 sampai UC-22 | Kartu Informasi akun (baris Nama berganti di tempat menjadi form saat ikon pensil diklik, email hanya baca, tanggal bergabung), kartu Paket (label Free/Pro, tautan ke Langganan), kartu Ganti kata sandi | Selesai | Ada |
-| 13 | Invoice | `/invoice/:id_order` | Pengajar | FR34, UC-23 | Kartu bukti pembayaran lunas (lencana LUNAS, ditagihkan kepada, nomor invoice, tanggal dibayar WIB, metode pembayaran, rincian item dan total), tombol "Cetak / Simpan PDF" dan "Kembali ke Langganan" | Selesai | Ada |
+| 12 | Profil | `/profil` | Pengajar | FR31 sampai FR33, UC-20 sampai UC-22 | Kartu Informasi akun (baris Nama berganti di tempat menjadi form saat ikon pensil diklik, email hanya baca, tanggal bergabung), kartu Paket (label Free/Pro, tautan ke Langganan), kartu Ganti kata sandi; footer (disetujui pemilik proyek, 30 November 2026) | Selesai | Ada |
+| 13 | Invoice | `/invoice/:id_order` | Pengajar | FR34, UC-23 | Kartu bukti pembayaran lunas (lencana LUNAS, ditagihkan kepada, nomor invoice, tanggal dibayar WIB, metode pembayaran, rincian item dan total), tombol "Cetak / Simpan PDF" dan "Kembali ke Langganan"; footer (disetujui pemilik proyek, 30 November 2026) | Selesai | Ada |
+| 14 | Kebijakan Privasi | `/kebijakan-privasi` | Publik | – | Data yang disimpan, pemrosesan oleh pihak ketiga, yang bisa dilihat Admin, penghapusan, email yang dikirim (rincian di Rancangan halaman, bagian 14); footer (disetujui pemilik proyek, 30 November 2026) | Disetujui pemilik proyek (30 November 2026) | Ada |
 
 Halaman 9 dan 10 mengikuti SPEC F-RESET. Halaman Masuk mendapat tautan "Lupa password?". Setelah Keluar, pengguna dialihkan ke Halaman Pemasaran (SPEC bagian 6).
 
@@ -261,6 +266,7 @@ Komponen yang dipakai lebih dari satu halaman. Satu definisi per komponen di `fr
 ## Tata letak
 
 - Bilah atas: ikon logo, nama "Koreksi-in", dan isi menurut peran (lihat Komponen bersama). Di bawah 1024 px, tombol menu diletakkan di paling kiri sebelum logo.
+- Footer (lihat bagian Footer di Rancangan halaman) berada di tata letak bersama halaman setelah login dan di tata letak publik konten, bukan dipasang per halaman. Halaman kartu publik tidak memakainya. Invoice memakainya di layar; saat dicetak, footer disembunyikan.
 - Halaman kartu publik (Masuk, Daftar, Lupa Password, Atur Ulang Password): kartu di tengah dengan `logo.png` di atasnya, tanpa bilah atas.
 - Beranda: judul "Batch Koreksi", tombol "Buat Batch Baru", lalu daftar batch. Tata letak yang lebih kaya (ringkasan, label langganan) ditetapkan di Rancangan halaman.
 - Halaman Batch: judul batch, dua tab (Soal dan Jawaban, Dashboard Hasil Koreksi).
@@ -572,6 +578,50 @@ Empat keadaan halaman (tepat satu yang tampil):
 - Kartu invoice melepas garis tepi, sudut membulat, padding kartu, dan bayangan (`print:rounded-none print:border-0 print:p-0 print:shadow-none`) serta memakai `break-inside-avoid` agar tidak terpotong antar halaman.
 - Lencana "LUNAS" memakai `print-color-adjust: exact` (`-webkit-print-color-adjust: exact`) agar warna latar hijaunya tetap tercetak.
 
+### 14. Kebijakan Privasi (`/kebijakan-privasi`, publik) (disetujui pemilik proyek, 30 November 2026)
+
+Tujuan: halaman publik yang menjelaskan data yang disimpan Koreksi-in, pemrosesan oleh pihak ketiga, akses Admin, penghapusan, dan email yang dikirim. Bisa dibuka tanpa login.
+
+Bilah atas mengikuti status login (Komponen bersama). Sebelum login memakai varian Publik: logo (tautan ke `/`), tiga tautan jangkar Pemasaran ("Cara kerja", "Fitur utama", "Free dan Pro" yang dari halaman ini mengarahkan ke `/#cara-kerja`, `/#fitur-utama`, dan `/#free-dan-pro`), "Masuk", dan "Daftar". Setelah login memakai varian Pengajar, atau varian Admin untuk akun Admin, sama seperti halaman lain setelah login. Bilah menempel di atas saat digulir (`sticky top-0`). Mockup menampilkan empat bingkai: desktop 1280 px dan ponsel 375 px, masing-masing sebelum login dan setelah login (Pengajar). Halaman ini BUKAN halaman kartu publik: tidak memakai kartu sempit di tengah layar, dan judul berada di atas isi di dalam kepala kartu. Sebagai pengecualian dari aturan "tidak ada garis aksen di atas judul (hanya Pemasaran)", kartu halaman ini memakai garis gradasi `h-1.5` di tepi atas (`from-biru-utama via-merek-biru to-merek-hijau`). Footer di bagian bawah mengikuti rancangan Footer.
+
+Blok dari atas ke bawah (isi utama memakai `max-w-3xl` — lebih sempit dari `max-w-5xl` agar baris teks panjang mudah dibaca — dengan `px-4` di ponsel):
+1. Kartu teks (`overflow-hidden rounded-lg border border-garis bg-permukaan text-base leading-6 text-teks shadow-sm`) dengan garis gradasi `h-1.5` di atas (`bg-linear-to-r from-biru-utama via-merek-biru to-merek-hijau`), berisi:
+   - Kepala kartu (`flex flex-col gap-2 border-b border-garis p-6`) dengan garis pemisah di bawahnya: judul "Kebijakan Privasi" (`text-3xl font-bold leading-9 text-teks`) dan kalimat pembuka (`text-teks-redup`, disetujui pemilik proyek, 30 November 2026): "Diperbarui 30 November 2026. Halaman ini menjelaskan cara kerja Koreksi-in, proyek mata kuliah, dan bukan nasihat hukum."
+   - Lima seksi (`px-6`), dipisah garis `border-b border-garis py-6 last:border-b-0`. Judul seksi (`flex items-center gap-3 text-lg font-semibold leading-7`) memakai lingkaran bernomor (`size-8 rounded-full border border-garis bg-biru-muda`, angka `text-sm font-bold text-biru-utama`) di samping teks judul; isi berupa daftar berpoin (`list-disc pl-11 marker:text-merek-hijau`), label butir tidak dicetak tebal:
+     1. "1. Data yang disimpan": Akun, Batch, Jawaban, Pembayaran, Cookie.
+     2. "2. Pemrosesan oleh pihak ketiga": Google Gemini, Midtrans, email dikirim lewat layanan pengirim email yang dikonfigurasi pengelola.
+     3. "3. Yang bisa dilihat Admin": statistik dan daftar akun Pengajar, kemampuan mengubah langganan dan menonaktifkan akun, panel admin tidak membuka isi batch atau jawaban.
+     4. "4. Penghapusan": penghapusan batch, dan belum adanya hapus akun mandiri.
+     5. "5. Email yang kami kirim": atur ulang password, pembayaran berhasil (invoice), pembayaran kedaluwarsa. Tidak ada email promosi.
+   - Panel bawah berlatar `bg-latar` (`flex items-center gap-3 border-t border-garis bg-latar px-6 py-5`) dengan ikon `info` (Lucide, `size-4` di dalam kotak `size-8 rounded-lg border border-garis bg-biru-muda text-biru-utama`) untuk kalimat penutup (`text-sm font-semibold leading-5 text-teks`): "Skor adalah prediksi model dan bukan pengganti penilaian pengajar."
+
+Keadaan: halaman statis. Tidak ada keadaan memuat, kosong, atau gagal, baik sebelum maupun sesudah login. Bilah atas berganti menurut status login, bukan menurut keadaan data.
+Perilaku: tidak ada tombol aksi di isi halaman. Di bilah atas publik, tautan "Masuk" dan "Daftar" menuju `/masuk` dan `/daftar`. Di bilah Pengajar, perilaku mengikuti Komponen bersama. Footer mengikuti rancangan Footer.
+
+Seluruh teks halaman ini disetujui pemilik proyek pada 30 November 2026. Teks ini belum ada di SPEC dan perlu dicatat di SPEC sebelum halaman dikerjakan.
+
+### Footer (semua halaman publik konten dan halaman setelah login) (disetujui pemilik proyek, 30 November 2026)
+
+Tujuan: menampilkan identitas Koreksi-in dan tautan dasar di bagian bawah halaman publik konten dan halaman setelah login.
+
+Tampil di: semua halaman publik konten (Pemasaran `/`, Kebijakan Privasi `/kebijakan-privasi`) dan semua halaman setelah login, untuk Pengajar dan Admin: Beranda (`/beranda`), Halaman Batch (`/batch/:id_batch`), Langganan (`/langganan`), Invoice (`/invoice/:id_order`), Profil (`/profil`), Dashboard Pantauan (`/admin`), dan Akun Pengajar (`/admin/akun-pengajar`). Tidak tampil di halaman kartu publik (Masuk, Daftar, Lupa Password, Atur Ulang Password). Saat dicetak, termasuk Simpan PDF Invoice, footer disembunyikan (`print:hidden`), sama seperti bilah atas.
+
+Posisi: selalu di dasar layar. Pembungkus halaman memakai `min-h-dvh` dengan tata letak kolom, dan footer memakai `mt-auto`, sehingga pada halaman yang isinya pendek footer tetap menempel di bawah dan tidak melayang di tengah. Footer berada di tata letak bersama halaman setelah login, dan di tata letak publik konten untuk Pemasaran dan Kebijakan Privasi, bukan dipasang per halaman. Di Pemasaran, footer berada di bawah pita `bg-biru-utama` Penutup. Di Kebijakan Privasi, footer berada di bawah kartu teks.
+
+Gaya: latar `bg-teks` (gelap), teks `text-permukaan`, deskripsi dan hak cipta `text-garis`, garis pemisah `border-biru-utama`, hover dan fokus `merek-hijau`. Semua warna memakai token. `teks-redup` tidak dipakai di atas latar gelap (rasio 1,93 : 1, tidak lolos).
+
+Blok dari atas ke bawah (`bg-teks px-4 py-10 text-permukaan`, isi `mx-auto max-w-5xl`):
+1. Identitas: logo ikon (`logo-ikon.png`, `h-8`) di dalam kotak `rounded-lg bg-permukaan p-1.5`, karena aturan logo mewajibkan latar putih atau `latar` di belakang logo. Di sebelahnya nama "Koreksi-in" (`text-lg font-bold`). Di bawahnya satu baris deskripsi "Penilaian jawaban esai otomatis berdasarkan kemiripan makna" (`text-sm leading-5 text-garis`).
+2. Tautan (`nav` dengan `aria-label` "Tautan footer"): "Kebijakan Privasi" (`/kebijakan-privasi`) dan "Hubungi kami" (ikon `message-circle` di kiri teks, `size-4`). "Hubungi kami" membuka tautan WhatsApp Admin dari `VITE_NOMOR_WA_ADMIN` lewat helper `buatTautanWhatsAppAdmin` di `lib/kontakAdmin.js` (`https://wa.me/<nomor>?text=<pesan>`) di tab baru (`target="_blank" rel="noopener noreferrer"`), dengan pesan "Halo Admin Koreksi-in, saya ingin bertanya.". Bila nomor tidak dikonfigurasi, helper mengembalikan `null` dan tautan ini disembunyikan, sama seperti kartu kendala pembayaran di Langganan. Tiap tautan `min-h-11` (44 px), `px-2 text-sm font-semibold leading-5 text-permukaan`, hover `text-merek-hijau`, dan fokus papan ketik dengan garis `merek-hijau`. Di desktop (1024 px ke atas) identitas di kiri, sedangkan tautan "Kebijakan Privasi" dan "Hubungi kami" ditengahkan di sisa lebar (`lg:flex-1 lg:justify-center`). Di bawah 1024 px tautan tersusun dalam baris yang boleh turun (`flex-wrap`), tanpa gulir horizontal.
+3. Baris hak cipta: "© 2026 Koreksi-in · Proyek Informatika Institut Teknologi Kalimantan" (`text-sm leading-5 text-garis`), dipisah dari blok sebelumnya oleh garis `border-biru-utama`.
+
+Tidak ada kolom tautan tambahan atau media sosial. Selain navigasi, satu-satunya tautan adalah "Hubungi kami".
+
+Keadaan: statis. Footer tetap tidak punya keadaan memuat, kosong, atau gagal di semua halaman yang memakainya, baik sebelum maupun sesudah login. Halaman Kebijakan Privasi juga tidak punya keadaan tersebut.
+Perilaku: "Kebijakan Privasi" menuju `/kebijakan-privasi` di tab yang sama. "Hubungi kami" membuka WhatsApp di tab baru. Tidak ada tombol aksi.
+
+Teks footer disetujui pemilik proyek (30 November 2026): belum ada di SPEC dan perlu dicatat di SPEC sebelum dikerjakan.
+
 ### Keputusan pemilik proyek
 
 1. Tombol "Upgrade ke Pro" dan pesan "batch tidak terbatas" memakai Bahasa Indonesia (SPEC sudah disesuaikan).
@@ -596,3 +646,6 @@ Empat keadaan halaman (tepat satu yang tampil):
 16. Bilah atas Pemasaran menempel di atas dan memuat tiga tautan jangkar yang menggulir ke seksi "Cara kerja", "Fitur utama", dan "Free dan Pro", mengikuti situs referensi (pilihan pemilik proyek, 2 November 2026). Label memakai judul seksi yang sudah ada; mockup Pemasaran belum menampilkannya, jadi UI.md yang diikuti.
 17. Teks hasil OCR (kunci jawaban di Halaman Batch, dan Teks OCR di Dashboard Hasil Koreksi baik tampilan baca maupun draf awal Edit) dirapikan newline-nya sebelum ditampilkan/diedit; Simpan di Dashboard Hasil Koreksi tetap selalu mengirim permintaan seperti sebelumnya, tapi mengirim teks tersimpan apa adanya (bukan hasil rapikan) bila isinya tidak benar-benar berubah, agar tidak memicu penilaian ulang yang tidak perlu (pilihan pemilik proyek, 27 November 2026).
 18. Bilah atas varian Pengajar dan Admin (setelah login) kini menempel di atas layar seperti varian Publik, bukan hanya Pemasaran (pilihan pemilik proyek, 30 November 2026): `sticky top-0` dengan bayangan tipis (`shadow-sm`) hanya setelah digulir, memakai ulang mekanisme `sudahDigulir` yang sama (tidak diduplikasi). `scroll-padding-top: 6rem` global ditambah di `src/index.css` (nilai sama dengan `scroll-mt-24` yang sudah dipakai tautan jangkar Pemasaran) agar elemen yang difokuskan lewat skrip di halaman setelah login (judul halaman, tombol Coba Lagi, kolom validasi bermasalah) tidak jatuh di belakang bilah; dipasang secara global, bukan per elemen, karena target fokus semacam itu tersebar di banyak komponen.
+19. Halaman Kebijakan Privasi (`/kebijakan-privasi`, publik) disetujui pemilik proyek pada 30 November 2026 (rincian di Rancangan halaman, bagian 14). Gaya halaman ini — judul `text-3xl font-bold leading-9`, kartu dengan garis gradasi `h-1.5` di atas (`from-biru-utama via-merek-biru to-merek-hijau`, pengecualian dari aturan garis aksen di atas judul), kepala kartu berisi judul dan kalimat pembuka dengan garis di bawahnya, judul seksi dengan lingkaran bernomor (`size-8`, `bg-biru-muda`, angka `text-biru-utama font-bold`), daftar `list-disc pl-11` dengan `marker:text-merek-hijau` tanpa mencetak tebal label butir, serta panel bawah berlatar `latar` dengan ikon `info` (Lucide) untuk kalimat penutup — dipilih pemilik proyek pada 30 November 2026 demi kerapian dan konsistensi.
+20. Footer tampil di semua halaman publik konten (Pemasaran `/`, Kebijakan Privasi `/kebijakan-privasi`) dan di semua halaman setelah login, untuk Pengajar dan Admin (Beranda, Halaman Batch, Langganan, Invoice di layar, Profil, Dashboard Pantauan, Akun Pengajar). Footer tidak tampil di halaman kartu publik (Masuk, Daftar, Lupa Password, Atur Ulang Password). Saat dicetak, termasuk Simpan PDF Invoice, footer disembunyikan (`print:hidden`), sama seperti bilah atas. Gaya footer memakai latar gelap `bg-teks` dengan logo di kotak putih (pilihan pemilik proyek, 30 November 2026). Rincian ada di bagian Footer pada Rancangan halaman.
+21. Bilah atas Kebijakan Privasi mengikuti status login: varian Publik sebelum login, varian Pengajar atau Admin setelah login. Pada footer (di semua halaman yang memakainya, lihat keputusan 20), tautan "Masuk" diganti "Hubungi kami" (tautan WhatsApp Admin, disembunyikan bila nomor tidak dikonfigurasi). Footer (keputusan 20) dan halaman ini tidak punya keadaan memuat, kosong, atau gagal (pilihan pemilik proyek, 30 November 2026).
