@@ -392,33 +392,35 @@ function HalamanBatch() {
                 Selesaikan Batch
               </button>
             )}
-            <button
-              type="button"
-              aria-disabled={tahanTombolAksi ? "true" : undefined}
-              onClick={tanganiEkspor}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks aria-disabled:opacity-50"
-            >
-              {sedangEkspor ? (
-                <Spinner ukuran="size-4" />
-              ) : (
-                <Download className="size-4" aria-hidden="true" />
-              )}
-              Ekspor Rekap Nilai
-            </button>
-            <button
-              type="button"
-              aria-disabled={tahanTombolAksi ? "true" : undefined}
-              onClick={() => {
-                if (tahanTombolAksi) return;
-                setKesalahanEkspor(null);
-                setKodeKesalahanEkspor(null);
-                aksi.pilihHapus(batch);
-              }}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-kurang-mirip aria-disabled:opacity-50"
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Hapus Batch
-            </button>
+            <div className="flex gap-2 max-lg:w-full">
+              <button
+                type="button"
+                aria-disabled={tahanTombolAksi ? "true" : undefined}
+                onClick={tanganiEkspor}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks aria-disabled:opacity-50 max-lg:flex-1"
+              >
+                {sedangEkspor ? (
+                  <Spinner ukuran="size-4" />
+                ) : (
+                  <Download className="size-4" aria-hidden="true" />
+                )}
+                Ekspor Rekap Nilai
+              </button>
+              <button
+                type="button"
+                aria-disabled={tahanTombolAksi ? "true" : undefined}
+                onClick={() => {
+                  if (tahanTombolAksi) return;
+                  setKesalahanEkspor(null);
+                  setKodeKesalahanEkspor(null);
+                  aksi.pilihHapus(batch);
+                }}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-kurang-mirip aria-disabled:opacity-50 max-lg:flex-1"
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+                Hapus Batch
+              </button>
+            </div>
           </div>
 
           {bacaSaja && (
