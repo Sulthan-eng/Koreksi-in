@@ -99,9 +99,12 @@ function BilahAtas({
   }, [laciTerbuka]);
 
   function tanganiKlikJangkar(peristiwa, idSeksi) {
-    const elemen = document.getElementById(idSeksi);
-    if (!elemen) return;
     peristiwa.preventDefault();
+    const elemen = document.getElementById(idSeksi);
+    if (!elemen) {
+      navigate(`/#${idSeksi}`);
+      return;
+    }
     onPilihSeksi?.(idSeksi);
     const gerakKurang = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -149,31 +152,30 @@ function BilahAtas({
         className={`sticky top-0 z-30 border-b border-garis bg-permukaan px-4 py-3 text-teks${sudahDigulir ? " shadow-sm" : ""}`}
       >
         <div className="mx-auto flex w-full max-w-5xl items-center gap-4">
-          <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-teks no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
+          >
             <img src="/logo-ikon.png" alt="" className="h-10 w-auto" />
             <span className="text-lg font-bold">Koreksi-in</span>
-          </div>
+          </Link>
 
-          {onPilihSeksi && (
-            <nav
-              aria-label="Seksi halaman"
-              className="hidden flex-1 items-center justify-center gap-1 lg:flex"
-            >
-              {TAUTAN_JANGKAR_PEMASARAN.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(peristiwa) =>
-                    tanganiKlikJangkar(peristiwa, item.id)
-                  }
-                  aria-current={seksiAktif === item.id ? "true" : undefined}
-                  className={KELAS_TAUTAN_JANGKAR}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          )}
+          <nav
+            aria-label="Seksi halaman"
+            className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+          >
+            {TAUTAN_JANGKAR_PEMASARAN.map((item) => (
+              <a
+                key={item.id}
+                href={`/#${item.id}`}
+                onClick={(peristiwa) => tanganiKlikJangkar(peristiwa, item.id)}
+                aria-current={seksiAktif === item.id ? "true" : undefined}
+                className={KELAS_TAUTAN_JANGKAR}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
           <div className="ml-auto flex items-center gap-2">
             <Link

@@ -191,8 +191,9 @@ describe("integrasi tata letak, rute, Kebijakan Privasi, dan Footer", () => {
       kebijakanSrc,
       /\{varianBilah && <BilahAtas varian=\{varianBilah\} \/>\}/,
     );
-    // BilahAtas varian publik hanya menampilkan tautan jangkar saat onPilihSeksi diberikan
-    assert.match(bilahSrc, /\{onPilihSeksi && \(\s*<nav/);
+    // BilahAtas varian publik selalu menampilkan tautan jangkar Pemasaran dan mengarahkan ke /#id bila seksi tidak ada di halaman saat ini
+    assert.match(bilahSrc, /aria-label="Seksi halaman"/);
+    assert.match(bilahSrc, /navigate\(`\/#\$\{idSeksi\}`\)/);
 
     // Teks wajib halaman Kebijakan Privasi sesuai UI.md dan mockup
     const teksWajib = [
@@ -328,7 +329,7 @@ describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () =>
       );
       assert.ok(htmlMemuat.includes("Kebijakan Privasi"));
 
-      // 2. Sebelum login: tampil bilah atas Publik (Masuk, Daftar, tanpa tautan jangkar Pemasaran) + Footer
+      // 2. Sebelum login: tampil bilah atas Publik (Cara kerja, Fitur utama, Free dan Pro, Masuk, Daftar) + Footer
       const htmlPublik = renderDenganAuth(
         createElement(
           TataLetakPublikKonten,
@@ -340,10 +341,9 @@ describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () =>
       assert.ok(htmlPublik.includes("<header"));
       assert.ok(htmlPublik.includes(">Masuk<"));
       assert.ok(htmlPublik.includes(">Daftar<"));
-      assert.ok(
-        !htmlPublik.includes("Cara kerja"),
-        "Bilah atas Publik di Kebijakan Privasi tidak boleh menampilkan tautan jangkar Pemasaran",
-      );
+      assert.ok(htmlPublik.includes("Cara kerja"));
+      assert.ok(htmlPublik.includes("Fitur utama"));
+      assert.ok(htmlPublik.includes("Free dan Pro"));
       assert.ok(htmlPublik.includes("<footer"));
       assert.ok(htmlPublik.includes("Data yang disimpan"));
       assert.ok(htmlPublik.includes("Email yang kami kirim"));
