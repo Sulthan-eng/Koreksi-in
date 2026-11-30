@@ -9,12 +9,14 @@ import {
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { berandaUntukPeran } from "./lib/peran.js";
 import KeadaanData from "./components/KeadaanData.jsx";
+import TataLetakPublikKonten from "./components/TataLetakPublikKonten.jsx";
 import TataLetakTerproteksi from "./components/TataLetakTerproteksi.jsx";
 import Masuk from "./pages/Masuk.jsx";
 import Daftar from "./pages/Daftar.jsx";
 import LupaPassword from "./pages/LupaPassword.jsx";
 import AturUlangPassword from "./pages/AturUlangPassword.jsx";
 import Pemasaran from "./pages/Pemasaran.jsx";
+import KebijakanPrivasi from "./pages/KebijakanPrivasi.jsx";
 import Beranda from "./pages/Beranda.jsx";
 import HalamanBatch from "./pages/HalamanBatch.jsx";
 import Langganan from "./pages/Langganan.jsx";
@@ -43,7 +45,11 @@ function RuteUtama() {
   if (pesanSesi) {
     return <Navigate to="/masuk" replace />;
   }
-  return <Pemasaran />;
+  return (
+    <TataLetakPublikKonten>
+      <Pemasaran />
+    </TataLetakPublikKonten>
+  );
 }
 
 function GerbangAutentikasi() {
@@ -83,6 +89,9 @@ const rute = createRoutesFromElements(
       }
     />
     <Route path="/atur-ulang-password" element={<AturUlangPassword />} />
+    <Route element={<TataLetakPublikKonten />}>
+      <Route path="/kebijakan-privasi" element={<KebijakanPrivasi />} />
+    </Route>
     <Route element={<RuteUtama />}>
       <Route path="/" element={<Beranda />} />
     </Route>

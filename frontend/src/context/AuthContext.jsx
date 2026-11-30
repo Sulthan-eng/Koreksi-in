@@ -11,7 +11,8 @@ import { setPenangananSesiBerakhir } from "../api/klien.js";
 import { pesanUntukKode } from "../api/pesan.js";
 import { normalisasiPeran } from "../lib/peran.js";
 
-const AuthContext = createContext(null);
+// eslint-disable-next-line react-refresh/only-export-components -- diekspor agar pengujian dapat menyuntikkan state autentikasi tanpa jaringan
+export const AuthContext = createContext(null);
 
 const STATUS_LANGGANAN_VALID = new Set(["free", "pro"]);
 
