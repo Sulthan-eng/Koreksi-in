@@ -46,3 +46,15 @@
 @page {
   margin: 0;
 }
+
+html {
+  /* Bilah atas sticky (BilahAtas.jsx) tingginya ~4.25rem di semua varian
+     dan lebar layar (diukur, bukan ditebak). Elemen yang difokuskan lewat
+     skrip (mis. judulRef setelah dialog tertutup, tombol Coba Lagi) tidak
+     boleh jatuh di belakangnya saat browser melakukan auto-scroll. Nilai
+     sama dengan scroll-mt-24 yang sudah dipakai tautan jangkar Pemasaran,
+     dipakai di sini secara global (bukan per elemen) karena target fokus
+     lewat skrip tersebar di banyak komponen, bukan sekumpulan kecil yang
+     tetap seperti seksi Pemasaran. */
+  scroll-padding-top: 6rem;
+}
