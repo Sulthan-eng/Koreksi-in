@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import * as adminApi from "../api/admin.js";
 import {
   PESAN_KODE,
@@ -197,33 +197,45 @@ function AkunPengajar() {
             </label>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold">Status langganan</span>
-              <select
-                value={statusLangganan}
-                onChange={(peristiwa) => {
-                  setStatusLangganan(peristiwa.target.value);
-                  setStatusMuat("memuat");
-                }}
-                className="h-11 rounded-lg border border-garis bg-permukaan px-3 text-teks"
-              >
-                <option value="">Semua</option>
-                <option value="free">Free</option>
-                <option value="pro">Pro</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={statusLangganan}
+                  onChange={(peristiwa) => {
+                    setStatusLangganan(peristiwa.target.value);
+                    setStatusMuat("memuat");
+                  }}
+                  className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks"
+                >
+                  <option value="">Semua</option>
+                  <option value="free">Free</option>
+                  <option value="pro">Pro</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
+                  aria-hidden="true"
+                />
+              </div>
             </label>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-semibold">Status akun</span>
-              <select
-                value={statusAkun}
-                onChange={(peristiwa) => {
-                  setStatusAkun(peristiwa.target.value);
-                  setStatusMuat("memuat");
-                }}
-                className="h-11 rounded-lg border border-garis bg-permukaan px-3 text-teks"
-              >
-                <option value="">Semua</option>
-                <option value="aktif">Aktif</option>
-                <option value="nonaktif">Nonaktif</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={statusAkun}
+                  onChange={(peristiwa) => {
+                    setStatusAkun(peristiwa.target.value);
+                    setStatusMuat("memuat");
+                  }}
+                  className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks"
+                >
+                  <option value="">Semua</option>
+                  <option value="aktif">Aktif</option>
+                  <option value="nonaktif">Nonaktif</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
+                  aria-hidden="true"
+                />
+              </div>
             </label>
           </div>
         )}

@@ -308,7 +308,7 @@ function Beranda() {
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <Link
                         to={`/batch/${batch.id_batch}`}
-                        className="font-semibold text-biru-utama underline"
+                        className="wrap-anywhere font-semibold text-biru-utama underline"
                       >
                         {batch.nama_batch}
                       </Link>

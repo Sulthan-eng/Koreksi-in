@@ -718,21 +718,21 @@ function SeksiJawabanPesertaDidik({
             <div className="overflow-hidden rounded-lg border border-garis bg-permukaan max-lg:overflow-visible max-lg:border-0 max-lg:bg-transparent">
               <table
                 role="table"
-                className="w-full border-collapse max-lg:block"
+                className="w-full border-collapse max-lg:block lg:table-fixed"
               >
                 <thead role="rowgroup" className="max-lg:hidden">
                   <tr role="row">
                     <th
                       role="columnheader"
                       scope="col"
-                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[44%]"
                     >
                       Peserta Didik
                     </th>
                     <th
                       role="columnheader"
                       scope="col"
-                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                      className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[35%]"
                     >
                       Status
                     </th>
@@ -740,7 +740,7 @@ function SeksiJawabanPesertaDidik({
                       <th
                         role="columnheader"
                         scope="col"
-                        className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup"
+                        className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[21%]"
                       >
                         Aksi
                       </th>
@@ -765,7 +765,7 @@ function SeksiJawabanPesertaDidik({
                           <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
                             Peserta Didik
                           </span>
-                          <span className="text-teks">
+                          <span className="wrap-anywhere text-teks">
                             {fileJawaban.nama_peserta_didik}
                           </span>
                           {fileJawaban.status_proses === "gagal" &&

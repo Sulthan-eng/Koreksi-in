@@ -78,14 +78,13 @@ function BilahAtas({
   const daftarMenu = dapatkanDaftarMenu(varian, pathname);
 
   useEffect(() => {
-    if (varian !== "publik") return;
     function cekGulir() {
       setSudahDigulir(window.scrollY > 0);
     }
     cekGulir();
     window.addEventListener("scroll", cekGulir, { passive: true });
     return () => window.removeEventListener("scroll", cekGulir);
-  }, [varian]);
+  }, []);
 
   useEffect(() => {
     if (!laciTerbuka) return;
@@ -193,7 +192,9 @@ function BilahAtas({
 
   return (
     <>
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-garis bg-permukaan px-4 py-3 text-teks print:hidden">
+      <header
+        className={`sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-garis bg-permukaan px-4 py-3 text-teks print:hidden${sudahDigulir ? " shadow-sm" : ""}`}
+      >
         <button
           ref={tombolBukaRef}
           type="button"

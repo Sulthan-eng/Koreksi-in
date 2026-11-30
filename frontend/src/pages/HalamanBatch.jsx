@@ -367,7 +367,7 @@ function HalamanBatch() {
             <h1
               ref={judulRef}
               tabIndex={-1}
-              className="min-w-0 wrap-break-word text-2xl font-bold leading-8 text-teks"
+              className="min-w-0 wrap-anywhere text-2xl font-bold leading-8 text-teks"
             >
               {batch.nama_batch}
             </h1>
