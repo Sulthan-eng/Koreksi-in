@@ -1,6 +1,10 @@
-import { Info } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Info } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
-import { varianBilahUntukStatus } from "../lib/tataLetak.js";
+import {
+  tujuanKembaliKebijakanPrivasi,
+  varianBilahUntukStatus,
+} from "../lib/tataLetak.js";
 import BilahAtas from "../components/BilahAtas.jsx";
 
 const SEKSI_KEBIJAKAN_PRIVASI = [
@@ -59,13 +63,46 @@ function pisahkanNomorJudul(judulLengkap) {
 
 function KebijakanPrivasi() {
   const { status, peran } = useAuth();
+  const navigate = useNavigate();
   const varianBilah = varianBilahUntukStatus(status, peran);
+  const indeksRiwayat =
+    typeof window !== "undefined" ? window.history.state?.idx : null;
+  const aksiKembali = tujuanKembaliKebijakanPrivasi({
+    indeksRiwayat,
+    status,
+    peran,
+  });
+
+  function tanganiKembali(peristiwa) {
+    if (
+      aksiKembali.aksi !== "riwayat" ||
+      peristiwa.defaultPrevented ||
+      peristiwa.button !== 0 ||
+      peristiwa.metaKey ||
+      peristiwa.altKey ||
+      peristiwa.ctrlKey ||
+      peristiwa.shiftKey
+    ) {
+      return;
+    }
+    peristiwa.preventDefault();
+    navigate(-1);
+  }
 
   return (
     <>
       {varianBilah && <BilahAtas varian={varianBilah} />}
 
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6">
+        <Link
+          to={aksiKembali.tujuan}
+          onClick={tanganiKembali}
+          className="inline-flex min-h-11 self-start items-center gap-2 font-semibold text-biru-utama underline"
+        >
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          Kembali
+        </Link>
+
         <article className="overflow-hidden rounded-lg border border-garis bg-permukaan text-base leading-6 text-teks shadow-sm">
           <div
             className="h-1.5 w-full bg-linear-to-r from-biru-utama via-merek-biru to-merek-hijau"

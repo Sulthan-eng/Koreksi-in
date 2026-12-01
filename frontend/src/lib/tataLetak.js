@@ -1,6 +1,6 @@
 // Fungsi murni penentu bilah atas, daftar tautan footer, dan cakupan footer per rute.
 import { buatTautanHubungiKami } from "./kontakAdmin.js";
-import { normalisasiPeran } from "./peran.js";
+import { berandaUntukPeran, normalisasiPeran } from "./peran.js";
 
 const RUTE_KARTU_PUBLIK = new Set([
   "/masuk",
@@ -81,4 +81,28 @@ export function daftarTautanFooter(nomorWaAdmin) {
   }
 
   return tautan;
+}
+
+/**
+ * Menentukan aksi dan tujuan fallback tautan "Kembali" di halaman Kebijakan Privasi.
+ * Bila pengguna masuk dari dalam aplikasi (indeks riwayat React Router > 0),
+ * aksi mengembalikan ke halaman sebelumnya; bila dibuka langsung lewat alamat,
+ * mengarah ke Pemasaran ("/") untuk yang belum login atau ke Beranda sesuai
+ * peran untuk yang sudah login.
+ */
+export function tujuanKembaliKebijakanPrivasi({
+  indeksRiwayat,
+  status,
+  peran,
+} = {}) {
+  const tujuan = status === "terautentikasi" ? berandaUntukPeran(peran) : "/";
+  const punyaRiwayatAplikasi =
+    typeof indeksRiwayat === "number" &&
+    Number.isInteger(indeksRiwayat) &&
+    indeksRiwayat > 0;
+
+  return {
+    aksi: punyaRiwayatAplikasi ? "riwayat" : "tautan",
+    tujuan,
+  };
 }
