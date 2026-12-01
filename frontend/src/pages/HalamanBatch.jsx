@@ -398,7 +398,7 @@ function HalamanBatch() {
                 />
               </div>
             ) : (
-              <div className="min-w-0">
+              <div className="min-w-0 leading-8">
                 <h1
                   ref={judulRef}
                   tabIndex={-1}
@@ -415,14 +415,14 @@ function HalamanBatch() {
                     if (aksiLainBerjalan) return;
                     setSedangEditNama(true);
                   }}
-                  className="-my-1.5 inline-flex size-11 items-center justify-center rounded-lg align-middle text-teks-redup hover:bg-biru-muda hover:text-biru-utama focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama aria-disabled:opacity-50"
+                  className="-my-1.5 inline-flex size-11 items-center justify-center rounded-lg align-top text-teks-redup hover:bg-biru-muda hover:text-biru-utama focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama aria-disabled:opacity-50"
                 >
                   <Pencil className="size-5" aria-hidden="true" />
                 </button>
               </div>
             )}
             <span
-              className={sedangEditNama ? "mt-2 shrink-0" : "mt-1.5 shrink-0"}
+              className={sedangEditNama ? "mt-2 shrink-0" : "mt-1 shrink-0"}
             >
               <Lencana varian={bacaSaja ? "batch_selesai" : "batch_aktif"} />
             </span>
