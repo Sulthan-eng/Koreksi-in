@@ -272,7 +272,7 @@ Backend: `POST /api/batch/{id_batch}/soal/ocr-kunci` (login Pengajar, isolasi ba
 
 Aturan waktu (NFR1, pengecualian dari kebijakan retry OCR jawaban/judge di bagian 8): OCR sinkron dengan indikator loading, total waktu maksimal 120 detik. Jalur ini memakai retry terpisah di `services/gemini.py`: maksimal **1** retry (jeda 10 detik, bukan 10/30/60 detik 3x), **tanpa** retry bila kuota harian habis (sama seperti jalur lain), dan timeout per panggilan diturunkan ke 50 detik (bukan 120 detik milik client bersama OCR jawaban/judge, yang tidak disentuh). Anggaran waktu: 50 + 10 + 50 = 110 detik, menyisakan margin 10 detik. Seluruh panggilan (termasuk antrean semaphore maks 2 paralel yang dipakai bersama OCR jawaban/judge) dibungkus batas waktu total terpisah 115 detik; jika terlampaui (misalnya semaphore penuh terus-menerus), permintaan tetap berakhir dengan `OCR_KUNCI_GAGAL` dalam 120 detik, bukan menggantung. Anggaran RPD harian tetap dipakai bersama OCR jawaban/judge (model sama), dihitung lewat fungsi yang sama.
 
-Batas yang diketahui dan belum diselesaikan di sini: endpoint ini belum punya batas pemakaian per Pengajar (setiap panggilan "berharga" 1 dari anggaran RPD harian bersama semua pengguna). Satu Pengajar yang berulang kali memanggil OCR kunci dapat menghabiskan kuota harian bersama, berdampak ke pengguna lain. Belum dijadwalkan (FR18 Selesai tanpa menyentuh batas ini); rancangannya diputuskan saat pemilik proyek memintanya.
+Panggilan OCR kunci memakai anggaran RPD harian yang sama dengan pemrosesan jawaban (setiap panggilan "berharga" 1); tidak ada batas pemakaian per Pengajar.
 
 Frontend (`HalamanBatch.jsx`): gagal baca menampilkan `OCR_KUNCI_GAGAL` (bagian 10) di slot galat yang sama dengan `KUNCI_KOSONG` tanpa mengubah isi kolom. Jika kolom sudah berisi teks, dialog konfirmasi penggantian muncul **sebelum** OCR dipanggil agar menekan Batal tidak memboroskan kuota Gemini. File kunci disimpan di state terpisah dari file jawaban sehingga tidak memicu peringatan tinggalkan halaman milik F-UNGGAH. Detail tombol, penguncian `aria-disabled`/`readOnly`, pengosongan `<input type="file">`, dan teks dialog mengikuti `docs/UI.md` bagian 5 (Seksi "Soal dan Kunci Jawaban").
 
@@ -560,7 +560,7 @@ Item di sini TIDAK BOLEH diimplementasikan berdasarkan asumsi. Angkat saat Plan 
 |---|---|---|
 | U1 | Nama PK `Hasil_Koreksi` | Diputuskan: mengikuti ERD final (`id_koreksi`) |
 | U2 | Pratinjau gambar asli di tabel Dashboard Hasil Koreksi | Tidak ada |
-| U3 | Ambang kategori ≥80 / 40–79 / <40 | Diusulkan dari hasil Spike, berlaku sampai SRS direvisi |
+| U3 | Ambang kategori ≥80 / 40–79 / <40 | Diputuskan langsung |
 | U4 | Mekanisme reset password | Diputuskan 31 Okt 2026: tautan lewat email (F-RESET), SMTP Gmail, token disimpan sebagai hash di dua kolom `Pengguna`. SRS 3.2, SRS 2.5, FR1, NFR7, SDD (tabel 2.3, ERD, DFD), perlu disesuaikan (layanan email dan kolom baru belum ada di sana) |
 | U5 | Kolom persis `Transaksi_Pembayaran` | Diputuskan dan diimplementasikan (PR D1, 2026-11-23): kolom dari ERD pemilik proyek (bagian 5); `paket` = `pro_1_bulan`, `pro_3_bulan`; `status` = `menunggu`, `berhasil`, `gagal`, `kedaluwarsa`. SDD menyebut status "dibatalkan" dan "menunggu konfirmasi"; SDD perlu disesuaikan |
 | U6 | Pesan saat akun dinonaktifkan mencoba masuk | Diputuskan (FR25, selaras `docs/UI.md` keputusan #5): memakai pesan generik `LOGIN_GAGAL` ("Email atau password salah") |
