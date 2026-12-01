@@ -216,27 +216,22 @@ describe("urutanBerikutnyaDariKolom dan statusHeaderKolom", () => {
     const klik1 = urutanBerikutnyaDariKolom("bawaan", "nama");
     const klik2 = urutanBerikutnyaDariKolom(klik1, "nama");
     const klik3 = urutanBerikutnyaDariKolom(klik2, "nama");
-    assert.deepEqual([klik1, klik2, klik3], [
-      "nama_naik",
-      "nama_turun",
-      "nama_naik",
-    ]);
+    assert.deepEqual(
+      [klik1, klik2, klik3],
+      ["nama_naik", "nama_turun", "nama_naik"],
+    );
 
     const kat1 = urutanBerikutnyaDariKolom("bawaan", "kategori");
     const kat2 = urutanBerikutnyaDariKolom(kat1, "kategori");
     const kat3 = urutanBerikutnyaDariKolom(kat2, "kategori");
-    assert.deepEqual([kat1, kat2, kat3], [
-      "kategori_terbaik",
-      "kategori_terendah",
-      "kategori_terbaik",
-    ]);
+    assert.deepEqual(
+      [kat1, kat2, kat3],
+      ["kategori_terbaik", "kategori_terendah", "kategori_terbaik"],
+    );
   });
 
   it("mengabaikan klik header saat ada baris sedang diedit", () => {
-    assert.equal(
-      urutanBerikutnyaDariKolom("bawaan", "nama", true),
-      "bawaan",
-    );
+    assert.equal(urutanBerikutnyaDariKolom("bawaan", "nama", true), "bawaan");
     assert.equal(
       urutanBerikutnyaDariKolom("skor_turun", "skor", true),
       "skor_turun",
