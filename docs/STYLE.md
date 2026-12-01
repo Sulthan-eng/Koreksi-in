@@ -58,8 +58,8 @@ Aturan:
 - Access token disimpan di memori modul `api`, tidak di `localStorage` atau `sessionStorage`.
 - Saat aplikasi dibuka, panggil endpoint refresh untuk memulihkan sesi sebelum menampilkan halaman terproteksi.
 - Polling status 5 detik hanya selama ada file `diproses`, dan harus dibersihkan saat komponen dilepas.
-- Setiap data yang dimuat punya tiga keadaan yang ditangani: memuat, kosong, dan gagal (dengan teks dari SPEC).
-- Form memakai `noValidate` dan validasi sendiri sehingga pesan tampil dari aplikasi persis seperti di SPEC, bukan bubble bawaan browser.
+- Setiap data yang dimuat punya tiga keadaan yang ditangani: memuat, kosong, dan gagal (dengan teks dari UI.md).
+- Form memakai `noValidate` dan validasi sendiri sehingga pesan tampil dari aplikasi persis seperti di `docs/SPEC.md` bagian 10 (pesan error) dan `docs/UI.md` (teks layar), bukan bubble bawaan browser.
 - Halaman terproteksi dibungkus pelindung rute yang memeriksa login dan peran (Pengajar tidak bisa membuka halaman Admin dan sebaliknya). Pemeriksaan ini hanya kenyamanan UI; yang menentukan adalah backend.
 - Peringatan meninggalkan halaman dipasang lewat satu hook bersama dan hanya aktif selama ada data yang belum terkirim (SPEC bagian 9, F-UNGGAH).
 - Gaya hanya lewat kelas Tailwind dan token `docs/UI.md`. Jika satu rangkaian kelas dipakai berulang lebih dari tiga kali, ekstrak jadi komponen, bukan `@apply`.
