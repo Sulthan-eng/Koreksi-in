@@ -379,8 +379,8 @@ function HalamanBatch() {
         </Link>
 
         <header className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-start gap-2">
-            {sedangEditNama ? (
+          {sedangEditNama ? (
+            <div className="flex flex-wrap items-start gap-2">
               <div className="min-w-0 flex-1 max-md:basis-full">
                 <FormEditNamaBatch
                   key={batch.id_batch}
@@ -397,15 +397,20 @@ function HalamanBatch() {
                   }}
                 />
               </div>
-            ) : (
-              <div className="min-w-0 leading-8">
-                <h1
-                  ref={judulRef}
-                  tabIndex={-1}
-                  className="inline wrap-anywhere text-2xl font-bold leading-8 text-teks"
-                >
-                  {batch.nama_batch}
-                </h1>
+              <span className="mt-2 shrink-0">
+                <Lencana varian={bacaSaja ? "batch_selesai" : "batch_aktif"} />
+              </span>
+            </div>
+          ) : (
+            <div className="min-w-0 leading-8">
+              <h1
+                ref={judulRef}
+                tabIndex={-1}
+                className="inline wrap-anywhere text-2xl font-bold leading-8 text-teks"
+              >
+                {batch.nama_batch}
+              </h1>
+              <span className="-my-1.5 inline-flex items-center gap-2 align-top">
                 <button
                   ref={pensilNamaRef}
                   type="button"
@@ -415,18 +420,14 @@ function HalamanBatch() {
                     if (aksiLainBerjalan) return;
                     setSedangEditNama(true);
                   }}
-                  className="-my-1.5 inline-flex size-11 items-center justify-center rounded-lg align-top text-teks-redup hover:bg-biru-muda hover:text-biru-utama focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama aria-disabled:opacity-50"
+                  className="inline-flex size-11 items-center justify-center rounded-lg text-teks-redup hover:bg-biru-muda hover:text-biru-utama focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama aria-disabled:opacity-50"
                 >
                   <Pencil className="size-5" aria-hidden="true" />
                 </button>
-              </div>
-            )}
-            <span
-              className={sedangEditNama ? "mt-2 shrink-0" : "mt-1 shrink-0"}
-            >
-              <Lencana varian={bacaSaja ? "batch_selesai" : "batch_aktif"} />
-            </span>
-          </div>
+                <Lencana varian={bacaSaja ? "batch_selesai" : "batch_aktif"} />
+              </span>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {!bacaSaja && (
