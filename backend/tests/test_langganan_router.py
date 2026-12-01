@@ -143,7 +143,7 @@ async def test_buat_transaksi_akun_nonaktif_ditolak(
 ) -> None:
     # Login dulu selagi aktif (login dengan akun nonaktif ditolak lebih awal oleh
     # /auth/masuk), lalu nonaktifkan -- mencerminkan deaktivasi Admin pada sesi
-    # yang sedang berjalan (FR26): pengguna_saat_ini yang menolaknya, bukan login.
+    # yang sedang berjalan (FR25): pengguna_saat_ini yang menolaknya, bukan login.
     headers = await _token_pengajar(client, db_session, email="akan-nonaktif@contoh.id")
     pengguna = await db_session.scalar(
         select(Pengguna).where(Pengguna.email == "akan-nonaktif@contoh.id")

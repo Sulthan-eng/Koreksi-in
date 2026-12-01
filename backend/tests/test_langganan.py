@@ -46,7 +46,7 @@ def test_pro_kedaluwarsa_dihitung_dari_sekarang() -> None:
 
 
 def test_pro_aktif_tanpa_masa_berlaku_dihitung_dari_sekarang() -> None:
-    """Pro aktif tapi masa_berlaku_pro NULL (misal diset permanen lewat FR25
+    """Pro aktif tapi masa_berlaku_pro NULL (misal diset permanen lewat FR24
     Admin tanpa tanggal): dihitung dari sekarang, bukan error."""
     sekarang = datetime(2026, 11, 23, 10, 0, 0, tzinfo=UTC)
     pengguna = _pengguna(status_langganan=StatusLangganan.PRO, masa_berlaku_pro=None)

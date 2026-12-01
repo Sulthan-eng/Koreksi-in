@@ -67,7 +67,7 @@ def hitung_masa_berlaku_baru(
     Pro yang masih berlaku DAN punya masa_berlaku_pro jelas: masa berlaku baru =
     masa berlaku saat ini + durasi paket (perpanjangan manual, U8/changelog
     2026-11-01). Selain itu (Free, Pro kedaluwarsa, atau Pro aktif tapi
-    masa_berlaku_pro NULL -- misal diset permanen lewat FR25 Admin tanpa tanggal):
+    masa_berlaku_pro NULL -- misal diset permanen lewat FR24 Admin tanpa tanggal):
     dihitung dari sekarang, dibulatkan ke 23:59:59 WIB pada hari jatuh tempo.
     """
     durasi = timedelta(days=DURASI_HARI_PAKET[paket])
