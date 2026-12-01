@@ -38,7 +38,7 @@ const SEKSI_KEBIJAKAN_PRIVASI = [
     judul: "4. Penghapusan",
     butir: [
       "Menghapus batch menghapus soal, berkas jawaban, dan hasilnya secara permanen.",
-      "Belum ada fitur hapus akun mandiri.",
+      "Tidak ada fitur hapus akun mandiri.",
     ],
   },
   {
