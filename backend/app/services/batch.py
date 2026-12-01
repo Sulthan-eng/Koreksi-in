@@ -33,6 +33,11 @@ BATAS_BATCH_AKTIF_TERCAPAI = AppError(
 GAGAL_BUAT_BATCH = AppError(
     kode="GAGAL_BUAT_BATCH", pesan="Gagal membuat batch, silakan coba lagi", status_code=500
 )
+GAGAL_UBAH_NAMA_BATCH = AppError(
+    kode="GAGAL_UBAH_NAMA_BATCH",
+    pesan="Gagal mengubah nama batch, silakan coba lagi",
+    status_code=500,
+)
 GAGAL_HAPUS_BATCH = AppError(
     kode="GAGAL_HAPUS_BATCH", pesan="Gagal menghapus batch, silakan coba lagi", status_code=500
 )
@@ -101,6 +106,25 @@ async def ambil_batch(db: AsyncSession, pengguna: Pengguna, id_batch: uuid.UUID)
     )
     if batch is None:
         raise BATCH_TIDAK_DITEMUKAN
+    return batch
+
+
+async def ubah_nama_batch(
+    db: AsyncSession, pengguna: Pengguna, id_batch: uuid.UUID, nama_batch: str
+) -> Batch:
+    """Ubah nama batch milik pengguna (FR35, UC-25). Berlaku untuk batch
+    berstatus Aktif maupun Selesai."""
+    batch = await ambil_batch(db, pengguna, id_batch)
+    nama = nama_batch.strip()
+    if not nama:
+        raise NAMA_BATCH_KOSONG
+
+    batch.nama_batch = nama
+    try:
+        await db.commit()
+    except SQLAlchemyError:
+        await db.rollback()
+        raise GAGAL_UBAH_NAMA_BATCH from None
     return batch
 
 

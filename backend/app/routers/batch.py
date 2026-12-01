@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.dependencies import pengajar_saat_ini
 from app.models.pengguna import Pengguna
-from app.schemas.batch import BatchResponse, BuatBatchRequest
+from app.schemas.batch import BatchResponse, BuatBatchRequest, UbahNamaBatchRequest
 from app.schemas.file_jawaban import FileJawabanResponse
 from app.schemas.hasil_koreksi import (
     EditTeksOcrRequest,
@@ -99,6 +99,17 @@ async def ambil_batch(
     db: AsyncSession = Depends(get_db),
 ) -> BatchResponse:
     batch = await batch_service.ambil_batch(db, pengguna, id_batch)
+    return _batch_response(batch)
+
+
+@router.patch("/{id_batch}", response_model=BatchResponse)
+async def ubah_nama_batch(
+    id_batch: uuid.UUID,
+    body: UbahNamaBatchRequest,
+    pengguna: Pengguna = Depends(pengajar_saat_ini),
+    db: AsyncSession = Depends(get_db),
+) -> BatchResponse:
+    batch = await batch_service.ubah_nama_batch(db, pengguna, id_batch, body.nama_batch)
     return _batch_response(batch)
 
 

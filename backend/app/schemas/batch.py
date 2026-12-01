@@ -10,6 +10,10 @@ class BuatBatchRequest(BaseModel):
     nama_batch: str = Field(max_length=100)
 
 
+class UbahNamaBatchRequest(BaseModel):
+    nama_batch: str = Field(max_length=100)
+
+
 class BatchResponse(BaseModel):
     id_batch: uuid.UUID
     nama_batch: str
