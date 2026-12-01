@@ -9,7 +9,7 @@ Aturan tampilan untuk frontend. Warna diambil dari logo (biru dan hijau). Fronte
 - Teks biasa HARUS memenuhi kontras WCAG AA (minimal 4,5 : 1). Kombinasi yang sudah dicek ada di tabel kontras.
 - Warna tidak boleh menjadi satu-satunya penanda. Kategori dan status SELALU memakai teks ("Sangat Mirip", "Gagal"), bukan hanya warna.
 - Teks UI Bahasa Indonesia. Desktop dulu, tetap responsif sampai lebar ponsel.
-- Pesan validasi form berasal dari aplikasi dan tertulis persis seperti di SPEC, tampil di bawah form atau di dekat kolomnya. TIDAK BOLEH memakai bubble validasi bawaan browser (pakai `noValidate` pada form).
+- Pesan validasi form berasal dari aplikasi dan tertulis persis seperti di `docs/SPEC.md` bagian 10 (pesan galat) dan dokumen ini (teks layar non-galat), tampil di bawah form atau di dekat kolomnya. TIDAK BOLEH memakai bubble validasi bawaan browser (pakai `noValidate` pada form).
 - Font: font sans-serif sistem bawaan Tailwind. Tidak ada font tambahan.
 - Ikon: hanya dari Lucide (paket `lucide-react`), lihat bagian Ikon. Tidak ada keluarga ikon lain dan tidak ada font ikon.
 
@@ -273,7 +273,7 @@ Komponen yang dipakai lebih dari satu halaman. Satu definisi per komponen di `fr
 - Beranda: judul "Batch Koreksi", tombol "Buat Batch Baru", lalu daftar batch. Tata letak yang lebih kaya (ringkasan, label langganan) ditetapkan di Rancangan halaman.
 - Halaman Batch: judul batch, dua tab (Soal dan Jawaban, Dashboard Hasil Koreksi).
 - Tabel: baris cukup lega, header `text-teks-redup`, teks OCR panjang dipotong dengan opsi tampilkan lengkap.
-- Tampilkan indikator loading pada unggah, pemrosesan, dan pemuatan data. Tampilkan keadaan kosong dengan teks yang ada di SPEC.
+- Tampilkan indikator loading pada unggah, pemrosesan, dan pemuatan data. Tampilkan keadaan kosong dengan teks yang ada di dokumen ini (`docs/UI.md`).
 - Responsif: desktop adalah prioritas, tetapi semua halaman tetap bisa dipakai pada lebar tablet dan ponsel tanpa gulir horizontal untuk isi utama (NFR17). Titik henti: ponsel di bawah 768 px (`md`), tablet 768 sampai 1023 px, desktop mulai 1024 px (`lg`).
 
 ## Rancangan halaman
@@ -286,7 +286,7 @@ Tiap halaman di Inventaris halaman ditambahi satu subbagian di sini sebelum dike
 - Teks tampilan (label, tombol, pesan sukses/kosong/layar) yang tertulis dalam tanda kutip ditulis di dokumen ini (`docs/UI.md`) dan dipakai persis. Pesan error API ditulis di `docs/SPEC.md` bagian 10; di UI hanya ditunjukkan kode error-nya, bukan ditulis ulang teks pesan. Perancang TIDAK BOLEH mengarang teks pesan error, label tombol, atau angka batas. Teks yang bertanda "(usulan)" belum ada di SPEC dan dapat diganti pemilik proyek.
 - Fitur yang bertanda "(nanti)" belum dikerjakan (SPEC bagian 3). Tempatnya dirancang sekarang supaya tata letak tidak dirombak lagi, tetapi elemennya TIDAK dirender sampai fiturnya diminta.
 - Semua halaman terproteksi memakai bilah atas sesuai peran (bagian Komponen bersama) dan konten di tengah dengan lebar maksimal setara `max-w-5xl`, margin samping 16 px di ponsel. Halaman publik bertipe kartu (Masuk, Daftar, Lupa Password, Atur Ulang Password) memakai kartu sempit di tengah layar, tanpa bilah atas.
-- Setiap data yang dimuat punya tiga keadaan: memuat (indikator), kosong (teks SPEC), gagal (teks SPEC). Setiap form memakai `noValidate` dan menampilkan pesan dari aplikasi di dekat kolom atau di bawah form.
+- Setiap data yang dimuat punya tiga keadaan: memuat (indikator), kosong (teks di dokumen ini), gagal (pesan galat dari `docs/SPEC.md` bagian 10). Setiap form memakai `noValidate` dan menampilkan pesan dari aplikasi di dekat kolom atau di bawah form.
 - Di ponsel dan tablet (lebar kurang dari 1024 px, titik henti `lg`) tabel tidak boleh membuat halaman bergulir horizontal. Tabel berubah menjadi daftar kartu, satu kartu per baris, dengan label kolom di dalam kartu. Tabel penuh dipakai mulai 1024 px (laptop, desktop, dan tablet landscape lebar). Tidak ada pilihan gulir horizontal untuk tabel. PENGECUALIAN: tabel perbandingan Free dan Pro di Pemasaran tetap berbentuk tabel di semua lebar (tiga kolom muat di 375 px tanpa gulir), karena tujuannya membandingkan dua kolom berdampingan. Aturan kartu berlaku untuk tabel data (Akun Pengajar dan Dashboard Hasil Koreksi).
 - Tombol aksi utama memakai `bg-biru-utama`. Tombol sekunder memakai garis `border-garis` dengan teks `text-teks`. Aksi yang merusak data tersimpan (hapus batch, nonaktifkan akun) memakai tombol sekunder dengan teks `text-kurang-mirip` dan SELALU lewat dialog konfirmasi. Pengecualian yang disetujui: menghapus satu baris dari daftar file terpilih yang belum terkirim di form unggah jawaban langsung menghapus baris tanpa dialog konfirmasi (tidak merusak data tersimpan), sedangkan tombol "Batal" untuk membuang seluruh daftar memakai dialog konfirmasi "Batalkan Pilihan File".
 

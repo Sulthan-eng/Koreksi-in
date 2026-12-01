@@ -90,12 +90,12 @@ Kuota free tier kecil dan dipakai bersama semua pengguna. Aturan ini wajib:
 
 ## Dokumen proyek
 
-- `docs/SPEC.md`: satu-satunya sumber kebutuhan. Agent HARUS membaca bagian yang relevan sebelum merencanakan fitur.
-- `docs/UI.md`: palet warna, token Tailwind, logo, inventaris halaman, komponen bersama, dan rancangan per halaman. Agent HARUS membacanya sebelum membuat atau mengubah UI.
+- `docs/SPEC.md`: sumber kebutuhan perilaku, aturan, endpoint, kode galat, dan pesan galat (hanya di bagian 10); bagian 11 berisi keputusan lingkungan dan alasannya. Agent HARUS membaca bagian yang relevan sebelum merencanakan fitur.
+- `docs/UI.md`: sumber tampilan dan teks layar non-galat (label, tombol, pesan sukses, keadaan kosong), beserta palet warna, token Tailwind, logo, inventaris halaman, komponen bersama, dan rancangan per halaman. Agent HARUS membacanya sebelum membuat atau mengubah UI.
 - `docs/STYLE.md`: konvensi gaya kode backend dan frontend. Agent HARUS membacanya sebelum menulis kode.
 - Skema database hanya ada di SPEC bagian 5. Tidak ada file ERD terpisah.
 - SRS dan SDD tidak ada di repositori ini. Semua kebutuhan yang diperlukan ada di `docs/SPEC.md`.
-- `README.md`: untuk manusia, bukan sumber kebutuhan.
+- `README.md`: untuk manusia — cara menjalankan di localhost dan deploy, bukan sumber kebutuhan.
 - Perubahan pada dokumen ini diputuskan di Plan mode dan dibuat dalam PR yang sama dengan kodenya. Pengecualian: sinkronisasi dokumen, atau rancangan halaman baru, dibuat di PR dokumen tersendiri (`docs`).
 
 ## Bahasa dan penamaan
