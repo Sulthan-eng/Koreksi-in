@@ -623,8 +623,6 @@ Blok dari atas ke bawah (isi utama memakai `max-w-3xl` — lebih sempit dari `ma
 Keadaan: halaman statis. Tidak ada keadaan memuat, kosong, atau gagal, baik sebelum maupun sesudah login. Bilah atas berganti menurut status login, bukan menurut keadaan data.
 Perilaku: tautan "Kembali" di atas kartu teks kembali ke halaman sebelumnya bila pengguna masuk dari dalam aplikasi; bila halaman dibuka langsung lewat alamat tanpa riwayat dalam aplikasi, mengarah ke Pemasaran (`/`) bagi yang belum login dan ke Beranda (`/` untuk Pengajar, `/admin` untuk Admin) bagi yang sudah login. Tidak ada tombol aksi di isi halaman. Di bilah atas publik, tautan "Masuk" dan "Daftar" menuju `/masuk` dan `/daftar`. Di bilah Pengajar, perilaku mengikuti Komponen bersama. Footer mengikuti rancangan Footer.
 
-Seluruh teks halaman ini. Teks ini belum ada di SPEC dan perlu dicatat di SPEC sebelum halaman dikerjakan.
-
 ### Footer (semua halaman publik konten dan halaman setelah login)
 
 Tujuan: menampilkan identitas Koreksi-in dan tautan dasar di bagian bawah halaman publik konten dan halaman setelah login.
@@ -644,8 +642,6 @@ Tidak ada kolom tautan tambahan atau media sosial. Selain navigasi, satu-satunya
 
 Keadaan: statis. Footer tetap tidak punya keadaan memuat, kosong, atau gagal di semua halaman yang memakainya, baik sebelum maupun sesudah login. Halaman Kebijakan Privasi juga tidak punya keadaan tersebut.
 Perilaku: "Kebijakan Privasi" menuju `/kebijakan-privasi` di tab yang sama. "Hubungi kami" membuka WhatsApp di tab baru. Tidak ada tombol aksi.
-
-Teks footer: belum ada di SPEC dan perlu dicatat di SPEC sebelum dikerjakan.
 
 ### Keputusan pemilik proyek
 
