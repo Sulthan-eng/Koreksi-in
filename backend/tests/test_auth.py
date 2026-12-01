@@ -366,7 +366,7 @@ async def test_saya_mengembalikan_status_langganan_pro(
 ) -> None:
     hasil_masuk = await _daftar_dan_masuk(client)
     pengguna = await db_session.scalar(select(Pengguna).where(Pengguna.email == "budi@contoh.com"))
-    batas_pro = datetime(2026, 11, 30, 16, 59, 59, tzinfo=UTC)
+    batas_pro = datetime.now(UTC).replace(microsecond=0) + timedelta(days=30)
     pengguna.status_langganan = StatusLangganan.PRO
     pengguna.masa_berlaku_pro = batas_pro
     await db_session.commit()
