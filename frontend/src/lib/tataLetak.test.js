@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   apakahRuteBerfooter,
   daftarTautanFooter,
+  tujuanKembaliKebijakanPrivasi,
   varianBilahUntukStatus,
 } from "./tataLetak.js";
 import { PESAN_HUBUNGI_KAMI } from "./kontakAdmin.js";
@@ -113,6 +114,83 @@ describe("daftarTautanFooter dan Hubungi kami", () => {
   });
 });
 
+describe("tujuanKembaliKebijakanPrivasi", () => {
+  it("mengembalikan aksi riwayat bila pengguna masuk dari dalam aplikasi (idx > 0)", () => {
+    assert.deepEqual(
+      tujuanKembaliKebijakanPrivasi({
+        indeksRiwayat: 1,
+        status: "tidak-terautentikasi",
+        peran: null,
+      }),
+      { aksi: "riwayat", tujuan: "/" },
+    );
+    assert.deepEqual(
+      tujuanKembaliKebijakanPrivasi({
+        indeksRiwayat: 3,
+        status: "terautentikasi",
+        peran: "pengajar",
+      }),
+      { aksi: "riwayat", tujuan: "/" },
+    );
+    assert.deepEqual(
+      tujuanKembaliKebijakanPrivasi({
+        indeksRiwayat: 2,
+        status: "terautentikasi",
+        peran: "admin",
+      }),
+      { aksi: "riwayat", tujuan: "/admin" },
+    );
+  });
+
+  it("mengarahkan ke Pemasaran (/) bila dibuka langsung saat belum login atau memuat", () => {
+    for (const indeks of [0, null, undefined, -1, 1.5, "1"]) {
+      assert.deepEqual(
+        tujuanKembaliKebijakanPrivasi({
+          indeksRiwayat: indeks,
+          status: "tidak-terautentikasi",
+          peran: null,
+        }),
+        { aksi: "tautan", tujuan: "/" },
+      );
+    }
+    assert.deepEqual(
+      tujuanKembaliKebijakanPrivasi({
+        indeksRiwayat: 0,
+        status: "memuat",
+        peran: "admin",
+      }),
+      { aksi: "tautan", tujuan: "/" },
+    );
+  });
+
+  it("mengarahkan ke Beranda sesuai peran bila dibuka langsung saat sudah login", () => {
+    assert.deepEqual(
+      tujuanKembaliKebijakanPrivasi({
+        indeksRiwayat: 0,
+        status: "terautentikasi",
+        peran: "pengajar",
+      }),
+      { aksi: "tautan", tujuan: "/" },
+    );
+    assert.deepEqual(
+      tujuanKembaliKebijakanPrivasi({
+        indeksRiwayat: 0,
+        status: "terautentikasi",
+        peran: "admin",
+      }),
+      { aksi: "tautan", tujuan: "/admin" },
+    );
+    assert.deepEqual(
+      tujuanKembaliKebijakanPrivasi({
+        indeksRiwayat: undefined,
+        status: "terautentikasi",
+        peran: null,
+      }),
+      { aksi: "tautan", tujuan: "/" },
+    );
+  });
+});
+
 describe("integrasi tata letak, rute, Kebijakan Privasi, dan Footer", () => {
   it("memasang rute /kebijakan-privasi di dalam TataLetakPublikKonten dan di luar RouteTamu maupun RuteUtama", () => {
     const appSrc = bacaSumber("App.jsx");
@@ -127,6 +205,8 @@ describe("integrasi tata letak, rute, Kebijakan Privasi, dan Footer", () => {
       appSrc,
       /<RouteTamu>\s*<KebijakanPrivasi \/>\s*<\/RouteTamu>/,
     );
+    // Pastikan ScrollRestoration dipasang di root rute untuk reset gulir saat rute berganti
+    assert.match(appSrc, /<ScrollRestoration \/>/);
   });
 
   it("memasang Footer hanya di TataLetakTerproteksi dan TataLetakPublikKonten, bukan di halaman kartu publik", () => {
@@ -347,6 +427,8 @@ describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () =>
       assert.ok(htmlPublik.includes("<footer"));
       assert.ok(htmlPublik.includes("Data yang disimpan"));
       assert.ok(htmlPublik.includes("Email yang kami kirim"));
+      assert.ok(htmlPublik.includes("Kembali"));
+      assert.match(htmlPublik, /<a[^>]*href="\/"[^>]*>.*?Kembali<\/a>/);
       assert.ok(
         htmlPublik.includes("from-biru-utama via-merek-biru to-merek-hijau"),
       );
@@ -371,6 +453,7 @@ describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () =>
       assert.ok(htmlPengajar.includes("Sari Lestari"));
       assert.ok(htmlPengajar.includes("Keluar"));
       assert.ok(!htmlPengajar.includes(">Daftar<"));
+      assert.match(htmlPengajar, /<a[^>]*href="\/"[^>]*>.*?Kembali<\/a>/);
       assert.ok(htmlPengajar.includes("<footer"));
 
       // 4. Sesudah login sebagai Admin: tampil bilah atas Admin (Dashboard Pantauan, Akun Pengajar, Keluar)
@@ -390,6 +473,7 @@ describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () =>
       assert.ok(htmlAdmin.includes(">Akun Pengajar<"));
       assert.ok(htmlAdmin.includes("Keluar"));
       assert.ok(!htmlAdmin.includes(">Langganan<"));
+      assert.match(htmlAdmin, /<a[^>]*href="\/admin"[^>]*>.*?Kembali<\/a>/);
       assert.ok(htmlAdmin.includes("<footer"));
 
       // 5. Footer dengan nomor WA terisi vs kosong
