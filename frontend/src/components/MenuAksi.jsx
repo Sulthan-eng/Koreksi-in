@@ -89,26 +89,20 @@ function MenuAksi({ label, aksi, nonaktif = false, refTombol }) {
           onKeyDown={tanganiPapanKetikMenu}
           className="absolute top-full right-0 z-10 mt-1 flex min-w-48 flex-col gap-0.5 rounded-lg border border-garis bg-permukaan p-1 shadow-sm"
         >
-          {aksi.map((item, indeks) => {
-            const Ikon = item.Ikon;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="menuitem"
-                ref={(elemen) => (itemRefs.current[indeks] = elemen)}
-                onClick={() => pilihItem(item)}
-                className={`flex min-h-11 items-center gap-2 rounded-md px-3 text-left hover:bg-biru-muda focus-visible:bg-biru-muda ${
-                  item.varian === "merusak" ? "text-kurang-mirip" : "text-teks"
-                }`}
-              >
-                {Ikon && (
-                  <Ikon className="size-4 shrink-0" aria-hidden="true" />
-                )}
-                {item.label}
-              </button>
-            );
-          })}
+          {aksi.map((item, indeks) => (
+            <button
+              key={item.key}
+              type="button"
+              role="menuitem"
+              ref={(elemen) => (itemRefs.current[indeks] = elemen)}
+              onClick={() => pilihItem(item)}
+              className={`flex min-h-11 items-center rounded-md px-3 text-left hover:bg-biru-muda focus-visible:bg-biru-muda ${
+                item.varian === "merusak" ? "text-kurang-mirip" : "text-teks"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       )}
     </div>

@@ -107,17 +107,20 @@ describe("integrasi FormEditNamaBatch di Beranda dan HalamanBatch", () => {
     const berandaSrc = bacaSumber("pages/Beranda.jsx");
     const halamanBatchSrc = bacaSumber("pages/HalamanBatch.jsx");
     const formSrc = bacaSumber("components/FormEditNamaBatch.jsx");
+    const menuAksiSrc = bacaSumber("components/MenuAksi.jsx");
 
     assert.match(berandaSrc, /import FormEditNamaBatch from/);
     assert.match(halamanBatchSrc, /import FormEditNamaBatch from/);
     assert.match(berandaSrc, /<FormEditNamaBatch/);
     assert.match(halamanBatchSrc, /<FormEditNamaBatch/);
 
-    // Menu titik tiga Beranda menempatkan "Edit Nama Batch" berikon Pencil paling atas untuk semua batch
+    // Menu titik tiga Beranda menempatkan "Edit Nama Batch" paling atas tanpa ikon untuk semua batch
     assert.match(
       berandaSrc,
-      /aksi=\{\[\s*\{\s*key:\s*"edit-nama",\s*label:\s*"Edit Nama Batch",\s*Ikon:\s*Pencil/,
+      /aksi=\{\[\s*\{\s*key:\s*"edit-nama",\s*label:\s*"Edit Nama Batch",\s*onPilih:/,
     );
+    assert.doesNotMatch(berandaSrc, /Pencil/);
+    assert.doesNotMatch(menuAksiSrc, /item\.Ikon/);
 
     // HalamanBatch memuat ikon pensil "Edit nama batch", mengunci tombol aksi saat form terbuka, dan memakai teks catatan batch Selesai yang baru
     assert.match(halamanBatchSrc, /aria-label="Edit nama batch"/);

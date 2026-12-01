@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Pencil } from "lucide-react";
 import * as batchApi from "../api/batch.js";
 import { PESAN_KODE } from "../api/pesan.js";
 import * as ringkasanApi from "../api/ringkasan.js";
@@ -388,7 +387,6 @@ function Beranda() {
                           {
                             key: "edit-nama",
                             label: "Edit Nama Batch",
-                            Ikon: Pencil,
                             onPilih: () => mulaiEditNama(batch),
                           },
                           ...(batch.status !== "selesai"
