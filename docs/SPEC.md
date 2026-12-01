@@ -532,10 +532,13 @@ Keputusan lingkungan dan deploy. Langkah pelaksanaan cara menjalankan di localho
 - Direktori unggahan dan `.env` masuk `.gitignore`.
 - Deploy: backend di Fly.io (satu mesin, satu worker uvicorn, `fly deploy --ha=false`, `release_command = "alembic upgrade head"`), database dan berkas di Supabase, frontend di Netlify. Mesin tidur saat idle (`auto_stop_machines = "stop"`, `min_machines_running = 0`) dan bangun otomatis saat ada request. Domain dan HTTPS di domain sendiri sudah diputuskan (U13, bagian 13). Detail deploy lain (rotasi rahasia produksi, backup) belum diputuskan.
 - Deploy lintas-subdomain (produksi): frontend (`https://koreksi-in.sulthanfarizan.my.id`, Netlify) dan API (`https://api.sulthanfarizan.my.id`, Fly.io) adalah dua origin berbeda tapi same-site (`my.id` di Public Suffix List); tidak ada alamat tertanam di kode, semuanya lewat environment variable.
-  - CORS: origin tunggal diturunkan dari `FRONTEND_URL`, ditambah `http://localhost:5173` saat `ENV != "produksi"`; `allow_credentials=True`; `expose_headers=["Content-Disposition"]`.
+  - CORS: origin tunggal diturunkan dari `FRONTEND_URL`, ditambah `http://localhost:5173` saat `ENV != "produksi"`; `allow_credentials=True`; `expose_headers=["Content-Disposition"]`. **Alasan:** frontend dan API berada di subdomain berbeda tapi same-site, sehingga cookie httpOnly dapat dikirim lintas-origin tanpa CORS khusus.
   - Cookie refresh: `SameSite` dari `COOKIE_SAMESITE` (default `lax`), tanpa atribut `Domain`; `Secure` dari `COOKIE_SECURE`.
-  - Batas ukuran request total: `MAX_REQUEST_SIZE_MB` (default `105`); kode galat `UKURAN_REQUEST_TERLALU_BESAR` (413, bagian 10).
-  - Netlify: `frontend/netlify.toml`, build `npm run build`, publish `dist`, SPA redirect, tanpa proxy `/api`.
+  - Batas ukuran request total: `MAX_REQUEST_SIZE_MB` (default `105`); kode galat `UKURAN_REQUEST_TERLALU_BESAR` (413, bagian 10). **Alasan:** middleware dipasang di dalam `CORSMiddleware` dan menangani body chunked dengan menyerap serta menghitung sendiri sebelum diteruskan ke FastAPI, agar respons 413 ikut membawa header CORS.
+  - Netlify: `frontend/netlify.toml`, build `npm run build`, publish `dist`, SPA redirect, tanpa proxy `/api`. **Alasan:** timeout fungsi Netlify terlalu pendek untuk `ocr-kunci`, jadi frontend memanggil API langsung lewat origin lain.
+  - `VITE_NOMOR_WA_ADMIN` (opsional): nomor admin WhatsApp; kosong = kartu "Ada kendala pembayaran?" dan petunjuk "Hubungi Admin" di halaman Langganan disembunyikan.
+  - 500 tak terduga: handler `Exception` dibubuhi header CORS langsung karena `ServerErrorMiddleware` berada di luar `CORSMiddleware`, agar respons 500 tidak tampil sebagai "network error" di browser.
+  - HEALTHCHECK: `GET /api/health` di `Dockerfile` dan `fly.toml`; `--proxy-headers` dipakai uvicorn di Fly.io agar header klien terdeteksi melalui reverse proxy.
 - Rancangan domain dan HTTPS di domain sendiri DIPUTUSKAN 21 Nov 2026 (U13, bagian 13).
 
 ## 12. Persyaratan non-fungsional
