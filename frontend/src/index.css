@@ -7,6 +7,8 @@
 
   /* antarmuka */
   --color-biru-utama: #0f6db5; /* tombol utama, tautan, tab aktif */
+  --color-biru-penutup-gelap: #0f5c99; /* sisi gelap gradasi ajakan penutup */
+  --color-biru-penutup-terang: #1177c3; /* sisi terang gradasi ajakan penutup (lolos AA 4,72:1) */
   --color-biru-muda: #e8f3fc; /* latar lembut, baris terpilih */
   --color-teks: #0f2a43; /* teks utama */
   --color-teks-redup: #475569; /* teks pendukung */
@@ -17,6 +19,7 @@
   /* kategori dan status */
   --color-sangat-mirip: #166534;
   --color-sangat-mirip-latar: #dcfce7;
+  --color-hijau-hemat: #157d4c; /* teks aksen hijau cerah di atas biru-muda (lolos AA 4,58:1) */
   --color-cukup-mirip: #92400e;
   --color-cukup-mirip-latar: #fef3c7;
   --color-kurang-mirip: #991b1b;

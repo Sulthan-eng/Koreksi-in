@@ -58,7 +58,7 @@ const VARIAN_LENCANA = {
   },
   batch_selesai: {
     teks: "Selesai",
-    kelas: "border border-garis bg-latar text-teks-redup",
+    kelas: "bg-sangat-mirip-latar text-sangat-mirip",
   },
 
   // Status transaksi

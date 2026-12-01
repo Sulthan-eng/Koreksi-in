@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowDown,
+  ArrowRight,
   Check,
   Download,
+  FileText,
   Gauge,
+  Info,
+  KeyRound,
   Pencil,
   ScanText,
   X,
@@ -33,10 +37,24 @@ const CONTOH_HASIL_KOREKSI = [
 ];
 
 const LANGKAH_CARA_KERJA = [
-  "Buat batch dan ketik kunci jawaban.",
-  "Unggah lembar jawaban berupa foto atau PDF, beserta nama peserta didik.",
-  "Sistem membaca tulisan dan memberi skor kemiripan.",
-  "Tinjau hasil, koreksi nilai bila perlu, lalu ekspor (akun Pro).",
+  {
+    judul: "Buat Batch & Kunci",
+    deskripsi: "Buat batch dan ketik kunci jawaban.",
+  },
+  {
+    judul: "Unggah Jawaban",
+    deskripsi:
+      "Unggah lembar jawaban berupa foto atau PDF, beserta nama peserta didik.",
+  },
+  {
+    judul: "Analisis Otomatis AI",
+    deskripsi: "Sistem membaca tulisan dan memberi skor kemiripan.",
+  },
+  {
+    judul: "Tinjau & Simpan Nilai",
+    deskripsi:
+      "Tinjau hasil, koreksi nilai bila perlu, lalu ekspor (akun Pro).",
+  },
 ];
 
 const BARIS_PERBANDINGAN = [
@@ -139,28 +157,41 @@ function Pemasaran() {
       />
 
       <main>
-        <section className="bg-latar">
-          <div className="mx-auto grid w-full max-w-5xl items-start gap-8 px-4 py-12 lg:grid-cols-2 lg:py-16">
+        <section className="bg-gradient-to-br from-biru-muda/70 via-latar to-sangat-mirip-latar/40">
+          <div className="mx-auto grid w-full max-w-5xl items-start gap-8 px-4 py-12 lg:grid-cols-2 lg:items-center lg:py-16">
             <div className="flex flex-col gap-4">
-              <div
-                className="h-1 w-16 rounded-full bg-merek-hijau"
-                aria-hidden="true"
-              ></div>
-              <h1 className="text-2xl font-bold leading-8">
-                Koreksi jawaban esai lebih cepat, nilai akhir tetap di tangan
-                Anda
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-garis bg-permukaan px-3 py-1 text-xs font-semibold tracking-wider text-biru-utama uppercase shadow-sm">
+                <span
+                  className="size-1.5 rounded-full bg-biru-utama"
+                  aria-hidden="true"
+                />
+                Asisten esai berbasis tulisan tangan
+              </span>
+              <h1 className="text-2xl font-bold leading-8 text-teks lg:text-4xl lg:leading-tight">
+                Koreksi jawaban esai lebih cepat,{" "}
+                <span className="text-biru-utama">
+                  nilai akhir tetap di tangan Anda
+                </span>
               </h1>
               <p className="text-base leading-6 text-teks-redup">
                 Unggah lembar jawaban peserta didik. Koreksi-in membaca tulisan
                 tangan dan memberi skor kemiripan sebagai rekomendasi.
               </p>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   to="/masuk"
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-biru-utama bg-biru-utama px-5 font-semibold text-permukaan no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-biru-utama bg-gradient-to-r from-biru-utama to-biru-penutup-terang px-5 font-semibold text-permukaan shadow-sm no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
                 >
                   Coba Koreksi Gratis
+                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                 </Link>
+                <span className="inline-flex items-center gap-1.5 text-sm leading-5 text-teks-redup">
+                  <Check
+                    className="size-4 shrink-0 text-sangat-mirip"
+                    aria-hidden="true"
+                  />
+                  Tanpa kartu kredit
+                </span>
               </div>
             </div>
 
@@ -169,19 +200,31 @@ function Pemasaran() {
               className="mx-auto flex w-full max-w-md min-w-0 flex-col items-center gap-3 lg:max-w-none"
             >
               <div className="w-full rounded-xl border border-garis bg-permukaan p-4 shadow-sm">
-                <p className="text-sm font-semibold leading-5 text-teks-redup">
-                  Kunci Jawaban
-                </p>
-                <p className="mt-2 text-sm leading-5 text-teks">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-biru-utama uppercase">
+                    <span className="flex size-5 items-center justify-center rounded bg-biru-muda text-xs font-bold text-biru-utama">
+                      1
+                    </span>
+                    Kunci Jawaban
+                  </p>
+                  <KeyRound className="size-4 text-merek-biru" />
+                </div>
+                <p className="mt-2.5 text-sm leading-5 text-teks">
                   Fotosintesis adalah proses tumbuhan membuat makanan dengan
                   bantuan cahaya matahari.
                 </p>
               </div>
 
-              <div className="w-full overflow-hidden rounded-xl border border-garis bg-permukaan shadow-sm">
-                <p className="px-4 pt-4 text-sm font-semibold leading-5 text-teks-redup">
-                  Jawaban Peserta Didik
-                </p>
+              <div className="w-full overflow-hidden rounded-xl border border-merek-hijau/50 bg-permukaan shadow-sm">
+                <div className="flex items-center justify-between gap-2 px-4 pt-4">
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-sangat-mirip uppercase">
+                    <span className="flex size-5 items-center justify-center rounded bg-sangat-mirip-latar text-xs font-bold text-sangat-mirip">
+                      2
+                    </span>
+                    Jawaban Peserta Didik
+                  </p>
+                  <FileText className="size-4 text-merek-hijau" />
+                </div>
                 <svg
                   viewBox="0 0 320 165"
                   className="mx-auto block h-auto w-full max-w-sm"
@@ -233,9 +276,15 @@ function Pemasaran() {
               <div className="relative w-full overflow-hidden rounded-xl border border-garis bg-permukaan shadow-sm">
                 <span className="absolute inset-x-0 top-0 h-1 bg-merek-hijau"></span>
                 <div className="flex flex-col gap-4 p-4 lg:p-6">
-                  <p className="text-sm font-semibold leading-5 text-teks-redup">
-                    Dashboard Hasil Koreksi
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="inline-flex items-center gap-2 text-sm font-semibold leading-5 text-teks-redup">
+                      <span className="size-2 rounded-full bg-biru-utama" />
+                      Dashboard Hasil Koreksi
+                    </p>
+                    <span className="rounded-full bg-biru-muda px-2.5 py-0.5 text-xs font-semibold text-biru-utama">
+                      3 Peserta Didik
+                    </span>
+                  </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm leading-5">
                       <thead>
@@ -287,24 +336,42 @@ function Pemasaran() {
         </section>
 
         <section id="cara-kerja" className="scroll-mt-24 bg-permukaan">
-          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-12">
-            <h2 className="text-lg font-semibold">Cara kerja</h2>
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-12 lg:py-16">
+            <div className="flex flex-col gap-2">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-biru-utama uppercase">
+                <span
+                  className="size-1.5 rounded-full bg-biru-utama"
+                  aria-hidden="true"
+                />
+                Alur kerja efisien
+              </p>
+              <h2 className="text-lg font-semibold text-teks lg:text-2xl lg:font-bold">
+                Cara kerja
+              </h2>
+              <p className="text-sm leading-5 text-teks-redup lg:text-base lg:leading-6">
+                Empat langkah sederhana untuk membantu proses koreksi jawaban
+                esai Anda.
+              </p>
+            </div>
             <ol className="flex flex-col gap-4 lg:grid lg:grid-cols-4">
               {LANGKAH_CARA_KERJA.map((langkah, indeks) => (
                 <li
-                  key={indeks}
+                  key={langkah.judul}
                   className="group relative flex items-start gap-4 lg:flex-col"
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-4 top-8 -bottom-4 w-0.5 -translate-x-1/2 bg-merek-hijau group-last:hidden lg:hidden"
+                    className="absolute top-8 -bottom-4 left-4 w-0.5 -translate-x-1/2 bg-merek-hijau group-last:hidden lg:hidden"
                   ></span>
                   <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-merek-hijau bg-permukaan text-sm font-semibold leading-5 text-biru-utama lg:self-center">
                     {indeks + 1}
                   </span>
-                  <p className="flex-1 pt-1 text-base leading-6 lg:pt-0 lg:text-center">
-                    {langkah}
-                  </p>
+                  <div className="flex flex-1 flex-col gap-1 pt-0.5 lg:pt-0 lg:text-center">
+                    <h3 className="font-semibold text-teks">{langkah.judul}</h3>
+                    <p className="text-sm leading-5 text-teks-redup lg:text-base lg:leading-6">
+                      {langkah.deskripsi}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -312,18 +379,35 @@ function Pemasaran() {
         </section>
 
         <section id="fitur-utama" className="scroll-mt-24 bg-latar">
-          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-12">
-            <h2 className="text-lg font-semibold">Fitur utama</h2>
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-12 lg:py-16">
+            <div className="flex flex-col gap-2">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-sangat-mirip uppercase">
+                <span
+                  className="size-1.5 rounded-full bg-merek-hijau"
+                  aria-hidden="true"
+                />
+                Teknologi &amp; keunggulan
+              </p>
+              <h2 className="text-lg font-semibold text-teks lg:text-2xl lg:font-bold">
+                Fitur utama
+              </h2>
+              <p className="text-sm leading-5 text-teks-redup lg:text-base lg:leading-6">
+                Fitur dirancang untuk fleksibilitas maksimal Pengajar tanpa
+                kehilangan kontrol penuh.
+              </p>
+            </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <article className={KELAS_KARTU_FITUR}>
                 <span
-                  className="absolute inset-x-0 top-0 h-1 bg-merek-hijau"
+                  className="absolute inset-x-0 top-0 h-1 bg-merek-biru"
                   aria-hidden="true"
                 ></span>
                 <span className="flex size-11 items-center justify-center rounded-lg bg-biru-muda text-biru-utama">
                   <ScanText className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="font-semibold">Membaca tulisan tangan</h3>
+                <h3 className="font-semibold text-teks">
+                  Membaca tulisan tangan
+                </h3>
                 <p className="text-sm leading-5 text-teks-redup">
                   Lembar jawaban foto atau PDF dibaca menjadi teks.
                 </p>
@@ -331,13 +415,15 @@ function Pemasaran() {
 
               <article className={KELAS_KARTU_FITUR}>
                 <span
-                  className="absolute inset-x-0 top-0 h-1 bg-merek-biru"
+                  className="absolute inset-x-0 top-0 h-1 bg-merek-hijau"
                   aria-hidden="true"
                 ></span>
                 <span className="flex size-11 items-center justify-center rounded-lg bg-biru-muda text-biru-utama">
                   <Gauge className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="font-semibold">Skor kemiripan dan kategori</h3>
+                <h3 className="font-semibold text-teks">
+                  Skor kemiripan dan kategori
+                </h3>
                 <div className="flex flex-wrap gap-2">
                   <span className="inline-flex items-center rounded-full bg-sangat-mirip-latar px-2.5 py-0.5 text-sm font-semibold leading-5 text-sangat-mirip">
                     Sangat Mirip
@@ -356,13 +442,13 @@ function Pemasaran() {
 
               <article className={KELAS_KARTU_FITUR}>
                 <span
-                  className="absolute inset-x-0 top-0 h-1 bg-merek-hijau"
+                  className="absolute inset-x-0 top-0 h-1 bg-merek-biru"
                   aria-hidden="true"
                 ></span>
                 <span className="flex size-11 items-center justify-center rounded-lg bg-biru-muda text-biru-utama">
                   <Pencil className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="font-semibold">Koreksi manual</h3>
+                <h3 className="font-semibold text-teks">Koreksi manual</h3>
                 <p className="text-sm leading-5 text-teks-redup">
                   Edit teks hasil baca dan nilai akhir.
                 </p>
@@ -370,14 +456,16 @@ function Pemasaran() {
 
               <article className={KELAS_KARTU_FITUR}>
                 <span
-                  className="absolute inset-x-0 top-0 h-1 bg-merek-biru"
+                  className="absolute inset-x-0 top-0 h-1 bg-merek-hijau"
                   aria-hidden="true"
                 ></span>
                 <span className="flex size-11 items-center justify-center rounded-lg bg-biru-muda text-biru-utama">
                   <Download className="size-5" aria-hidden="true" />
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold">Ekspor rekap nilai</h3>
+                  <h3 className="font-semibold text-teks">
+                    Ekspor rekap nilai
+                  </h3>
                   <span className="inline-flex items-center rounded-full bg-biru-utama px-2.5 py-0.5 text-sm font-semibold leading-5 text-permukaan">
                     Pro
                   </span>
@@ -391,26 +479,49 @@ function Pemasaran() {
         </section>
 
         <section id="free-dan-pro" className="scroll-mt-24 bg-permukaan">
-          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-12">
-            <h2 className="text-lg font-semibold">Free dan Pro</h2>
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-12 lg:py-16">
+            <div className="flex flex-col gap-2">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-biru-utama uppercase">
+                <span
+                  className="size-1.5 rounded-full bg-biru-utama"
+                  aria-hidden="true"
+                />
+                Transparan &amp; fleksibel
+              </p>
+              <h2 className="text-lg font-semibold text-teks lg:text-2xl lg:font-bold">
+                Free dan Pro
+              </h2>
+              <p className="text-sm leading-5 text-teks-redup lg:text-base lg:leading-6">
+                Mulai gratis, tingkatkan kapan saja sesuai kebutuhan koreksi
+                kelas Anda.
+              </p>
+            </div>
             <div className="overflow-hidden rounded-xl border border-garis bg-permukaan shadow-sm">
               <table className="w-full text-left text-base leading-6">
                 <thead>
                   <tr className="border-b border-garis bg-latar">
                     <th scope="col" className="p-4">
-                      <span className="sr-only">Fitur</span>
+                      <span className="sr-only lg:not-sr-only lg:text-xs lg:font-semibold lg:tracking-wider lg:text-teks-redup lg:uppercase">
+                        Fitur
+                      </span>
                     </th>
                     <th
                       scope="col"
-                      className="p-4 text-center text-sm font-semibold leading-5 text-teks-redup"
+                      className="p-4 text-center text-sm font-semibold leading-5 text-teks"
                     >
-                      Free
+                      <span className="block">Free</span>
+                      <span className="mt-0.5 block text-xs font-normal text-teks-redup">
+                        Uji coba awal
+                      </span>
                     </th>
                     <th
                       scope="col"
                       className="bg-biru-utama p-4 text-center text-sm font-semibold leading-5 text-permukaan"
                     >
-                      Pro
+                      <span className="block">Pro</span>
+                      <span className="mt-0.5 block text-xs font-normal text-permukaan">
+                        Untuk Pengajar aktif
+                      </span>
                     </th>
                   </tr>
                 </thead>
@@ -420,7 +531,10 @@ function Pemasaran() {
                       key={baris.fitur}
                       className="border-b border-garis last:border-b-0"
                     >
-                      <th scope="row" className="p-4 text-left font-semibold">
+                      <th
+                        scope="row"
+                        className="p-4 text-left font-semibold text-teks"
+                      >
                         {baris.fitur}
                       </th>
                       <td className="p-4 text-center text-teks-redup">
@@ -433,53 +547,80 @@ function Pemasaran() {
                   ))}
 
                   <tr className="border-b border-garis last:border-b-0">
-                    <th scope="row" className="p-4 text-left font-semibold">
+                    <th
+                      scope="row"
+                      className="p-4 text-left font-semibold text-teks"
+                    >
                       Ekspor rekap nilai
                     </th>
                     <td className="p-4 text-center text-teks-redup">
-                      <span className="inline-flex items-center justify-center gap-1.5">
+                      <span className="inline-flex items-center justify-center gap-1 rounded-full border border-garis bg-latar px-2.5 py-0.5 text-sm font-medium text-teks-redup">
                         <X className="size-4 shrink-0" aria-hidden="true" />
                         Tidak
                       </span>
                     </td>
-                    <td className="bg-biru-muda p-4 text-center font-bold text-biru-utama">
-                      <span className="inline-flex items-center justify-center gap-1.5">
+                    <td className="bg-biru-muda p-4 text-center">
+                      <span className="inline-flex items-center justify-center gap-1 rounded-full bg-sangat-mirip-latar px-2.5 py-0.5 text-sm font-semibold text-sangat-mirip">
                         <Check className="size-4 shrink-0" aria-hidden="true" />
-                        Ya
+                        Ya (.xlsx)
                       </span>
                     </td>
                   </tr>
 
                   <tr className="border-b border-garis last:border-b-0">
-                    <th scope="row" className="p-4 text-left font-semibold">
+                    <th
+                      scope="row"
+                      className="p-4 text-left font-semibold text-teks"
+                    >
                       Harga
                     </th>
-                    <td className="p-4 text-center text-teks-redup">Gratis</td>
+                    <td className="p-4 text-center font-semibold text-teks-redup">
+                      Gratis
+                    </td>
                     <td className="bg-biru-muda p-4 text-center">
-                      <span className="font-bold text-biru-utama">
-                        Rp 30.000 (1 bulan), Rp 80.000 (3 bulan)
+                      <span className="block font-bold text-biru-utama">
+                        Rp 30.000{" "}
+                        <span className="text-xs font-normal text-teks-redup">
+                          / 1 bulan
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-xs font-medium text-hijau-hemat">
+                        Rp 80.000 (3 bulan • Hemat)
                       </span>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p className="text-sm leading-5 text-teks-redup">
+            <p className="inline-flex items-center gap-2 text-sm leading-5 text-teks-redup">
+              <Info className="size-4 shrink-0" aria-hidden="true" />
               Langganan Pro tidak diperpanjang otomatis.
             </p>
           </div>
         </section>
 
-        <section className="bg-biru-utama">
-          <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-4 px-4 py-12 text-center">
-            <h2 className="text-lg font-semibold text-permukaan">
+        <section className="bg-gradient-to-bl from-biru-penutup-terang via-biru-utama to-biru-penutup-gelap">
+          <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-4 px-4 py-12 text-center lg:py-16">
+            <p className="inline-flex items-center gap-2 rounded-full border border-permukaan/30 bg-teks/15 px-3 py-1 text-xs font-semibold tracking-wider text-permukaan uppercase">
+              <span
+                className="size-1.5 rounded-full bg-merek-hijau"
+                aria-hidden="true"
+              />
+              Coba sekarang tanpa komitmen
+            </p>
+            <h2 className="text-2xl font-bold leading-8 text-permukaan lg:text-3xl lg:leading-9">
               Siap mulai mengoreksi lebih cepat?
             </h2>
+            <p className="max-w-xl text-sm leading-6 text-permukaan lg:text-base">
+              Kelola koreksi tugas esai Anda lebih rapi dan luangkan lebih
+              banyak waktu untuk mendampingi peserta didik.
+            </p>
             <Link
               to="/daftar"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-permukaan bg-permukaan px-5 font-semibold text-biru-utama no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-permukaan"
+              className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-permukaan bg-permukaan px-6 font-semibold text-biru-utama shadow-sm no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-permukaan"
             >
               Coba Koreksi Gratis
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>
         </section>

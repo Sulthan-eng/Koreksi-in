@@ -1,8 +1,10 @@
 function KartuAngka({
   label,
   nilai,
+  satuan,
   ikon: Ikon,
   warnaGaris,
+  warnaTitik,
   kelasIkon = "bg-biru-muda text-biru-utama",
   kelasIkonGambar = "",
   kelasNilai = "text-teks",
@@ -29,11 +31,22 @@ function KartuAngka({
             <Ikon className={`size-4 ${kelasIkonGambar}`.trim()} />
           </span>
         )}
+        {!Ikon && warnaTitik && (
+          <span
+            className={`mt-1.5 size-2.5 shrink-0 rounded-full ${warnaTitik}`}
+            aria-hidden="true"
+          />
+        )}
       </div>
       <p
-        className={`mt-auto text-3xl font-bold leading-9 ${kelasNilai}`.trim()}
+        className={`mt-auto flex flex-wrap items-baseline gap-x-1.5 text-3xl font-bold leading-9 ${kelasNilai}`.trim()}
       >
-        {nilai}
+        <span>{nilai}</span>
+        {satuan && (
+          <span className="text-sm font-normal leading-5 text-teks-redup">
+            {satuan}
+          </span>
+        )}
       </p>
     </div>
   );
