@@ -168,7 +168,7 @@ Semua ikon `stroke="currentColor"`, `stroke-width` 2, `aria-hidden="true"`. Ukur
 | Tutup menu | `x` | `size-5` | Laci menu (`aria-label` "Tutup menu") |
 | Menu aksi | `ellipsis-vertical` | `size-5` | Titik tiga (`aria-label` berisi nama batch) |
 | Coba Lagi | `rotate-ccw` | `size-4` | File yang Gagal, halaman Invoice gagal dimuat |
-| Kembali | `arrow-left` | `size-4` | Tautan "Batch Koreksi", "Kembali ke beranda" (Masuk, Daftar), "Kembali ke Masuk" (Lupa Password), "Kembali ke Beranda" (Profil) |
+| Kembali | `arrow-left` | `size-4` | Tautan "Batch Koreksi", "Kembali" (Kebijakan Privasi), "Kembali ke beranda" (Masuk, Daftar), "Kembali ke Masuk" (Lupa Password), "Kembali ke Beranda" (Profil) |
 | Unggah | `upload` | `size-4` | "Upload Jawaban Peserta Didik" |
 | Tambah | `plus` | `size-4` | "Tambah Soal", "Tambah File" |
 | Ekspor | `download` | `size-4` | "Ekspor Rekap Nilai" |
@@ -275,6 +275,7 @@ Komponen yang dipakai lebih dari satu halaman. Satu definisi per komponen di `fr
 - Tabel: baris cukup lega, header `text-teks-redup`, teks OCR panjang dipotong dengan opsi tampilkan lengkap.
 - Tampilkan indikator loading pada unggah, pemrosesan, dan pemuatan data. Tampilkan keadaan kosong dengan teks yang ada di dokumen ini (`docs/UI.md`).
 - Responsif: desktop adalah prioritas, tetapi semua halaman tetap bisa dipakai pada lebar tablet dan ponsel tanpa gulir horizontal untuk isi utama (NFR17). Titik henti: ponsel di bawah 768 px (`md`), tablet 768 sampai 1023 px, desktop mulai 1024 px (`lg`).
+- Perpindahan rute: posisi gulir otomatis kembali ke atas saat rute berganti (lewat `ScrollRestoration` di root router), dengan tetap mempertahankan pemulihan posisi gulir untuk tombol Kembali/Maju peramban dan tautan jangkar `#...`.
 
 ## Rancangan halaman
 
@@ -441,7 +442,7 @@ Batch berstatus Selesai bersifat baca saja: lencana "Selesai" di kepala, tombol 
 
 #### Edit Nama Batch (FR3, UC-25)
 
-- Ikon pensil (`pencil`, `aria-label` "Edit nama batch", target sentuh 44 px) ada tepat di sebelah huruf terakhir nama batch pada judul, dan ikut turun ke baris berikutnya bila nama panjang dibungkus. Tersedia untuk batch Aktif maupun Selesai.
+- Ikon pensil (`pencil`, `aria-label` "Edit nama batch", target sentuh 44 px) dan lencana status di sampingnya berada dalam satu aliran inline tepat di sebelah huruf terakhir nama batch pada judul, rata secara vertikal terhadap baris teks nama batch, sehingga saat nama panjang membungkus keduanya turun bersama di baris yang sama. Tersedia untuk batch Aktif maupun Selesai.
 - Klik pensil mengganti judul dengan form sebaris di kepala halaman: kolom isian (nama aksesibel "Nama batch") berisi nama lama, maksimal 100 karakter, terpilih dan terfokus, dengan tombol utama "Simpan Perubahan" dan tombol sekunder "Batal" di sampingnya. Enter menyimpan dan Esc membatalkan. Lencana status tetap tampil. Selama form terbuka, tombol aksi di bawah judul ("Selesaikan Batch", "Ekspor Rekap Nilai", "Hapus Batch") memakai `aria-disabled`.
 - Aturan nama sama dengan Buat Batch dan form sebaris di Beranda: kosong setelah dipangkas memunculkan "Nama batch tidak boleh kosong." di bawah kolom dan form tetap terbuka; bila nama tidak berubah, "Simpan Perubahan" hanya menutup form tanpa permintaan ke server.
 - Saat menyimpan, kolom dan kedua tombol tidak aktif dan "Simpan Perubahan" memakai ikon berputar sampai respons tiba. Sukses: judul memakai nama baru, form tertutup, dan fokus kembali ke ikon pensil. Gagal: "Gagal mengubah nama batch, silakan coba lagi" dan form tetap terbuka. Nama panjang dibungkus dan tidak melebarkan halaman.
@@ -608,7 +609,8 @@ Tujuan: halaman publik yang menjelaskan data yang disimpan Koreksi-in, pemrosesa
 Bilah atas mengikuti status login (Komponen bersama). Sebelum login memakai varian Publik: logo (tautan ke `/`), tiga tautan jangkar Pemasaran ("Cara kerja", "Fitur utama", "Free dan Pro" yang dari halaman ini mengarahkan ke `/#cara-kerja`, `/#fitur-utama`, dan `/#free-dan-pro`), "Masuk", dan "Daftar". Setelah login memakai varian Pengajar, atau varian Admin untuk akun Admin, sama seperti halaman lain setelah login. Bilah menempel di atas saat digulir (`sticky top-0`). Mockup menampilkan empat bingkai: desktop 1280 px dan ponsel 375 px, masing-masing sebelum login dan setelah login (Pengajar). Halaman ini BUKAN halaman kartu publik: tidak memakai kartu sempit di tengah layar, dan judul berada di atas isi di dalam kepala kartu. Sebagai pengecualian dari aturan "tidak ada garis aksen di atas judul (hanya Pemasaran)", kartu halaman ini memakai garis gradasi `h-1.5` di tepi atas (`from-biru-utama via-merek-biru to-merek-hijau`). Footer di bagian bawah mengikuti rancangan Footer.
 
 Blok dari atas ke bawah (isi utama memakai `max-w-3xl` — lebih sempit dari `max-w-5xl` agar baris teks panjang mudah dibaca — dengan `px-4` di ponsel):
-1. Kartu teks (`overflow-hidden rounded-lg border border-garis bg-permukaan text-base leading-6 text-teks shadow-sm`) dengan garis gradasi `h-1.5` di atas (`bg-linear-to-r from-biru-utama via-merek-biru to-merek-hijau`), berisi:
+1. Tautan "Kembali" di atas kartu teks: ikon `arrow-left` (`size-4`) di kiri teks "Kembali", mengikuti gaya tautan "← Batch Koreksi" di Halaman Batch (`min-h-11`, `font-semibold text-biru-utama underline`).
+2. Kartu teks (`overflow-hidden rounded-lg border border-garis bg-permukaan text-base leading-6 text-teks shadow-sm`) dengan garis gradasi `h-1.5` di atas (`bg-linear-to-r from-biru-utama via-merek-biru to-merek-hijau`), berisi:
    - Kepala kartu (`flex flex-col gap-2 border-b border-garis p-6`) dengan garis pemisah di bawahnya: judul "Kebijakan Privasi" (`text-3xl font-bold leading-9 text-teks`) dan kalimat pembuka (`text-teks-redup`): "Diperbarui 30 November 2026. Halaman ini menjelaskan cara kerja Koreksi-in, proyek mata kuliah, dan bukan nasihat hukum."
    - Lima seksi (`px-6`), dipisah garis `border-b border-garis py-6 last:border-b-0`. Judul seksi (`flex items-center gap-3 text-lg font-semibold leading-7`) memakai lingkaran bernomor (`size-8 rounded-full border border-garis bg-biru-muda`, angka `text-sm font-bold text-biru-utama`) di samping teks judul; isi berupa daftar berpoin (`list-disc pl-11 marker:text-merek-hijau`), label butir tidak dicetak tebal:
      1. "1. Data yang disimpan": Akun, Batch, Jawaban, Pembayaran, Cookie.
@@ -619,9 +621,7 @@ Blok dari atas ke bawah (isi utama memakai `max-w-3xl` — lebih sempit dari `ma
    - Panel bawah berlatar `bg-latar` (`flex items-center gap-3 border-t border-garis bg-latar px-6 py-5`) dengan ikon `info` (Lucide, `size-4` di dalam kotak `size-8 rounded-lg border border-garis bg-biru-muda text-biru-utama`) untuk kalimat penutup (`text-sm font-semibold leading-5 text-teks`): "Skor adalah prediksi model dan bukan pengganti penilaian pengajar."
 
 Keadaan: halaman statis. Tidak ada keadaan memuat, kosong, atau gagal, baik sebelum maupun sesudah login. Bilah atas berganti menurut status login, bukan menurut keadaan data.
-Perilaku: tidak ada tombol aksi di isi halaman. Di bilah atas publik, tautan "Masuk" dan "Daftar" menuju `/masuk` dan `/daftar`. Di bilah Pengajar, perilaku mengikuti Komponen bersama. Footer mengikuti rancangan Footer.
-
-Seluruh teks halaman ini. Teks ini belum ada di SPEC dan perlu dicatat di SPEC sebelum halaman dikerjakan.
+Perilaku: tautan "Kembali" di atas kartu teks kembali ke halaman sebelumnya bila pengguna masuk dari dalam aplikasi; bila halaman dibuka langsung lewat alamat tanpa riwayat dalam aplikasi, mengarah ke Pemasaran (`/`) bagi yang belum login dan ke Beranda (`/` untuk Pengajar, `/admin` untuk Admin) bagi yang sudah login. Tidak ada tombol aksi di isi halaman. Di bilah atas publik, tautan "Masuk" dan "Daftar" menuju `/masuk` dan `/daftar`. Di bilah Pengajar, perilaku mengikuti Komponen bersama. Footer mengikuti rancangan Footer.
 
 ### Footer (semua halaman publik konten dan halaman setelah login)
 
@@ -642,8 +642,6 @@ Tidak ada kolom tautan tambahan atau media sosial. Selain navigasi, satu-satunya
 
 Keadaan: statis. Footer tetap tidak punya keadaan memuat, kosong, atau gagal di semua halaman yang memakainya, baik sebelum maupun sesudah login. Halaman Kebijakan Privasi juga tidak punya keadaan tersebut.
 Perilaku: "Kebijakan Privasi" menuju `/kebijakan-privasi` di tab yang sama. "Hubungi kami" membuka WhatsApp di tab baru. Tidak ada tombol aksi.
-
-Teks footer: belum ada di SPEC dan perlu dicatat di SPEC sebelum dikerjakan.
 
 ### Keputusan pemilik proyek
 

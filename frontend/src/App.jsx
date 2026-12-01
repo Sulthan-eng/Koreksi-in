@@ -3,6 +3,7 @@ import {
   Outlet,
   Route,
   RouterProvider,
+  ScrollRestoration,
   createBrowserRouter,
   createRoutesFromElements,
 } from "react-router-dom";
@@ -59,7 +60,12 @@ function GerbangAutentikasi() {
     return <KeadaanData keadaan="memuat" className="min-h-screen bg-latar" />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
 }
 
 const rute = createRoutesFromElements(
