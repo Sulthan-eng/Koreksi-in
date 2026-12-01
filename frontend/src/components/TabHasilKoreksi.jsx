@@ -1,14 +1,75 @@
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, ChevronDown, Pencil } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  BadgeCheck,
+  ChevronDown,
+  Pencil,
+} from "lucide-react";
 import * as batchApi from "../api/batch.js";
 import { PESAN_KODE } from "../api/pesan.js";
 import { rapikanTeksOcr, teksUntukDisimpan } from "../lib/teksOcr.js";
+import {
+  OPSI_URUTAN_HASIL,
+  URUTAN_BAWAAN,
+  pengumumanUrutan,
+  statusHeaderKolom,
+  statusKontrolUrutan,
+  urutanBerikutnyaDariKolom,
+  urutkanHasilKoreksi,
+} from "../lib/urutanHasil.js";
 import KeadaanData from "./KeadaanData.jsx";
 import Lencana from "./Lencana.jsx";
 import PesanForm from "./PesanForm.jsx";
 import Spinner from "./Spinner.jsx";
 
 const BATAS_PANJANG_TEKS_OCR = 10000;
+const KELAS_HEADER_DASAR =
+  "border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:sticky lg:top-[var(--tinggi-bilah-atas)] lg:z-10 lg:bg-permukaan lg:shadow-[inset_0_-1px_0_0_var(--color-garis)]";
+
+function HeaderKolomUrut({
+  kolom,
+  label,
+  urutan,
+  nonaktif,
+  onKlik,
+  className,
+}) {
+  const { aktif, ariaSort, ikon } = statusHeaderKolom(urutan, kolom);
+  const IkonArah =
+    ikon === "arrow-up"
+      ? ArrowUp
+      : ikon === "arrow-down"
+        ? ArrowDown
+        : ArrowUpDown;
+
+  return (
+    <th
+      role="columnheader"
+      scope="col"
+      aria-sort={ariaSort}
+      className={`${KELAS_HEADER_DASAR} ${className}`}
+    >
+      <button
+        type="button"
+        aria-disabled={nonaktif ? "true" : undefined}
+        onClick={() => onKlik(kolom)}
+        className={`inline-flex items-center gap-1.5 text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${
+          aktif ? "text-biru-utama" : "text-teks-redup hover:text-teks"
+        }`}
+      >
+        <span>{label}</span>
+        <IkonArah
+          className={`size-4 shrink-0 ${
+            aktif ? "text-biru-utama" : "opacity-50"
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+    </th>
+  );
+}
 
 function TeksOcr({ teks }) {
   const refTeks = useRef(null);
@@ -61,6 +122,8 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
   const [noSoalDipilih, setNoSoalDipilih] = useState(
     daftarSoal[0]?.no_soal ?? null,
   );
+  const [urutan, setUrutan] = useState(URUTAN_BAWAAN);
+  const [teksPengumumanUrutan, setTeksPengumumanUrutan] = useState("");
 
   const [idKoreksiDiedit, setIdKoreksiDiedit] = useState(null);
   const [modeEdit, setModeEdit] = useState(null); // 'teks' | 'nilai'
@@ -75,6 +138,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
   const refInputNilai = useRef(null);
   const refTombolEdit = useRef({});
   const refTombolNilai = useRef({});
+  const refFokusTertunda = useRef(null);
 
   useEffect(() => {
     let dibatalkan = false;
@@ -98,6 +162,30 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
     if (idKoreksiDiedit && modeEdit === "teks") refTeksarea.current?.focus();
     if (idKoreksiDiedit && modeEdit === "nilai") refInputNilai.current?.focus();
   }, [idKoreksiDiedit, modeEdit]);
+
+  useEffect(() => {
+    if (idKoreksiDiedit !== null || !refFokusTertunda.current) return;
+    const { idKoreksi, jenis } = refFokusTertunda.current;
+    refFokusTertunda.current = null;
+    const petaRef = jenis === "nilai" ? refTombolNilai : refTombolEdit;
+    petaRef.current[idKoreksi]?.focus();
+  }, [daftarHasil, idKoreksiDiedit]);
+
+  function ubahUrutan(urutanBaru) {
+    setUrutan(urutanBaru);
+    setTeksPengumumanUrutan(pengumumanUrutan(urutanBaru));
+  }
+
+  function tanganiKlikHeaderKolom(kolom) {
+    const berikutnya = urutanBerikutnyaDariKolom(
+      urutan,
+      kolom,
+      idKoreksiDiedit !== null,
+    );
+    if (berikutnya !== urutan) {
+      ubahUrutan(berikutnya);
+    }
+  }
 
   function mulaiEdit(item) {
     setIdKoreksiDiedit(item.id_koreksi);
@@ -164,7 +252,10 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
       setIdKoreksiDiedit(null);
       setModeEdit(null);
       setTeksDraft("");
-      refTombolEdit.current[item.id_koreksi]?.focus();
+      refFokusTertunda.current = {
+        idKoreksi: item.id_koreksi,
+        jenis: "edit",
+      };
     } catch (error) {
       setKesalahanEdit(error.pesan);
     } finally {
@@ -205,7 +296,10 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
       setIdKoreksiDiedit(null);
       setModeEdit(null);
       setNilaiDraft("");
-      refTombolNilai.current[item.id_koreksi]?.focus();
+      refFokusTertunda.current = {
+        idKoreksi: item.id_koreksi,
+        jenis: "nilai",
+      };
     } catch (error) {
       setKesalahanNilai(error.pesan);
     } finally {
@@ -224,83 +318,135 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
   const hasilSoalTerpilih = daftarHasil.filter(
     (item) => item.no_soal === noSoalDipilih,
   );
+  const hasilDitampilkan = urutkanHasilKoreksi(hasilSoalTerpilih, urutan);
+  const { tampil: tampilKontrolUrutan, nonaktif: kunciUrutan } =
+    statusKontrolUrutan({
+      jumlahHasil: hasilSoalTerpilih.length,
+      sedangMengedit: idKoreksiDiedit !== null,
+    });
 
   return (
     <div>
+      <div role="status" aria-live="polite" className="sr-only">
+        {teksPengumumanUrutan}
+      </div>
+
       {daftarSoal.length > 0 && (
-        <div className="relative mb-4 w-fit min-w-40">
-          <select
-            aria-label="Soal"
-            disabled={idKoreksiDiedit !== null}
-            value={noSoalDipilih ?? ""}
-            onChange={(peristiwa) =>
-              setNoSoalDipilih(Number(peristiwa.target.value))
-            }
-            className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks disabled:opacity-50"
-          >
-            {daftarSoal.map((soal) => (
-              <option key={soal.id_soal} value={soal.no_soal}>
-                Soal {soal.no_soal}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
-            aria-hidden="true"
-          />
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+          <div className="relative w-fit min-w-40">
+            <select
+              aria-label="Soal"
+              disabled={idKoreksiDiedit !== null}
+              value={noSoalDipilih ?? ""}
+              onChange={(peristiwa) =>
+                setNoSoalDipilih(Number(peristiwa.target.value))
+              }
+              className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks disabled:opacity-50"
+            >
+              {daftarSoal.map((soal) => (
+                <option key={soal.id_soal} value={soal.no_soal}>
+                  Soal {soal.no_soal}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
+              aria-hidden="true"
+            />
+          </div>
+
+          {tampilKontrolUrutan && (
+            <>
+              <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-2">
+                <label
+                  htmlFor="urutkan-hasil-koreksi"
+                  className="text-sm font-semibold text-teks-redup"
+                >
+                  Urutkan
+                </label>
+                <div className="relative w-full lg:w-64">
+                  <select
+                    id="urutkan-hasil-koreksi"
+                    disabled={kunciUrutan}
+                    value={urutan}
+                    onChange={(peristiwa) => ubahUrutan(peristiwa.target.value)}
+                    className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks disabled:opacity-50"
+                  >
+                    {OPSI_URUTAN_HASIL.map((opsi) => (
+                      <option key={opsi.nilai} value={opsi.nilai}>
+                        {opsi.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+
+              <p className="text-sm text-teks-redup lg:ml-auto">
+                {hasilSoalTerpilih.length} peserta didik
+              </p>
+            </>
+          )}
         </div>
       )}
 
-      {hasilSoalTerpilih.length === 0 ? (
+      {hasilDitampilkan.length === 0 ? (
         <KeadaanData keadaan="kosong" pesan={PESAN_KODE.BELUM_ADA_HASIL_SOAL} />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-garis bg-permukaan max-lg:overflow-visible max-lg:border-0 max-lg:bg-transparent">
+        <div className="overflow-clip rounded-lg border border-garis bg-permukaan max-lg:overflow-visible max-lg:border-0 max-lg:bg-transparent">
           <table
             role="table"
             className="w-full border-collapse max-lg:block lg:table-fixed"
           >
             <thead role="rowgroup" className="max-lg:hidden">
               <tr role="row">
+                <HeaderKolomUrut
+                  kolom="nama"
+                  label="Peserta Didik"
+                  urutan={urutan}
+                  nonaktif={kunciUrutan}
+                  onKlik={tanganiKlikHeaderKolom}
+                  className="lg:w-[19%]"
+                />
                 <th
                   role="columnheader"
                   scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[19%]"
-                >
-                  Peserta Didik
-                </th>
-                <th
-                  role="columnheader"
-                  scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[29%]"
+                  className={`${KELAS_HEADER_DASAR} lg:w-[29%]`}
                 >
                   Teks OCR
                 </th>
-                <th
-                  role="columnheader"
-                  scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[11%]"
-                >
-                  Skor Kemiripan
-                </th>
-                <th
-                  role="columnheader"
-                  scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[12%]"
-                >
-                  Kategori Kualitatif
-                </th>
-                <th
-                  role="columnheader"
-                  scope="col"
-                  className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[8%]"
-                >
-                  Nilai Akhir
-                </th>
+                <HeaderKolomUrut
+                  kolom="skor"
+                  label="Skor Kemiripan"
+                  urutan={urutan}
+                  nonaktif={kunciUrutan}
+                  onKlik={tanganiKlikHeaderKolom}
+                  className="lg:w-[11%]"
+                />
+                <HeaderKolomUrut
+                  kolom="kategori"
+                  label="Kategori Kualitatif"
+                  urutan={urutan}
+                  nonaktif={kunciUrutan}
+                  onKlik={tanganiKlikHeaderKolom}
+                  className="lg:w-[12%]"
+                />
+                <HeaderKolomUrut
+                  kolom="nilai_akhir"
+                  label="Nilai Akhir"
+                  urutan={urutan}
+                  nonaktif={kunciUrutan}
+                  onKlik={tanganiKlikHeaderKolom}
+                  className="lg:w-[8%]"
+                />
                 {!bacaSaja && (
                   <th
                     role="columnheader"
                     scope="col"
-                    className="border-b border-garis p-4 text-left text-sm font-semibold text-teks-redup lg:w-[21%]"
+                    className={`${KELAS_HEADER_DASAR} lg:w-[21%]`}
                   >
                     Aksi
                   </th>
@@ -308,7 +454,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
               </tr>
             </thead>
             <tbody role="rowgroup" className="max-lg:block">
-              {hasilSoalTerpilih.map((item) => {
+              {hasilDitampilkan.map((item) => {
                 const sedangDiedit =
                   !bacaSaja &&
                   idKoreksiDiedit === item.id_koreksi &&
