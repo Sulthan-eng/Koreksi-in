@@ -37,6 +37,7 @@ RUTE_PENGAJAR = {
     ("GET", "/api/batch"),
     ("POST", "/api/batch"),
     ("GET", "/api/batch/{id_batch}"),
+    ("PATCH", "/api/batch/{id_batch}"),
     ("DELETE", "/api/batch/{id_batch}"),
     ("POST", "/api/batch/{id_batch}/selesaikan"),
     ("GET", "/api/batch/{id_batch}/soal"),

@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useAksiBatch } from "../hooks/useAksiBatch.js";
 import { kartuRingkasan } from "../lib/ringkasan.js";
 import DialogKonfirmasi from "../components/DialogKonfirmasi.jsx";
+import FormEditNamaBatch from "../components/FormEditNamaBatch.jsx";
 import KartuAngka from "../components/KartuAngka.jsx";
 import KeadaanData from "../components/KeadaanData.jsx";
 import Lencana from "../components/Lencana.jsx";
@@ -33,12 +34,16 @@ function Beranda() {
   const [daftarBatch, setDaftarBatch] = useState([]);
   const [statusRingkasan, setStatusRingkasan] = useState("memuat");
   const [ringkasan, setRingkasan] = useState(null);
+  const [idBatchDiedit, setIdBatchDiedit] = useState(null);
+  const [sedangSimpanNama, setSedangSimpanNama] = useState(false);
   const navigate = useNavigate();
   const { status: statusAuth, nama, statusLangganan } = useAuth();
   const judulDaftarRef = useRef(null);
   const fokusJudulTertunda = useRef(false);
   const tombolBuatBatchRef = useRef(null);
   const idPermintaanRingkasanRef = useRef(0);
+  const refTombolMenuBatch = useRef({});
+  const fokusMenuBatchTertundaRef = useRef(null);
 
   const muatRingkasan = useCallback(() => {
     const id = (idPermintaanRingkasanRef.current += 1);
@@ -88,6 +93,25 @@ function Beranda() {
       judulDaftarRef.current?.focus();
     }
   }, [aksi.dialog]);
+
+  useEffect(() => {
+    if (idBatchDiedit === null && fokusMenuBatchTertundaRef.current) {
+      const idBatch = fokusMenuBatchTertundaRef.current;
+      fokusMenuBatchTertundaRef.current = null;
+      refTombolMenuBatch.current[idBatch]?.focus();
+    }
+  }, [idBatchDiedit]);
+
+  function mulaiEditNama(batch) {
+    if (sedangSimpanNama) return;
+    aksi.bersihkanPesan();
+    setIdBatchDiedit(batch.id_batch);
+  }
+
+  function tutupEditNama(idBatch) {
+    fokusMenuBatchTertundaRef.current = idBatch;
+    setIdBatchDiedit(null);
+  }
 
   useEffect(() => {
     let dibatalkan = false;
@@ -300,52 +324,97 @@ function Beranda() {
 
             {status === "siap" && daftarBatch.length > 0 && (
               <ul className="flex flex-col rounded-lg border border-garis bg-permukaan shadow-sm">
-                {daftarBatch.map((batch) => (
-                  <li
-                    key={batch.id_batch}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-garis p-4 last:border-b-0"
-                  >
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <Link
-                        to={`/batch/${batch.id_batch}`}
-                        className="wrap-anywhere font-semibold text-biru-utama underline"
+                {daftarBatch.map((batch) => {
+                  const sedangDiedit = idBatchDiedit === batch.id_batch;
+                  return (
+                    <li
+                      key={batch.id_batch}
+                      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-garis p-4 last:border-b-0"
+                    >
+                      <div
+                        className={`flex min-w-0 flex-1 flex-col gap-1 ${
+                          sedangDiedit ? "max-md:basis-full" : ""
+                        }`}
                       >
-                        {batch.nama_batch}
-                      </Link>
-                      <span className="text-sm leading-5 text-teks-redup">
-                        {formatTanggal(batch.dibuat_pada)}
-                      </span>
-                    </div>
-                    <Lencana
-                      varian={
-                        batch.status === "selesai"
-                          ? "batch_selesai"
-                          : "batch_aktif"
-                      }
-                    />
-                    <MenuAksi
-                      label={`Aksi untuk batch ${batch.nama_batch}`}
-                      nonaktif={aksi.idBatchMemeriksa === batch.id_batch}
-                      aksi={[
-                        ...(batch.status !== "selesai"
-                          ? [
-                              {
-                                key: "selesaikan",
-                                label: "Selesaikan Batch",
-                                onPilih: () => aksi.pilihSelesaikan(batch),
-                              },
-                            ]
-                          : []),
-                        {
-                          key: "hapus",
-                          label: "Hapus Batch",
-                          varian: "merusak",
-                          onPilih: () => aksi.pilihHapus(batch),
-                        },
-                      ]}
-                    />
-                  </li>
-                ))}
+                        {sedangDiedit ? (
+                          <FormEditNamaBatch
+                            key={batch.id_batch}
+                            idBatch={batch.id_batch}
+                            namaAwal={batch.nama_batch}
+                            onSedangSimpan={setSedangSimpanNama}
+                            onSukses={(batchBaru) => {
+                              setDaftarBatch((daftar) =>
+                                daftar.map((item) =>
+                                  item.id_batch === batchBaru.id_batch
+                                    ? batchBaru
+                                    : item,
+                                ),
+                              );
+                              tutupEditNama(batch.id_batch);
+                            }}
+                            onBatal={() => tutupEditNama(batch.id_batch)}
+                          />
+                        ) : (
+                          <Link
+                            to={`/batch/${batch.id_batch}`}
+                            className="wrap-anywhere font-semibold text-biru-utama underline"
+                          >
+                            {batch.nama_batch}
+                          </Link>
+                        )}
+                        <span className="text-sm leading-5 text-teks-redup">
+                          {formatTanggal(batch.dibuat_pada)}
+                        </span>
+                      </div>
+                      <Lencana
+                        varian={
+                          batch.status === "selesai"
+                            ? "batch_selesai"
+                            : "batch_aktif"
+                        }
+                      />
+                      <MenuAksi
+                        refTombol={(elemen) => {
+                          refTombolMenuBatch.current[batch.id_batch] = elemen;
+                        }}
+                        label={`Aksi untuk batch ${batch.nama_batch}`}
+                        nonaktif={
+                          sedangDiedit ||
+                          sedangSimpanNama ||
+                          aksi.idBatchMemeriksa === batch.id_batch
+                        }
+                        aksi={[
+                          {
+                            key: "edit-nama",
+                            label: "Edit Nama Batch",
+                            onPilih: () => mulaiEditNama(batch),
+                          },
+                          ...(batch.status !== "selesai"
+                            ? [
+                                {
+                                  key: "selesaikan",
+                                  label: "Selesaikan Batch",
+                                  onPilih: () => {
+                                    setIdBatchDiedit(null);
+                                    aksi.pilihSelesaikan(batch);
+                                  },
+                                },
+                              ]
+                            : []),
+                          {
+                            key: "hapus",
+                            label: "Hapus Batch",
+                            varian: "merusak",
+                            onPilih: () => {
+                              setIdBatchDiedit(null);
+                              aksi.pilihHapus(batch);
+                            },
+                          },
+                        ]}
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </>

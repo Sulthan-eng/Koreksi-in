@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import settings
@@ -399,7 +400,7 @@ async def test_hapus_batch_berstatus_selesai_boleh(
 async def test_hapus_batch_saat_ada_file_diproses_boleh(
     client: AsyncClient, db_session: AsyncSession, tmp_path
 ) -> None:
-    """FR22 tidak mensyaratkan menunggu pemrosesan selesai (berbeda dari FR23).
+    """FR3 (hapus batch) tidak mensyaratkan menunggu pemrosesan selesai (berbeda dari FR23).
     Keamanan tugas latar terhadap race ini dibuktikan terpisah di
     test_pemrosesan.py (batch dihapus lewat sesi lain saat tugas latar
     berjalan)."""
@@ -1184,3 +1185,162 @@ async def test_balapan_tambah_soal_pada_batas_hanya_satu_lolos(
         select(func.count()).select_from(Soal).where(Soal.id_batch == uuid.UUID(id_batch))
     )
     assert jumlah_soal == 15
+
+
+async def test_ubah_nama_batch_aktif_sukses_dan_dipangkas(client: AsyncClient) -> None:
+    token = await _token(client)
+    buat = await client.post("/api/batch", json={"nama_batch": "Nama Awal"}, headers=_auth(token))
+    id_batch = buat.json()["id_batch"]
+
+    response = await client.patch(
+        f"/api/batch/{id_batch}",
+        json={"nama_batch": "  Ujian Tengah Semester Biologi  "},
+        headers=_auth(token),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id_batch"] == id_batch
+    assert body["nama_batch"] == "Ujian Tengah Semester Biologi"
+    assert body["status"] == "aktif"
+
+    detail = await client.get(f"/api/batch/{id_batch}", headers=_auth(token))
+    assert detail.json()["nama_batch"] == "Ujian Tengah Semester Biologi"
+
+    daftar = await client.get("/api/batch", headers=_auth(token))
+    assert daftar.json()[0]["nama_batch"] == "Ujian Tengah Semester Biologi"
+
+    nama_100 = "b" * 100
+    batas_100 = await client.patch(
+        f"/api/batch/{id_batch}", json={"nama_batch": nama_100}, headers=_auth(token)
+    )
+    assert batas_100.status_code == 200
+    assert batas_100.json()["nama_batch"] == nama_100
+
+
+async def test_ubah_nama_batch_selesai_boleh(client: AsyncClient) -> None:
+    token = await _token(client)
+    buat = await client.post(
+        "/api/batch", json={"nama_batch": "Batch Sebelum Selesai"}, headers=_auth(token)
+    )
+    id_batch = buat.json()["id_batch"]
+    selesai = await client.post(f"/api/batch/{id_batch}/selesaikan", headers=_auth(token))
+    assert selesai.status_code == 200
+
+    response = await client.patch(
+        f"/api/batch/{id_batch}",
+        json={"nama_batch": "Batch Sesudah Selesai"},
+        headers=_auth(token),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["nama_batch"] == "Batch Sesudah Selesai"
+    assert body["status"] == "selesai"
+
+    detail = await client.get(f"/api/batch/{id_batch}", headers=_auth(token))
+    assert detail.json()["nama_batch"] == "Batch Sesudah Selesai"
+    assert detail.json()["status"] == "selesai"
+
+
+async def test_ubah_nama_batch_kosong_dan_spasi_ditolak(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    token = await _token(client)
+    buat = await client.post("/api/batch", json={"nama_batch": "Tetap"}, headers=_auth(token))
+    id_batch = buat.json()["id_batch"]
+
+    for nama_kosong in ("", "   "):
+        response = await client.patch(
+            f"/api/batch/{id_batch}",
+            json={"nama_batch": nama_kosong},
+            headers=_auth(token),
+        )
+        assert response.status_code == 400
+        assert response.json() == {
+            "kode": "NAMA_BATCH_KOSONG",
+            "pesan": "Nama batch tidak boleh kosong.",
+        }
+
+    batch_db = await db_session.get(Batch, uuid.UUID(id_batch))
+    await db_session.refresh(batch_db)
+    assert batch_db.nama_batch == "Tetap"
+
+
+async def test_ubah_nama_batch_lebih_dari_100_karakter_ditolak(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    token = await _token(client)
+    buat = await client.post("/api/batch", json={"nama_batch": "Tetap"}, headers=_auth(token))
+    id_batch = buat.json()["id_batch"]
+
+    response = await client.patch(
+        f"/api/batch/{id_batch}",
+        json={"nama_batch": "a" * 101},
+        headers=_auth(token),
+    )
+    assert response.status_code == 422
+    assert response.json()["kode"] == "VALIDASI_GAGAL"
+
+    batch_db = await db_session.get(Batch, uuid.UUID(id_batch))
+    await db_session.refresh(batch_db)
+    assert batch_db.nama_batch == "Tetap"
+
+
+async def test_ubah_nama_batch_404_milik_pengguna_lain_dan_id_acak(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    token_a = await _token(client, "a@contoh.com")
+    token_b = await _token(client, "b@contoh.com")
+
+    buat = await client.post("/api/batch", json={"nama_batch": "Batch A"}, headers=_auth(token_a))
+    id_batch = buat.json()["id_batch"]
+
+    for kandidat in ("Diubah B", ""):
+        response = await client.patch(
+            f"/api/batch/{id_batch}",
+            json={"nama_batch": kandidat},
+            headers=_auth(token_b),
+        )
+        assert response.status_code == 404
+        assert response.json() == {
+            "kode": "BATCH_TIDAK_DITEMUKAN",
+            "pesan": "Batch tidak ditemukan",
+        }
+
+    acak = await client.patch(
+        f"/api/batch/{uuid.uuid4()}",
+        json={"nama_batch": "Baru"},
+        headers=_auth(token_a),
+    )
+    assert acak.status_code == 404
+    assert acak.json()["kode"] == "BATCH_TIDAK_DITEMUKAN"
+
+    batch_db = await db_session.get(Batch, uuid.UUID(id_batch))
+    await db_session.refresh(batch_db)
+    assert batch_db.nama_batch == "Batch A"
+
+
+async def test_ubah_nama_batch_tanpa_token(client: AsyncClient) -> None:
+    response = await client.patch(f"/api/batch/{uuid.uuid4()}", json={"nama_batch": "Tanpa Token"})
+    assert response.status_code == 401
+    assert response.json()["kode"] == "SESI_BERAKHIR"
+
+
+async def test_ubah_nama_batch_gagal_commit_mengembalikan_500(
+    client: AsyncClient, db_session: AsyncSession, monkeypatch
+) -> None:
+    token = await _token(client)
+    buat = await client.post("/api/batch", json={"nama_batch": "Awal"}, headers=_auth(token))
+    id_batch = buat.json()["id_batch"]
+
+    monkeypatch.setattr(db_session, "commit", AsyncMock(side_effect=SQLAlchemyError("gagal")))
+
+    response = await client.patch(
+        f"/api/batch/{id_batch}",
+        json={"nama_batch": "Baru"},
+        headers=_auth(token),
+    )
+    assert response.status_code == 500
+    assert response.json() == {
+        "kode": "GAGAL_UBAH_NAMA_BATCH",
+        "pesan": "Gagal mengubah nama batch, silakan coba lagi",
+    }

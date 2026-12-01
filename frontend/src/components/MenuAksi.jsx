@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MoreVertical } from "lucide-react";
 
-function MenuAksi({ label, aksi, nonaktif = false }) {
+function MenuAksi({ label, aksi, nonaktif = false, refTombol }) {
   const [terbuka, setTerbuka] = useState(false);
   const pembungkusRef = useRef(null);
   const tombolRef = useRef(null);
@@ -64,10 +64,13 @@ function MenuAksi({ label, aksi, nonaktif = false }) {
     <div className="relative" ref={pembungkusRef}>
       <button
         type="button"
-        ref={tombolRef}
+        ref={(elemen) => {
+          tombolRef.current = elemen;
+          refTombol?.(elemen);
+        }}
         aria-label={label}
         aria-haspopup="menu"
-        aria-expanded={terbuka}
+        aria-expanded={!nonaktif && terbuka}
         aria-disabled={nonaktif || undefined}
         onClick={() => {
           if (nonaktif) return;
@@ -80,7 +83,7 @@ function MenuAksi({ label, aksi, nonaktif = false }) {
       >
         <MoreVertical className="size-5" aria-hidden="true" />
       </button>
-      {terbuka && (
+      {!nonaktif && terbuka && (
         <div
           role="menu"
           onKeyDown={tanganiPapanKetikMenu}

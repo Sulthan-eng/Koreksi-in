@@ -47,6 +47,13 @@
   margin: 0;
 }
 
+:root {
+  /* Tinggi bilah atas sticky (BilahAtas.jsx) pada lebar laptop:
+     py-3 (1.5rem) + tombol/tautan min-h-11 (2.75rem) + border-b (1px).
+     Dipakai sebagai offset top header tabel yang menempel saat digulir. */
+  --tinggi-bilah-atas: calc(4.25rem + 1px);
+}
+
 html {
   /* Bilah atas sticky (BilahAtas.jsx) tingginya ~4.25rem di semua varian
      dan lebar layar (diukur, bukan ditebak). Elemen yang difokuskan lewat

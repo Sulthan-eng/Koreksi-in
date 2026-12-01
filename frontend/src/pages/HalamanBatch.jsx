@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Download, Plus, Trash2, Upload } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import * as batchApi from "../api/batch.js";
 import {
   batasJawabanUntukAkun,
@@ -14,6 +21,7 @@ import { NAMA_FILE_EKSPOR_DEFAULT, pesanGalatEkspor } from "../lib/ekspor.js";
 import { catatHasilPolling } from "../lib/pollingStatus.js";
 import { rapikanTeksOcr } from "../lib/teksOcr.js";
 import DialogKonfirmasi from "../components/DialogKonfirmasi.jsx";
+import FormEditNamaBatch from "../components/FormEditNamaBatch.jsx";
 import KeadaanData from "../components/KeadaanData.jsx";
 import Lencana from "../components/Lencana.jsx";
 import PesanForm from "../components/PesanForm.jsx";
@@ -54,6 +62,7 @@ function HalamanBatch() {
   const [sedangEkspor, setSedangEkspor] = useState(false);
   const [kesalahanEkspor, setKesalahanEkspor] = useState(null);
   const [kodeKesalahanEkspor, setKodeKesalahanEkspor] = useState(null);
+  const [sedangEditNama, setSedangEditNama] = useState(false);
 
   const navigate = useNavigate();
   const { statusLangganan } = useAuth();
@@ -62,6 +71,8 @@ function HalamanBatch() {
   const tabRefs = useRef([]);
   const judulRef = useRef(null);
   const fokusJudulTertunda = useRef(false);
+  const pensilNamaRef = useRef(null);
+  const fokusPensilTertundaRef = useRef(false);
   const bolehLewatRef = useRef(false);
   const refInputFileKunci = useRef(null);
   const refKunciTextarea = useRef(null);
@@ -100,6 +111,13 @@ function HalamanBatch() {
       judulRef.current?.focus();
     }
   }, [aksi.dialog]);
+
+  useEffect(() => {
+    if (!sedangEditNama && fokusPensilTertundaRef.current) {
+      fokusPensilTertundaRef.current = false;
+      pensilNamaRef.current?.focus();
+    }
+  }, [sedangEditNama]);
 
   useEffect(() => {
     let dibatalkan = false;
@@ -181,12 +199,14 @@ function HalamanBatch() {
   }
 
   // Tombol aksi memakai aria-disabled (bukan disabled) supaya fokus tetap ada:
-  // klik diabaikan selama pemeriksaan/request, ekspor, atau unggahan berjalan.
-  const tahanTombolAksi =
+  // klik diabaikan selama form edit nama terbuka, pemeriksaan/request, ekspor,
+  // atau unggahan berjalan.
+  const aksiLainBerjalan =
     sedangUnggah ||
     sedangEkspor ||
     aksi.sedangMemproses ||
     aksi.idBatchMemeriksa !== null;
+  const tahanTombolAksi = sedangEditNama || aksiLainBerjalan;
 
   async function tanganiEkspor() {
     if (tahanTombolAksi) return;
@@ -359,15 +379,51 @@ function HalamanBatch() {
         </Link>
 
         <header className="flex flex-col gap-4">
-          <div className="flex items-start gap-3">
-            <h1
-              ref={judulRef}
-              tabIndex={-1}
-              className="min-w-0 wrap-anywhere text-2xl font-bold leading-8 text-teks"
+          <div className="flex flex-wrap items-start gap-2">
+            {sedangEditNama ? (
+              <div className="min-w-0 flex-1 max-md:basis-full">
+                <FormEditNamaBatch
+                  key={batch.id_batch}
+                  idBatch={batch.id_batch}
+                  namaAwal={batch.nama_batch}
+                  onSukses={(batchBaru) => {
+                    setBatch(batchBaru);
+                    fokusPensilTertundaRef.current = true;
+                    setSedangEditNama(false);
+                  }}
+                  onBatal={() => {
+                    fokusPensilTertundaRef.current = true;
+                    setSedangEditNama(false);
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="min-w-0">
+                <h1
+                  ref={judulRef}
+                  tabIndex={-1}
+                  className="inline wrap-anywhere text-2xl font-bold leading-8 text-teks"
+                >
+                  {batch.nama_batch}
+                </h1>
+                <button
+                  ref={pensilNamaRef}
+                  type="button"
+                  aria-label="Edit nama batch"
+                  aria-disabled={aksiLainBerjalan ? "true" : undefined}
+                  onClick={() => {
+                    if (aksiLainBerjalan) return;
+                    setSedangEditNama(true);
+                  }}
+                  className="-my-1.5 inline-flex size-11 items-center justify-center rounded-lg align-middle text-teks-redup hover:bg-biru-muda hover:text-biru-utama focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama aria-disabled:opacity-50"
+                >
+                  <Pencil className="size-5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            <span
+              className={sedangEditNama ? "mt-2 shrink-0" : "mt-1.5 shrink-0"}
             >
-              {batch.nama_batch}
-            </h1>
-            <span className="mt-1.5 shrink-0">
               <Lencana varian={bacaSaja ? "batch_selesai" : "batch_aktif"} />
             </span>
           </div>
@@ -419,7 +475,7 @@ function HalamanBatch() {
 
           {bacaSaja && (
             <p className="rounded-lg bg-biru-muda px-4 py-3 text-sm leading-5 text-teks">
-              Batch ini sudah selesai dan tidak dapat diubah.
+              Batch ini sudah selesai dan tidak dapat diubah, kecuali namanya.
             </p>
           )}
 
