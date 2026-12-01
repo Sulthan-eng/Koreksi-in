@@ -93,6 +93,7 @@ export const PESAN_KODE = {
   BATAS_JAWABAN_TERLAMPAUI: `Upload ditolak: batas jawaban akun Free adalah ${BATAS_PER_AKUN.free.jawabanPerBatch}, tersisa 0 slot. Kurangi jumlah file atau upgrade ke Pro.`,
   SOAL_SETELAH_JAWABAN: "Soal tidak dapat ditambah setelah jawaban diunggah.",
   GAGAL_BUAT_BATCH: "Gagal membuat batch, silakan coba lagi",
+  GAGAL_UBAH_NAMA_BATCH: "Gagal mengubah nama batch, silakan coba lagi",
   GAGAL_TAMBAH_SOAL: "Gagal menambah soal, silakan coba lagi.",
   BELUM_ADA_SOAL: "Tambahkan minimal satu soal sebelum mengunggah jawaban.",
   BELUM_ADA_SOAL_BATCH: "Belum ada soal pada batch ini.",
@@ -150,7 +151,7 @@ export const PESAN_KODE = {
     "Batch ini beserta seluruh data koreksi akan dihapus permanen dan tidak dapat dikembalikan. Lanjutkan?",
   JUDUL_SELESAIKAN_BATCH: "Selesaikan Batch",
   PESAN_SELESAIKAN_BATCH:
-    "Batch yang diselesaikan tidak dapat diubah lagi. Lanjutkan?",
+    "Batch yang diselesaikan tidak dapat diubah lagi, kecuali namanya. Lanjutkan?",
   BATCH_SELESAI_SUKSES: "Batch berhasil diselesaikan.",
   EKSPOR_KHUSUS_PRO:
     "Fitur ekspor hanya tersedia untuk akun Pro. Upgrade untuk mengakses fitur ini.",

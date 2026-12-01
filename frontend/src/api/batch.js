@@ -15,6 +15,13 @@ export async function ambilBatch(idBatch) {
   return permintaan(`/api/batch/${idBatch}`);
 }
 
+export async function ubahNamaBatch(idBatch, { nama_batch }) {
+  return permintaan(`/api/batch/${idBatch}`, {
+    method: "PATCH",
+    body: { nama_batch },
+  });
+}
+
 export async function daftarSoal(idBatch) {
   return permintaan(`/api/batch/${idBatch}/soal`);
 }
