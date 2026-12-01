@@ -112,7 +112,7 @@ async def ambil_batch(db: AsyncSession, pengguna: Pengguna, id_batch: uuid.UUID)
 async def ubah_nama_batch(
     db: AsyncSession, pengguna: Pengguna, id_batch: uuid.UUID, nama_batch: str
 ) -> Batch:
-    """Ubah nama batch milik pengguna (FR35, UC-25). Berlaku untuk batch
+    """Ubah nama batch milik pengguna (FR3, UC-25). Berlaku untuk batch
     berstatus Aktif maupun Selesai."""
     batch = await ambil_batch(db, pengguna, id_batch)
     nama = nama_batch.strip()

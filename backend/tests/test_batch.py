@@ -400,7 +400,7 @@ async def test_hapus_batch_berstatus_selesai_boleh(
 async def test_hapus_batch_saat_ada_file_diproses_boleh(
     client: AsyncClient, db_session: AsyncSession, tmp_path
 ) -> None:
-    """FR22 tidak mensyaratkan menunggu pemrosesan selesai (berbeda dari FR23).
+    """FR3 (hapus batch) tidak mensyaratkan menunggu pemrosesan selesai (berbeda dari FR23).
     Keamanan tugas latar terhadap race ini dibuktikan terpisah di
     test_pemrosesan.py (batch dihapus lewat sesi lain saat tugas latar
     berjalan)."""

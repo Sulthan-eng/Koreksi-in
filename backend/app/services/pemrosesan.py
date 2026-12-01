@@ -7,7 +7,7 @@ ditahan selama pembacaan berkas (storage) atau panggilan Gemini:
    polos, lalu tutup sesi.
 2. Fase storage & Gemini: muat berkas, kelompokkan, lalu jalankan OCR dan judge
    per grup tanpa sesi DB terbuka.
-3. Sesi simpan baru per grup: cek baris masih ada (FR22), upsert Hasil_Koreksi,
+3. Sesi simpan baru per grup: cek baris masih ada (FR3), upsert Hasil_Koreksi,
    perbarui status File_Jawaban, commit, lalu tutup sesi.
 """
 
@@ -397,7 +397,7 @@ async def _tandai_id_gagal_aman(
     id_files: list[uuid.UUID], pesan: str, db: AsyncSession | None
 ) -> None:
     """Tandai daftar id_file sebagai gagal di sesi baru. Tidak pernah melempar:
-    bila baris sudah hilang (batch dihapus lewat request lain, FR22), UPDATE
+    bila baris sudah hilang (batch dihapus lewat request lain, FR3), UPDATE
     memengaruhi 0 baris tanpa error; bila DB tidak terjangkau, catat log aman
     tanpa parameter SQL lalu lanjut ke grup berikutnya (baris yang tertinggal
     'diproses' akan disapu sapu_proses_tergantung saat server dimulai ulang)."""

@@ -522,7 +522,7 @@ async def test_ocr_no_soal_di_luar_batch_diabaikan(
 async def test_batch_terhapus_saat_ocr_berjalan_tidak_error_dan_tanpa_hasil_yatim(
     db_session: AsyncSession, tmp_path, monkeypatch
 ) -> None:
-    """Pembuktian untuk FR22: batch dihapus (lewat sesi/koneksi lain) persis saat
+    """Pembuktian untuk FR3: batch dihapus (lewat sesi/koneksi lain) persis saat
     tugas latar sedang menunggu Gemini. Tugas latar TIDAK BOLEH error dan TIDAK
     BOLEH menulis Hasil_Koreksi untuk batch yang sudah hilang."""
     batch, _soal_list = await _buat_batch(db_session, [1])
@@ -552,7 +552,7 @@ async def test_batch_terhapus_saat_ocr_berjalan_tidak_error_dan_tanpa_hasil_yati
 async def test_baris_dan_berkas_hilang_sebelum_dimuat_tidak_error(
     db_session: AsyncSession, tmp_path, monkeypatch
 ) -> None:
-    """Pembuktian untuk FR22: baris File_Jawaban dan berkas fisiknya sudah
+    """Pembuktian untuk FR3: baris File_Jawaban dan berkas fisiknya sudah
     terhapus (batch dihapus lewat sesi lain) tepat sebelum _muat_berkas membaca.
     Tugas latar TIDAK BOLEH melempar exception ke pemanggil."""
     batch, _soal_list = await _buat_batch(db_session, [1])
@@ -722,7 +722,7 @@ async def test_sesi_pendek_saat_ocr_gagal_dan_judge_gagal(
 async def test_sesi_pendek_batch_terhapus_saat_ocr_berjalan_tanpa_error(
     _engine, db_session: AsyncSession, tmp_path, monkeypatch
 ) -> None:
-    """Skenario FR22 pada jalur produksi (db=None): tidak ada DetachedInstanceError
+    """Skenario FR3 pada jalur produksi (db=None): tidak ada DetachedInstanceError
     atau Hasil_Koreksi yatim saat batch dihapus di tengah fase Gemini."""
     batch, _soal_list = await _buat_batch(db_session, [1])
     fj = await _buat_file_jawaban(db_session, tmp_path, batch)
