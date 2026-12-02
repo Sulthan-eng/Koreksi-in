@@ -393,9 +393,7 @@ function Beranda() {
                           <Link
                             to={`/batch/${batch.id_batch}`}
                             className={`wrap-anywhere font-semibold no-underline hover:underline ${
-                              selesai
-                                ? "text-teks hover:text-biru-utama"
-                                : "text-biru-utama"
+                              selesai ? "text-teks" : "text-biru-utama"
                             }`}
                           >
                             {batch.nama_batch}

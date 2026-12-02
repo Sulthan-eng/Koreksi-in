@@ -157,7 +157,7 @@ function Pemasaran() {
       />
 
       <main>
-        <section className="bg-gradient-to-br from-biru-muda/70 via-latar to-sangat-mirip-latar/40">
+        <section className="bg-linear-to-br from-biru-muda/70 via-latar to-sangat-mirip-latar/40">
           <div className="mx-auto grid w-full max-w-5xl items-start gap-8 px-4 py-12 lg:grid-cols-2 lg:items-center lg:py-16">
             <div className="flex flex-col gap-4">
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-garis bg-permukaan px-3 py-1 text-xs font-semibold tracking-wider text-biru-utama uppercase shadow-sm">
@@ -180,7 +180,7 @@ function Pemasaran() {
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   to="/masuk"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-biru-utama bg-gradient-to-r from-biru-utama to-biru-penutup-terang px-5 font-semibold text-permukaan shadow-sm no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-biru-utama bg-linear-to-r from-biru-utama to-biru-penutup-terang px-5 font-semibold text-permukaan shadow-sm no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
                 >
                   Coba Koreksi Gratis
                   <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
@@ -599,7 +599,7 @@ function Pemasaran() {
           </div>
         </section>
 
-        <section className="bg-gradient-to-bl from-biru-penutup-terang via-biru-utama to-biru-penutup-gelap">
+        <section className="bg-linear-to-bl from-biru-penutup-terang via-biru-utama to-biru-penutup-gelap">
           <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-4 px-4 py-12 text-center lg:py-16">
             <p className="inline-flex items-center gap-2 rounded-full border border-permukaan/30 bg-teks/15 px-3 py-1 text-xs font-semibold tracking-wider text-permukaan uppercase">
               <span
