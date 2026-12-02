@@ -25,6 +25,7 @@ function PesanForm({
   id,
   className = "",
   kotak = false,
+  umumkan = true,
 }) {
   if (!pesan) return null;
 
@@ -38,7 +39,7 @@ function PesanForm({
   return (
     <p
       id={id}
-      role={konfigurasi.role}
+      role={umumkan ? konfigurasi.role : undefined}
       className={`${konfigurasi.warna} ${kotakClass} ${className}`.trim()}
     >
       {pecahanTautan ? (

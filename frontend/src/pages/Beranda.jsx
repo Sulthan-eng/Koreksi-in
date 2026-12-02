@@ -7,6 +7,10 @@ import * as ringkasanApi from "../api/ringkasan.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAksiBatch } from "../hooks/useAksiBatch.js";
 import { kartuRingkasan } from "../lib/ringkasan.js";
+import {
+  pengumumanBatchDipindahkan,
+  urutkanDaftarBatch,
+} from "../lib/urutanBatch.js";
 import DialogKonfirmasi from "../components/DialogKonfirmasi.jsx";
 import FormEditNamaBatch from "../components/FormEditNamaBatch.jsx";
 import KartuAngka from "../components/KartuAngka.jsx";
@@ -56,6 +60,7 @@ function Beranda() {
   const [ringkasan, setRingkasan] = useState(null);
   const [idBatchDiedit, setIdBatchDiedit] = useState(null);
   const [sedangSimpanNama, setSedangSimpanNama] = useState(false);
+  const [teksPengumuman, setTeksPengumuman] = useState("");
   const navigate = useNavigate();
   const { status: statusAuth, nama, statusLangganan } = useAuth();
   const judulDaftarRef = useRef(null);
@@ -89,6 +94,10 @@ function Beranda() {
           item.id_batch === batchSelesai.id_batch ? batchSelesai : item,
         ),
       );
+      fokusMenuBatchTertundaRef.current = batchSelesai.id_batch;
+      setTeksPengumuman(
+        pengumumanBatchDipindahkan(batchSelesai.nama_batch, true),
+      );
       muatRingkasan();
     },
     onHapusSukses: (batchHapus) => {
@@ -103,6 +112,8 @@ function Beranda() {
       setDaftarBatch((daftar) =>
         daftar.map((item) => (item.id_batch === hasil.id_batch ? hasil : item)),
       );
+      fokusMenuBatchTertundaRef.current = hasil.id_batch;
+      setTeksPengumuman(pengumumanBatchDipindahkan(hasil.nama_batch));
       muatRingkasan();
     },
   });
@@ -115,15 +126,20 @@ function Beranda() {
   }, [aksi.dialog]);
 
   useEffect(() => {
-    if (idBatchDiedit === null && fokusMenuBatchTertundaRef.current) {
+    if (
+      aksi.dialog === null &&
+      idBatchDiedit === null &&
+      fokusMenuBatchTertundaRef.current
+    ) {
       const idBatch = fokusMenuBatchTertundaRef.current;
       fokusMenuBatchTertundaRef.current = null;
       refTombolMenuBatch.current[idBatch]?.focus();
     }
-  }, [idBatchDiedit]);
+  }, [aksi.dialog, idBatchDiedit, daftarBatch]);
 
   function mulaiEditNama(batch) {
     if (sedangSimpanNama) return;
+    setTeksPengumuman("");
     aksi.bersihkanPesan();
     setIdBatchDiedit(batch.id_batch);
   }
@@ -198,9 +214,14 @@ function Beranda() {
     }
   }
 
+  const daftarBatchTerurut = urutkanDaftarBatch(daftarBatch);
+
   return (
     <>
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 lg:py-8">
+        <div role="status" aria-live="polite" className="sr-only">
+          {teksPengumuman}
+        </div>
         <div className="flex flex-col gap-1">
           <h1 className="wrap-anywhere text-2xl font-bold leading-8 text-teks">
             Selamat datang, <span className="text-biru-utama">{nama}</span>
@@ -346,6 +367,7 @@ function Beranda() {
                 varian={aksi.pesanAksi.varian}
                 pesan={aksi.pesanAksi.teks}
                 kotak
+                umumkan={aksi.pesanAksi.varian !== "sukses"}
               />
             )}
 
@@ -358,7 +380,7 @@ function Beranda() {
 
             {status === "siap" && daftarBatch.length > 0 && (
               <ul className="flex flex-col rounded-lg border border-garis bg-permukaan shadow-sm lg:rounded-xl">
-                {daftarBatch.map((batch) => {
+                {daftarBatchTerurut.map((batch) => {
                   const sedangDiedit = idBatchDiedit === batch.id_batch;
                   const selesai = batch.status === "selesai";
                   return (
@@ -428,6 +450,7 @@ function Beranda() {
                                   key: "selesaikan",
                                   label: "Selesaikan Batch",
                                   onPilih: () => {
+                                    setTeksPengumuman("");
                                     setIdBatchDiedit(null);
                                     aksi.pilihSelesaikan(batch);
                                   },
@@ -439,6 +462,7 @@ function Beranda() {
                             label: "Hapus Batch",
                             varian: "merusak",
                             onPilih: () => {
+                              setTeksPengumuman("");
                               setIdBatchDiedit(null);
                               aksi.pilihHapus(batch);
                             },
