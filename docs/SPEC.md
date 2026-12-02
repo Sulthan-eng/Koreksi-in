@@ -220,7 +220,7 @@ Mengikuti bagian 6. Beranda hanya dapat diakses setelah login. Tombol Keluar ter
 
 ### F-BATCH (FR3, UC-02, UC-25)
 Endpoint (prefix `/api/batch`, semua butuh login Pengajar): `GET /api/batch` (daftar batch milik pengguna, `dibuat_pada` terbaru dulu), `POST /api/batch` (`{nama_batch}` → `BatchResponse`), `GET /api/batch/{id_batch}` (detail satu batch), `PATCH /api/batch/{id_batch}` (`{nama_batch}` → `BatchResponse`, berlaku untuk batch Aktif maupun Selesai).
-1. Di Beranda, Pengajar melihat daftar batch miliknya (nama, tanggal dibuat) dan dapat membuat batch baru (teks sapaan, keadaan kosong, dan label tombol ada di `docs/UI.md` bagian 4).
+1. Di Beranda, Pengajar melihat daftar batch miliknya (nama, tanggal dibuat) dan dapat membuat batch baru (teks sapaan, keadaan kosong, dan label tombol ada di `docs/UI.md` bagian 4). Daftar batch di Beranda diurutkan di klien dengan batch Aktif di atas dan batch Selesai di bawah, serta terbaru di atas di dalam tiap kelompok.
 2. Form meminta nama batch. Sistem memvalidasi nama tidak kosong (setelah trim), membuat batch berstatus `aktif`, lalu membuka Halaman Batch yang baru.
 - Nama kosong: tolak dengan `NAMA_BATCH_KOSONG` (bagian 10), tidak menyimpan.
 - Gagal simpan: `GAGAL_BUAT_BATCH` (bagian 10), batch tidak dibuat.
