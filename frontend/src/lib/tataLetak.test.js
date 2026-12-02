@@ -508,3 +508,74 @@ describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () =>
     }
   });
 });
+
+describe("integrasi tampilan Pemasaran, Beranda, dan Lencana batch Selesai", () => {
+  it("memakai warna hijau yang sama dengan status file Selesai untuk lencana batch_selesai", () => {
+    const lencanaSrc = bacaSumber("components/Lencana.jsx");
+    assert.match(
+      lencanaSrc,
+      /batch_selesai:\s*\{\s*teks:\s*"Selesai",\s*kelas:\s*"bg-sangat-mirip-latar text-sangat-mirip"/,
+    );
+  });
+
+  it("menjaga teks, struktur, dan bebas klaim/selisih SPEC di halaman Pemasaran", () => {
+    const pemasaranSrc = bacaSumber("pages/Pemasaran.jsx");
+    const rapat = pemasaranSrc.replace(/\s+/g, " ");
+
+    const teksWajib = [
+      "Koreksi jawaban esai lebih cepat,",
+      "nilai akhir tetap di tangan Anda",
+      "Tanpa kartu kredit",
+      "Dibaca dan diberi skor",
+      "3 Peserta Didik",
+      "Alur kerja efisien",
+      "Teknologi &amp; keunggulan",
+      "Transparan &amp; fleksibel",
+      'id="free-dan-pro"',
+      "Free dan Pro",
+      "Mulai gratis, tingkatkan kapan saja sesuai kebutuhan koreksi kelas Anda.",
+      "Uji coba awal",
+      "Untuk Pengajar aktif",
+      "Ya (.xlsx)",
+      "Rp 30.000",
+      "Rp 80.000 (3 bulan • Hemat)",
+      "Langganan Pro tidak diperpanjang otomatis.",
+      "Coba sekarang tanpa komitmen",
+      "Siap mulai mengoreksi lebih cepat?",
+    ];
+    for (const teks of teksWajib) {
+      assert.ok(
+        rapat.includes(teks),
+        `Pemasaran.jsx harus memuat teks: ${teks}`,
+      );
+    }
+
+    const teksTerlarang = [
+      "80%",
+      "1 menit",
+      "File per sekali unggah",
+      "PALING POPULER",
+      "Tanpa pemotongan biaya sepihak",
+      "Tingkatkan akurasi",
+      "isian singkat",
+    ];
+    for (const teks of teksTerlarang) {
+      assert.ok(
+        !rapat.toLowerCase().includes(teks.toLowerCase()),
+        `Pemasaran.jsx tidak boleh memuat teks: ${teks}`,
+      );
+    }
+  });
+
+  it("memoles Beranda dengan satuan peserta didik, ikon Plus, dan grid responsif tanpa mengubah layout ponsel/tablet", () => {
+    const berandaSrc = bacaSumber("pages/Beranda.jsx");
+
+    assert.match(berandaSrc, /satuan:\s*"peserta didik"/);
+    assert.doesNotMatch(berandaSrc, /\bsiswa\b/i);
+    assert.match(berandaSrc, /<Plus\b/);
+    assert.match(berandaSrc, /grid-cols-2 gap-4/);
+    assert.match(berandaSrc, /lg:grid-cols-2/);
+    assert.match(berandaSrc, /lg:grid-cols-4/);
+    assert.match(berandaSrc, /batch_selesai/);
+  });
+});

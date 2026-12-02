@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
 import * as batchApi from "../api/batch.js";
 import { PESAN_KODE } from "../api/pesan.js";
 import * as ringkasanApi from "../api/ringkasan.js";
@@ -14,6 +15,25 @@ import Lencana from "../components/Lencana.jsx";
 import MenuAksi from "../components/MenuAksi.jsx";
 import PesanForm from "../components/PesanForm.jsx";
 import Spinner from "../components/Spinner.jsx";
+
+const GAYA_KARTU_RINGKASAN = {
+  "Total batch": {
+    satuan: "batch",
+    warnaTitik: "bg-biru-utama",
+  },
+  "Peserta didik sudah dikoreksi": {
+    satuan: "peserta didik",
+    warnaTitik: "bg-sangat-mirip",
+  },
+  "Sisa slot batch aktif": {
+    satuan: "slot",
+    warnaTitik: "bg-biru-utama",
+  },
+  "Sisa slot jawaban per batch": {
+    satuan: "slot",
+    warnaTitik: "bg-sangat-mirip",
+  },
+};
 
 function formatTanggal(iso) {
   return new Date(iso).toLocaleDateString("id-ID", {
@@ -180,10 +200,10 @@ function Beranda() {
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 lg:py-8">
         <div className="flex flex-col gap-1">
           <h1 className="wrap-anywhere text-2xl font-bold leading-8 text-teks">
-            Selamat datang, {nama}
+            Selamat datang, <span className="text-biru-utama">{nama}</span>
           </h1>
           <p className="text-teks-redup">
             Kelola batch koreksi esai Anda di sini.
@@ -214,17 +234,30 @@ function Beranda() {
             {statusRingkasan === "memuat" && (
               <KeadaanData keadaan="memuat" className="min-h-24" />
             )}
-            {statusRingkasan === "siap" && (
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {kartuRingkasan(ringkasan).map((kartu) => (
-                  <KartuAngka
-                    key={kartu.label}
-                    label={kartu.label}
-                    nilai={kartu.nilai}
-                  />
-                ))}
-              </div>
-            )}
+            {statusRingkasan === "siap" &&
+              (() => {
+                const daftarKartu = kartuRingkasan(ringkasan);
+                const kelasGridDesktop =
+                  daftarKartu.length <= 2 ? "lg:grid-cols-2" : "lg:grid-cols-4";
+                return (
+                  <div className={`grid grid-cols-2 gap-4 ${kelasGridDesktop}`}>
+                    {daftarKartu.map((kartu) => {
+                      const gaya = GAYA_KARTU_RINGKASAN[kartu.label] || {};
+                      return (
+                        <KartuAngka
+                          key={kartu.label}
+                          label={kartu.label}
+                          nilai={kartu.nilai}
+                          satuan={gaya.satuan}
+                          warnaTitik={gaya.warnaTitik}
+                          kelasNilai="text-biru-utama"
+                          kelasKartu="lg:rounded-xl lg:p-5"
+                        />
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             {statusRingkasan === "gagal" && (
               <PesanForm
                 varian="galat"
@@ -241,7 +274,7 @@ function Beranda() {
               <h2
                 ref={judulDaftarRef}
                 tabIndex={-1}
-                className="text-lg font-semibold text-teks"
+                className="text-lg font-semibold text-teks lg:text-xl lg:font-bold"
               >
                 Batch Koreksi
               </h2>
@@ -249,8 +282,9 @@ function Beranda() {
                 ref={tombolBuatBatchRef}
                 type="button"
                 onClick={tanganiToggleForm}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-biru-utama bg-biru-utama px-4 font-semibold text-permukaan"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-biru-utama bg-biru-utama px-4 font-semibold text-permukaan shadow-sm hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
               >
+                <Plus className="size-4 shrink-0" aria-hidden="true" />
                 Buat Batch Baru
               </button>
             </div>
@@ -323,13 +357,14 @@ function Beranda() {
             )}
 
             {status === "siap" && daftarBatch.length > 0 && (
-              <ul className="flex flex-col rounded-lg border border-garis bg-permukaan shadow-sm">
+              <ul className="flex flex-col rounded-lg border border-garis bg-permukaan shadow-sm lg:rounded-xl">
                 {daftarBatch.map((batch) => {
                   const sedangDiedit = idBatchDiedit === batch.id_batch;
+                  const selesai = batch.status === "selesai";
                   return (
                     <li
                       key={batch.id_batch}
-                      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-garis p-4 last:border-b-0"
+                      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-garis p-4 transition-colors first:rounded-t-lg last:rounded-b-lg last:border-b-0 hover:bg-latar/60 lg:px-5 lg:first:rounded-t-xl lg:last:rounded-b-xl"
                     >
                       <div
                         className={`flex min-w-0 flex-1 flex-col gap-1 ${
@@ -357,7 +392,9 @@ function Beranda() {
                         ) : (
                           <Link
                             to={`/batch/${batch.id_batch}`}
-                            className="wrap-anywhere font-semibold text-biru-utama underline"
+                            className={`wrap-anywhere font-semibold no-underline hover:underline ${
+                              selesai ? "text-teks" : "text-biru-utama"
+                            }`}
                           >
                             {batch.nama_batch}
                           </Link>
@@ -367,11 +404,7 @@ function Beranda() {
                         </span>
                       </div>
                       <Lencana
-                        varian={
-                          batch.status === "selesai"
-                            ? "batch_selesai"
-                            : "batch_aktif"
-                        }
+                        varian={selesai ? "batch_selesai" : "batch_aktif"}
                       />
                       <MenuAksi
                         refTombol={(elemen) => {

@@ -26,8 +26,10 @@ Nilai `--color-merek-biru` dan `--color-merek-hijau` diukur langsung dari logo. 
   --color-merek-hijau: #3EC68B;
 
   /* antarmuka */
-  --color-biru-utama: #0F6DB5;   /* tombol utama, tautan, tab aktif */
-  --color-biru-muda: #E8F3FC;    /* latar lembut, baris terpilih */
+  --color-biru-utama: #0F6DB5;          /* tombol utama, tautan, tab aktif */
+  --color-biru-penutup-gelap: #0F5C99;  /* sisi gelap gradasi ajakan penutup */
+  --color-biru-penutup-terang: #1177C3; /* sisi terang gradasi ajakan penutup */
+  --color-biru-muda: #E8F3FC;           /* latar lembut, baris terpilih */
   --color-teks: #0F2A43;         /* teks utama */
   --color-teks-redup: #475569;   /* teks pendukung */
   --color-latar: #F4F8FB;        /* latar halaman */
@@ -37,6 +39,7 @@ Nilai `--color-merek-biru` dan `--color-merek-hijau` diukur langsung dari logo. 
   /* kategori dan status */
   --color-sangat-mirip: #166534;
   --color-sangat-mirip-latar: #DCFCE7;
+  --color-hijau-hemat: #157D4C;         /* teks aksen hijau cerah di atas biru-muda */
   --color-cukup-mirip: #92400E;
   --color-cukup-mirip-latar: #FEF3C7;
   --color-kurang-mirip: #991B1B;
@@ -54,7 +57,7 @@ Kelas Tailwind yang dihasilkan, misalnya `bg-biru-utama`, `text-teks`, `bg-latar
 | Kartu, tabel, form | `bg-permukaan`, border `border-garis` |
 | Teks utama | `text-teks` |
 | Teks pendukung (keterangan, label kecil, placeholder input `placeholder:text-teks-redup`) | `text-teks-redup` |
-| Tombol utama | `bg-biru-utama` dengan teks putih |
+| Tombol utama | `bg-biru-utama` dengan teks putih (pengecualian: tombol Hero Pemasaran memakai gradasi `bg-linear-to-r from-biru-utama to-biru-penutup-terang` yang lolos kontras 4,5 : 1; `merek-hijau` tetap hanya sebagai aksen dekoratif) |
 | Tautan dan tab aktif | `text-biru-utama` |
 | Baris atau item terpilih | `bg-biru-muda` |
 | Aksen dekoratif (garis, ikon besar, ilustrasi) | `merek-hijau` atau `merek-biru` |
@@ -79,6 +82,13 @@ Tampil sebagai lencana kecil: teks kategori di atas warna latar lembut. Pemetaan
 | `selesai` | Selesai | `bg-sangat-mirip-latar text-sangat-mirip` |
 | `gagal` | Gagal | `bg-kurang-mirip-latar text-kurang-mirip`, tampilkan `pesan_error` di bawah nama |
 
+### Status Batch (lencana di Beranda dan kepala Halaman Batch)
+
+| `status` | Teks lencana | Kelas |
+|---|---|---|
+| `aktif` (`batch_aktif`) | Aktif | `bg-biru-muda text-biru-utama` |
+| `selesai` (`batch_selesai`) | Selesai | `bg-sangat-mirip-latar text-sangat-mirip` (sama dengan status file Selesai) |
+
 Pesan error dan validasi memakai `text-kurang-mirip`.
 
 ## Kontras yang sudah dicek
@@ -86,6 +96,9 @@ Pesan error dan validasi memakai `text-kurang-mirip`.
 | Kombinasi | Rasio | Lolos teks biasa (4,5) |
 |---|---|---|
 | Putih di atas `biru-utama` #0F6DB5 | 5,42 | Ya |
+| Putih di atas `biru-penutup-gelap` #0F5C99 | 6,97 | Ya |
+| Putih di atas `biru-penutup-terang` #1177C3 | 4,72 | Ya |
+| Putih di atas pil `bg-teks/15` di atas `biru-penutup-terang` (#116BB0) | 5,59 | Ya |
 | `biru-utama` di atas putih | 5,42 | Ya |
 | `biru-utama` di atas `biru-muda` | 4,81 | Ya |
 | `teks` #0F2A43 di atas putih | 14,66 | Ya |
@@ -94,6 +107,7 @@ Pesan error dan validasi memakai `text-kurang-mirip`.
 | `teks` di atas `merek-hijau` | 6,74 | Ya |
 | Putih di atas `merek-biru` #1385D7 | 3,92 | Tidak, hanya teks besar |
 | `sangat-mirip` di atas latarnya | 6,49 | Ya |
+| `hijau-hemat` #157D4C di atas `biru-muda` #E8F3FC | 4,58 | Ya |
 | `cukup-mirip` di atas latarnya | 6,37 | Ya |
 | `kurang-mirip` di atas latarnya | 6,80 | Ya |
 | `permukaan` di atas `teks` (footer) | 14,66 | Ya |
@@ -170,7 +184,7 @@ Semua ikon `stroke="currentColor"`, `stroke-width` 2, `aria-hidden="true"`. Ukur
 | Coba Lagi | `rotate-ccw` | `size-4` | File yang Gagal, halaman Invoice gagal dimuat |
 | Kembali | `arrow-left` | `size-4` | Tautan "Batch Koreksi", "Kembali" (Kebijakan Privasi), "Kembali ke beranda" (Masuk, Daftar), "Kembali ke Masuk" (Lupa Password), "Kembali ke Beranda" (Profil) |
 | Unggah | `upload` | `size-4` | "Upload Jawaban Peserta Didik" |
-| Tambah | `plus` | `size-4` | "Tambah Soal", "Tambah File" |
+| Tambah | `plus` | `size-4` | "Buat Batch Baru" (Beranda), "Tambah Soal", "Tambah File" |
 | Ekspor | `download` | `size-4` | "Ekspor Rekap Nilai" |
 | Urutkan (belum aktif) | `arrow-up-down` | `size-4` dengan `opacity-50` | Header kolom yang dapat diurutkan di Dashboard Hasil Koreksi (FR14) |
 | Urut naik, urut turun | `arrow-up`, `arrow-down` | `size-4`, `text-biru-utama` | Kolom yang sedang menjadi dasar urutan, bersama labelnya (FR14) |
@@ -193,8 +207,8 @@ Semua ikon `stroke="currentColor"`, `stroke-width` 2, `aria-hidden="true"`. Ukur
 | File Gagal | `file-x` | `size-4` | Dashboard Pantauan |
 | Kuota API | `gauge` | `size-4` | Judul kelompok Dashboard Pantauan |
 | Muat ulang | `refresh-cw` (`+ animate-spin motion-reduce:animate-none` saat memuat ulang) | `size-4` | Tombol "Muat ulang" di Dashboard Pantauan |
-| Kelola akun Pengajar | `arrow-right` | `size-4` | Tautan "Kelola akun Pengajar" di Dashboard Pantauan |
-| Ya (tersedia) | `check` | `size-4` | Tabel Free dan Pro, selalu berdampingan dengan teks "Ya" |
+| Kelola akun Pengajar, ajakan aksi | `arrow-right` | `size-4` | Tautan "Kelola akun Pengajar" di Dashboard Pantauan; tombol "Coba Koreksi Gratis" di Hero dan Ajakan penutup Pemasaran |
+| Ya (tersedia) | `check` | `size-4` | Tabel Free dan Pro (berdampingan dengan "Ya (.xlsx)"), keterangan "Tanpa kartu kredit" di Hero Pemasaran |
 | Tidak (tidak tersedia) | `x` | `size-4` | Tabel Free dan Pro, selalu berdampingan dengan teks "Tidak" (`x` juga dipakai untuk "Tutup menu", maknanya ditentukan teks di sampingnya atau `aria-label`) |
 | Cari | `search` | `size-4` | Kolom pencarian Akun Pengajar |
 | Kolom Nama | `user` | `size-4` | Ikon kiri di dalam `KolomIsian` Nama (Daftar) |
@@ -205,7 +219,8 @@ Semua ikon `stroke="currentColor"`, `stroke-width` 2, `aria-hidden="true"`. Ukur
 | Lencana Lunas | `circle-check` | `size-4` | Lencana "LUNAS" di kepala halaman Invoice |
 | Cetak / Simpan PDF | `printer` | `size-4` | Tombol "Cetak / Simpan PDF" di halaman Invoice |
 | Lihat detail / riwayat | `chevron-right` | `size-4` | Tautan "Lihat riwayat pembayaran" di Profil, "Lihat invoice" di Langganan |
-| Catatan informasi | `info` | `size-4` dalam kotak `size-8 rounded-lg border border-garis bg-biru-muda text-biru-utama` | Panel bawah kalimat penutup di halaman Kebijakan Privasi |
+| Catatan informasi | `info` | `size-4` | Panel bawah kalimat penutup di Kebijakan Privasi (dalam kotak `size-8 rounded-lg border border-garis bg-biru-muda text-biru-utama`), catatan bawah tabel Free dan Pro di Pemasaran |
+| Ilustrasi Hero Pemasaran | `key-round`, `file-text` | `size-4` | Kartu ilustrasi Kunci Jawaban dan Jawaban Peserta Didik di Hero Pemasaran |
 
 ### Catatan
 
@@ -258,7 +273,7 @@ Komponen yang dipakai lebih dari satu halaman. Satu definisi per komponen di `fr
 | Bilah atas | Semua halaman, kecuali halaman kartu publik (Masuk, Daftar, Lupa Password, Atur Ulang Password) yang tampil tanpa bilah atas | Menempel di atas layar saat halaman digulir (`sticky top-0`) di KETIGA varian, dengan bayangan tipis (`shadow-sm`) hanya saat halaman sudah digulir (`sudahDigulir`, satu mekanisme dipakai bersama, bukan diduplikasi per varian). Elemen yang difokuskan lewat skrip (judul halaman, tombol aksi, kolom bermasalah) tidak boleh jatuh di belakang bilah: `scroll-padding-top` global (lihat `src/index.css`), senilai `scroll-mt-24` yang sudah dipakai tautan jangkar Pemasaran. Tiga varian. Publik: logo, "Masuk", "Daftar" (di Pemasaran ditambah tiga tautan jangkar, lihat rancangan Pemasaran). Pengajar: logo, menu "Beranda" dan "Langganan", label FREE atau PRO, lingkaran inisial (dua huruf jika nama dua kata atau lebih, satu huruf jika satu kata) bersama nama sebagai TAUTAN LANGSUNG ke `/profil` (bukan menu/dropdown; nama di bilah desktop dipotong `truncate` lebar maksimum `max-w-40` agar tidak mendorong tombol Keluar), "Keluar". Menu dan tautan Profil yang sedang dibuka bertanda `aria-current="page"`; "Beranda" tetap menyala di Halaman Batch dan "Langganan" tetap menyala di halaman Invoice (`/invoice/:id_order`). Saat mencetak (`window.print()`), bilah atas dan laci disembunyikan (`print:hidden`). Admin: logo, menu "Dashboard Pantauan" dan "Akun Pengajar", "Keluar" (tanpa nama pengguna maupun tautan Profil, karena `/profil` khusus Pengajar). Mulai 1024 px menu tampil sebagai bilah horizontal. Di bawah 1024 px (tablet dan ponsel) tombol menu (`aria-label` "Buka menu") ditempatkan di paling kiri sebelum logo dan nama "Koreksi-in"; lingkaran inisial (tautan ke Profil) tetap tampil di bilah meski teks nama disembunyikan, lalu menu berpindah ke laci dari kiri yang dibuka tombol tersebut (tombol tutup "Tutup menu"), berisi item menu, baris tautan Profil (lingkaran inisial, nama lengkap, label FREE atau PRO), dan "Keluar" |
 | Lencana | Status pemrosesan, kategori, FREE atau PRO, status aktif akun | Selalu berisi teks, memakai token di bagian Pemakaian |
 | Dialog konfirmasi | Hapus batch, selesaikan batch, nonaktifkan atau aktifkan akun, ganti kunci jawaban, batalkan pilihan file, tinggalkan halaman unggah | Judul singkat ("Hapus Batch", "Selesaikan Batch", "Nonaktifkan Akun", "Aktifkan Akun", "Ganti Kunci Jawaban", "Batalkan Pilihan File", "Tinggalkan Halaman"), satu kalimat persis dari SPEC, dua tombol. Hapus, selesaikan, nonaktifkan, dan aktifkan: "Ya" dan "Batal". Batalkan pilihan file ("Semua file terpilih dan nama peserta didik yang sudah diisi akan dibuang. Lanjutkan?"): "Kembali" dan "Ya". Tinggalkan halaman: "Tetap di Halaman" dan "Tinggalkan". Tombol utama memakai `bg-biru-utama`; aksi merusak tidak memakai warna merah polos tanpa teks |
-| Kartu angka | Ringkasan Pengajar, Dashboard Pantauan | Angka besar dan label teks (komponen `KartuAngka`). Nilai 0 tetap tampil. Angka di kartu selalu rata bawah (`mt-auto`) agar kartu tetap sejajar walau labelnya satu atau dua baris di lebar ponsel. |
+| Kartu angka | Ringkasan Pengajar, Dashboard Pantauan | Angka besar dan label teks (komponen `KartuAngka`), dengan dukungan opsional satuan di samping angka (mis. "batch", "peserta didik", "slot") dan titik aksen dekoratif di sudut kanan atas. Nilai 0 tetap tampil. Angka di kartu selalu rata bawah (`mt-auto`) agar kartu tetap sejajar walau labelnya satu atau dua baris di lebar ponsel. |
 | Tabel | Hasil koreksi, Akun Pengajar | Aturan di bagian Tata letak |
 | Menu aksi (titik tiga) | Baris daftar batch di Beranda | Tombol ikon titik tiga yang membuka daftar aksi kecil. Punya nama aksesibel, dapat dioperasikan dengan papan ketik (Enter, Esc, panah), tertutup saat klik di luar. Aksi yang merusak berteks `text-kurang-mirip` dan membuka dialog konfirmasi |
 | Keadaan data | Semua data yang dimuat | Tiga keadaan: memuat (indikator), kosong (teks dari SPEC), gagal (teks dari SPEC) |
@@ -297,26 +312,26 @@ Tujuan: pengunjung yang belum login memahami apa itu Koreksi-in dan terdorong me
 
 Bilah atas menempel di atas layar seperti varian lain (lihat tabel Komponen bersama). Mulai 1024 px, di tengah bilah ada tiga tautan jangkar: "Cara kerja", "Fitur utama", "Free dan Pro" (teksnya sama dengan judul seksi, tanpa teks baru). Mengklik tautan menggulir halaman ke seksi itu, dan judul seksi tidak boleh tertutup bilah (`scroll-mt-24`). Membuka alamat dengan hash langsung (misalnya `/#fitur-utama`) juga menggulir ke seksi yang dituju. Gulir halus dimatikan bagi pengguna yang memilih gerak berkurang (`prefers-reduced-motion: reduce`). Keadaan tautan jangkar: normal (`text-teks`), hover (`hover:bg-biru-muda hover:text-biru-utama`), fokus papan ketik (`focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama`), dan seksi aktif yang sedang terlihat bertanda `aria-current="true"` (`aria-[current=true]:bg-biru-muda aria-[current=true]:text-biru-utama`, atribut dihapus pada tautan lain). Di bawah 1024 px tautan jangkar tidak ditampilkan; bilah hanya berisi logo, "Masuk", dan "Daftar".
 
-Latar seksi berselang-seling antara `bg-latar` dan `bg-permukaan`, ditutup pita `bg-biru-utama`. Blok dari atas ke bawah:
-1. **Hero (`bg-latar`).** Dua kolom di desktop (`lg:grid-cols-2`, rata atas `items-start` agar kolom kiri tidak melayang di tengah), satu kolom di bawah 1024 px dengan ilustrasi di bawah teks. Kolom kiri: judul (didahului garis aksen pendek `h-1 w-16 rounded-full bg-merek-hijau`, `aria-hidden`; satu-satunya halaman yang memakainya, halaman aplikasi tidak), satu kalimat penjelas, dan satu tombol utama "Coba Koreksi Gratis" ke `/masuk` (tanpa tombol sekunder). Judul: "Koreksi jawaban esai lebih cepat, nilai akhir tetap di tangan Anda"; kalimat: "Unggah lembar jawaban peserta didik. Koreksi-in membaca tulisan tangan dan memberi skor kemiripan sebagai rekomendasi." Kolom kanan: ilustrasi alur dekoratif berupa HTML dan SVG inline (`aria-hidden="true"`, tanpa berkas gambar dan tanpa font eksternal atau `font-family="cursive"`, dibatasi dan dipusatkan di bawah titik henti `lg` dengan `max-w-md mx-auto lg:max-w-none` agar tidak melebar di tablet) yang tersusun vertikal dari atas ke bawah:
-   - Kartu "Kunci Jawaban" berisi teks "Fotosintesis adalah proses tumbuhan membuat makanan dengan bantuan cahaya matahari."
-   - Kartu "Jawaban Peserta Didik" menampilkan lembar bergaris SVG (`max-w-sm mx-auto` agar skala SVG terjaga sekitar 1 sampai 1,2 dan ukuran teksnya sepadan dengan `text-sm` di kartu lain; garis tepi vertikal `merek-hijau` dan empat garis baris `garis`) dengan tulisan jawaban contoh Andi Pratama memakai font bawaan aplikasi.
+Latar seksi berselang-seling antara `bg-latar` (Hero memakai gradasi lembut berbasis token `bg-linear-to-br from-biru-muda/70 via-latar to-sangat-mirip-latar/40`) dan `bg-permukaan`, ditutup pita gradasi biru `bg-linear-to-bl from-biru-penutup-terang via-biru-utama to-biru-penutup-gelap` (menggelap saat mendekati footer). Blok dari atas ke bawah:
+1. **Hero.** Dua kolom di desktop (`lg:grid-cols-2 lg:items-center`), satu kolom di bawah 1024 px (`items-start`) dengan ilustrasi di bawah teks. Kolom kiri: pil kecil "ASISTEN ESAI BERBASIS TULISAN TANGAN", judul "Koreksi jawaban esai lebih cepat, nilai akhir tetap di tangan Anda" (frasa "nilai akhir tetap di tangan Anda" memakai `text-biru-utama`), satu kalimat penjelas "Unggah lembar jawaban peserta didik. Koreksi-in membaca tulisan tangan dan memberi skor kemiripan sebagai rekomendasi.", satu tombol utama "Coba Koreksi Gratis" (pengecualian tombol utama: gradasi `bg-linear-to-r from-biru-utama to-biru-penutup-terang` dengan teks putih, kontras 5,42 : 1 hingga 4,72 : 1 lolos AA 4,5 : 1; ikon `arrow-right`) ke `/masuk`, serta keterangan kecil "Tanpa kartu kredit" (ikon `check`) di sampingnya. Kolom kanan: ilustrasi alur dekoratif berupa HTML dan SVG inline (`aria-hidden="true"`, tanpa berkas gambar dan tanpa font eksternal atau `font-family="cursive"`, dibatasi dan dipusatkan di bawah titik henti `lg` dengan `max-w-md mx-auto lg:max-w-none` agar tidak melebar di tablet) yang tersusun vertikal dari atas ke bawah:
+   - Kartu "Kunci Jawaban" (header nomor `1` dan label `KUNCI JAWABAN` biru `text-biru-utama`, ikon `key-round`) berisi teks "Fotosintesis adalah proses tumbuhan membuat makanan dengan bantuan cahaya matahari."
+   - Kartu "Jawaban Peserta Didik" (border aksen hijau `border-merek-hijau/50`, header nomor `2` dan label `JAWABAN PESERTA DIDIK` hijau `text-sangat-mirip`, ikon `file-text`) menampilkan lembar bergaris SVG (`max-w-sm mx-auto` agar skala SVG terjaga sekitar 1 sampai 1,2 dan ukuran teksnya sepadan dengan `text-sm` di kartu lain; garis tepi vertikal `merek-hijau` dan empat garis baris `garis`) dengan tulisan jawaban contoh Andi Pratama memakai font bawaan aplikasi.
    - Penunjuk proses di tengah berupa ikon `arrow-down` (`size-6 text-merek-biru`) dan keterangan "Dibaca dan diberi skor".
-   - Kartu "Dashboard Hasil Koreksi" (garis aksen `bg-merek-hijau` di tepi atas kartu, tabel dibungkus `overflow-x-auto`) dengan kolom "Peserta Didik", "Skor Kemiripan", dan "Kategori Kualitatif" (memakai komponen bersama `Lencana`), berisi tiga baris fiktif dengan skor angka bulat tanpa "/100" sesuai ambang SPEC baris 178: Andi Pratama (92, Sangat Mirip), Budi Hartono (74, Cukup Mirip), dan Citra Dewi (32, Kurang Mirip). Nama peserta didik memakai `whitespace-nowrap` agar tidak terpotong menjadi dua baris di layar 375 px. Tanpa teks tambahan yang menyebut akurasi.
-2. **Cara kerja (`bg-permukaan`).** Empat langkah bernomor dalam `<ol>` yang berjajar empat kolom di desktop (`lg:grid-cols-4`, lingkaran nomor di tengah atas teks) dan tersusun vertikal di bawah 1024 px dengan garis penghubung vertikal `bg-merek-hijau` antar lingkaran nomor (`border-merek-hijau text-biru-utama`): (1) Buat batch dan ketik kunci jawaban. (2) Unggah lembar jawaban berupa foto atau PDF, beserta nama peserta didik. (3) Sistem membaca tulisan dan memberi skor kemiripan. (4) Tinjau hasil, koreksi nilai bila perlu, lalu ekspor (akun Pro).
-3. **Fitur utama (`bg-latar`).** Empat kartu kecil (`md:grid-cols-2 lg:grid-cols-4`): "Membaca tulisan tangan" ("Lembar jawaban foto atau PDF dibaca menjadi teks."), "Skor kemiripan dan kategori" (lencana Sangat Mirip, Cukup Mirip, Kurang Mirip; "Skor sebagai rekomendasi, bukan nilai akhir."), "Koreksi manual" ("Edit teks hasil baca dan nilai akhir."), "Ekspor rekap nilai" (lencana Pro; "Unduh rekap nilai dalam file .xlsx.").
-4. **Free dan Pro (`bg-permukaan`).** Tabel perbandingan dua kolom (tetap tabel di semua lebar, tanpa gulir horizontal; pengecualian dari aturan tabel menjadi kartu):
+   - Kartu "Dashboard Hasil Koreksi" (garis aksen `bg-merek-hijau` di tepi atas kartu, header menampilkan judul beserta pil "3 Peserta Didik" di pojok kanan atas, tabel dibungkus `overflow-x-auto`) dengan kolom "Peserta Didik", "Skor Kemiripan", dan "Kategori Kualitatif" (memakai komponen bersama `Lencana`), berisi tiga baris fiktif dengan skor angka bulat tanpa "/100" sesuai ambang SPEC baris 178: Andi Pratama (92, Sangat Mirip), Budi Hartono (74, Cukup Mirip), dan Citra Dewi (32, Kurang Mirip). Nama peserta didik memakai `whitespace-nowrap` agar tidak terpotong menjadi dua baris di layar 375 px. Tanpa teks tambahan yang menyebut akurasi.
+2. **Cara kerja (`bg-permukaan`).** Bullet kecil "ALUR KERJA EFISIEN", judul "Cara kerja", dan deskripsi "Empat langkah sederhana untuk membantu proses koreksi jawaban esai Anda." Empat langkah bernomor dalam `<ol>` yang berjajar empat kolom di desktop (`lg:grid-cols-4`, lingkaran nomor di tengah atas teks yang rata tengah, tanpa kotak kartu maupun ikon tambahan) dan tersusun vertikal di bawah 1024 px dengan garis penghubung vertikal `bg-merek-hijau` antar lingkaran nomor (`border-merek-hijau text-biru-utama`): (1) **Buat Batch & Kunci** — "Buat batch dan ketik kunci jawaban." (2) **Unggah Jawaban** — "Unggah lembar jawaban berupa foto atau PDF, beserta nama peserta didik." (3) **Analisis Otomatis AI** — "Sistem membaca tulisan dan memberi skor kemiripan." (4) **Tinjau & Simpan Nilai** — "Tinjau hasil, koreksi nilai bila perlu, lalu ekspor (akun Pro)."
+3. **Fitur utama (`bg-latar`).** Bullet kecil "TEKNOLOGI & KEUNGGULAN", judul "Fitur utama", dan deskripsi "Fitur dirancang untuk fleksibilitas maksimal Pengajar tanpa kehilangan kontrol penuh." Empat kartu kecil (`md:grid-cols-2 lg:grid-cols-4`, garis aksen atas bergantian `bg-merek-biru` dan `bg-merek-hijau`): "Membaca tulisan tangan" ("Lembar jawaban foto atau PDF dibaca menjadi teks."), "Skor kemiripan dan kategori" (lencana Sangat Mirip, Cukup Mirip, Kurang Mirip; "Skor sebagai rekomendasi, bukan nilai akhir."), "Koreksi manual" ("Edit teks hasil baca dan nilai akhir."), "Ekspor rekap nilai" (lencana Pro; "Unduh rekap nilai dalam file .xlsx.").
+4. **Free dan Pro (`bg-permukaan`).** Bullet kecil "TRANSPARAN & FLEKSIBEL", judul "Free dan Pro" (anchor `free-dan-pro`), dan deskripsi "Mulai gratis, tingkatkan kapan saja sesuai kebutuhan koreksi kelas Anda." Tabel perbandingan dua kolom (tetap tabel di semua lebar, tanpa gulir horizontal; pengecualian dari aturan tabel menjadi kartu), dengan sublabel "Uji coba awal" pada kolom Free dan "Untuk Pengajar aktif" pada kolom Pro:
 
 | | Free | Pro |
 |---|---|---|
 | Batch aktif | 1 | Tidak dibatasi |
 | Soal per batch | 15 | 30 |
 | Jawaban peserta didik per batch | 15 | 50 |
-| Ekspor rekap nilai | Tidak | Ya |
-| Harga | Gratis | Rp 30.000 (1 bulan), Rp 80.000 (3 bulan) |
+| Ekspor rekap nilai | Tidak | Ya (.xlsx) |
+| Harga | Gratis | Rp 30.000 / 1 bulan, Rp 80.000 (3 bulan • Hemat) |
 
-   Header kolom pertama kosong secara visual, tetapi harus berisi teks `sr-only` "Fitur" (bukan sel `th` kosong) agar pembaca layar mengenal kolomnya. Di bawah tabel, satu kalimat kecil: "Langganan Pro tidak diperpanjang otomatis."
-5. **Penutup (`bg-biru-utama`).** Pita biru penuh di bagian bawah halaman berisi ajakan "Siap mulai mengoreksi lebih cepat?" (`text-permukaan`) dan satu tombol "Coba Koreksi Gratis" (`bg-permukaan text-biru-utama`) ke `/daftar`.
+   Header kolom pertama berisi teks "Fitur" (`sr-only` di bawah 1024 px, tampil sebagai label kecil di desktop). Di bawah tabel, satu kalimat kecil disertai ikon `info`: "Langganan Pro tidak diperpanjang otomatis."
+5. **Penutup (gradasi `bg-linear-to-bl from-biru-penutup-terang via-biru-utama to-biru-penutup-gelap`).** Pita biru penuh di bagian bawah halaman (menggelap saat mendekati footer) berisi pil "COBA SEKARANG TANPA KOMITMEN" (`bg-teks/15 text-permukaan`), judul "Siap mulai mengoreksi lebih cepat?" (`text-permukaan`), deskripsi "Kelola koreksi tugas esai Anda lebih rapi dan luangkan lebih banyak waktu untuk mendampingi peserta didik." (`text-permukaan`), dan satu tombol "Coba Koreksi Gratis" (`bg-permukaan text-biru-utama`, ikon `arrow-right`) ke `/daftar`.
 
 Keadaan: halaman statis, tanpa pemuatan data. Penegasan isi: skor selalu disebut rekomendasi, sistem tidak mengeluarkan nilai huruf, dan tidak ada klaim akurasi berupa angka.
 
@@ -352,12 +367,12 @@ Kartu di tengah dengan `logo.png`, judul "Masuk" (TANPA label kecil di atas judu
 ### 4. Beranda (`/beranda`, Pengajar)
 
 Blok dari atas ke bawah:
-1. **Sapaan.** "Selamat datang, {nama}" dan "Kelola batch koreksi esai Anda di sini."
-2. **Ringkasan (FR21).** Deret kartu angka (`KartuAngka`): jumlah total batch, jumlah peserta didik yang sudah dikoreksi, dan khusus akun Free: sisa slot batch aktif serta sisa slot jawaban per batch (ditentukan backend lewat field `null`/bukan-`null`, bukan dari label FREE/PRO di bilah atas). Nilai 0 tetap tampil. Label kartu (disetujui): "Total batch", "Peserta didik sudah dikoreksi", "Sisa slot batch aktif", "Sisa slot jawaban per batch". Dimuat bersamaan dengan daftar batch tapi dengan keadaan memuat/gagal sendiri, dan hanya dirender setelah daftar batch sendiri selesai termuat (indikator memuat halaman penuh dulu, baru ringkasan). Dimuat ulang setelah "Selesaikan Batch" sukses, "Hapus Batch" sukses, atau batch ternyata sudah Selesai, tanpa mengosongkan kartu yang sedang tampil selama pemuatan ulang (nilai diganti diam-diam begitu respons baru tiba). Gagal: "Gagal memuat ringkasan, coba muat ulang halaman".
+1. **Sapaan.** "Selamat datang, {nama}" (bagian `{nama}` memakai `text-biru-utama`) dan "Kelola batch koreksi esai Anda di sini."
+2. **Ringkasan (FR21).** Deret kartu angka (`KartuAngka`): jumlah total batch (satuan "batch", titik aksen `bg-biru-utama`), jumlah peserta didik yang sudah dikoreksi (satuan "peserta didik", titik aksen `bg-sangat-mirip`), dan khusus akun Free: sisa slot batch aktif serta sisa slot jawaban per batch (satuan "slot"; ditentukan backend lewat field `null`/bukan-`null`, bukan dari label FREE/PRO di bilah atas). Angka memakai `text-biru-utama`; nilai 0 tetap tampil. Grid tetap `grid-cols-2` di ponsel dan tablet, serta `lg:grid-cols-2` (bila 2 kartu, Pro) atau `lg:grid-cols-4` (bila 3–4 kartu, Free) di desktop. Label kartu (disetujui): "Total batch", "Peserta didik sudah dikoreksi", "Sisa slot batch aktif", "Sisa slot jawaban per batch". Dimuat bersamaan dengan daftar batch tapi dengan keadaan memuat/gagal sendiri, dan hanya dirender setelah daftar batch sendiri selesai termuat (indikator memuat halaman penuh dulu, baru ringkasan). Dimuat ulang setelah "Selesaikan Batch" sukses, "Hapus Batch" sukses, atau batch ternyata sudah Selesai, tanpa mengosongkan kartu yang sedang tampil selama pemuatan ulang (nilai diganti diam-diam begitu respons baru tiba). Gagal: "Gagal memuat ringkasan, coba muat ulang halaman".
 3. **Banner upgrade (nanti).** Tampil untuk akun Free yang baru turun dari Pro atau yang datanya melewati batas Free. Teks usulan: "Masa berlaku Pro Anda telah berakhir. Upgrade ke Pro untuk membuat batch baru dan memakai semua fitur." dengan tautan ke `/langganan`.
-4. **Kepala daftar.** Judul "Batch Koreksi" dan tombol utama "Buat Batch Baru".
+4. **Kepala daftar.** Judul "Batch Koreksi" dan tombol utama "Buat Batch Baru" (dengan ikon `plus`).
 5. **Form buat batch.** Terbuka di tempat saat tombol ditekan. Kolom "Nama Batch" (maksimal 100 karakter), tombol "Buat" dan tombol sekunder "Batal" di sampingnya. Form bisa ditutup dua cara: lewat "Batal" atau menekan lagi "Buat Batch Baru"; keduanya memakai satu fungsi reset yang sama yang mengosongkan Nama Batch dan pesan galat, sehingga form selalu bersih saat dibuka lagi. "Batal" mengembalikan fokus ke tombol "Buat Batch Baru"; penutupan lewat toggle tidak memindahkan fokus karena sudah berada di tombol itu. Saat permintaan membuat batch berjalan, "Batal" memakai `aria-disabled` (bukan `disabled`, supaya fokus tidak hilang) dan mengabaikan klik. Galat: "Nama batch tidak boleh kosong.", "Gagal membuat batch, silakan coba lagi". Penolakan batas batch aktif untuk akun Free yang sudah punya 1 batch aktif (FR18): "Batas batch aktif untuk akun Free telah tercapai. Upgrade ke Pro untuk batch tidak terbatas." dengan frasa "Upgrade ke Pro" berupa tautan ke `/langganan`; tombol "Buat Batch Baru" tetap bisa ditekan dan pesan ini muncul sebagai penolakan, bukan tersembunyi.
-6. **Daftar batch.** Satu baris per batch, terbaru di atas: nama batch (tautan ke Halaman Batch), tanggal dibuat, lencana status "Aktif" atau "Selesai", dan di ujung kanan tombol menu aksi bergambar titik tiga sehingga Pengajar tidak perlu membuka batch dulu. Menu berisi "Edit Nama Batch" paling atas (tanpa ikon; untuk batch Aktif maupun Selesai), "Selesaikan Batch" (hanya untuk batch Aktif), dan "Hapus Batch". Pola form sebaris untuk "Edit Nama Batch" sama persis dengan bagian 5 "Edit Nama Batch" (lihat sana). Aksinya sama dengan di Halaman Batch (lihat "Perilaku tombol aksi di kepala"): "Selesaikan Batch" memunculkan dialog "Batch yang diselesaikan tidak dapat diubah lagi, kecuali namanya. Lanjutkan?" ("Ya", "Batal"), atau pesan "Tunggu hingga semua file selesai diproses." bila masih ada file Diproses; "Hapus Batch" memunculkan dialog "Batch ini beserta seluruh data koreksi akan dihapus permanen dan tidak dapat dikembalikan. Lanjutkan?" ("Ya", "Batal"). Sukses: "Selesaikan Batch" menampilkan pesan "Batch berhasil diselesaikan." dan baris diperbarui (lencana jadi Selesai); "Hapus Batch" membuat baris hilang dari daftar tanpa pesan. Gagal: "Gagal menyelesaikan batch, silakan coba lagi" atau "Gagal menghapus batch, silakan coba lagi". Tombol titik tiga HARUS punya nama aksesibel (usulan: "Aksi untuk batch {nama batch}"), dapat dipakai lewat papan ketik, dan klik pada tombol ini TIDAK membuka batch. Kosong: "Belum ada batch. Buat batch pertama untuk mulai mengoreksi." Gagal memuat: pesan galat dari server dengan teks Indonesia.
+6. **Daftar batch.** Satu baris per batch, terbaru di atas: nama batch (tautan ke Halaman Batch; `text-biru-utama` untuk batch Aktif dan `text-teks` untuk batch Selesai, keduanya bergaris bawah saat hover tanpa mengubah warna teks), tanggal dibuat, lencana status "Aktif" (`bg-biru-muda text-biru-utama`) atau "Selesai" (`bg-sangat-mirip-latar text-sangat-mirip`, sama dengan status file Selesai), dan di ujung kanan tombol menu aksi bergambar titik tiga sehingga Pengajar tidak perlu membuka batch dulu. Menu berisi "Edit Nama Batch" paling atas (tanpa ikon; untuk batch Aktif maupun Selesai), "Selesaikan Batch" (hanya untuk batch Aktif), dan "Hapus Batch". Pola form sebaris untuk "Edit Nama Batch" sama persis dengan bagian 5 "Edit Nama Batch" (lihat sana). Aksinya sama dengan di Halaman Batch (lihat "Perilaku tombol aksi di kepala"): "Selesaikan Batch" memunculkan dialog "Batch yang diselesaikan tidak dapat diubah lagi, kecuali namanya. Lanjutkan?" ("Ya", "Batal"), atau pesan "Tunggu hingga semua file selesai diproses." bila masih ada file Diproses; "Hapus Batch" memunculkan dialog "Batch ini beserta seluruh data koreksi akan dihapus permanen dan tidak dapat dikembalikan. Lanjutkan?" ("Ya", "Batal"). Sukses: "Selesaikan Batch" menampilkan pesan "Batch berhasil diselesaikan." dan baris diperbarui (lencana jadi Selesai); "Hapus Batch" membuat baris hilang dari daftar tanpa pesan. Gagal: "Gagal menyelesaikan batch, silakan coba lagi" atau "Gagal menghapus batch, silakan coba lagi". Tombol titik tiga HARUS punya nama aksesibel (usulan: "Aksi untuk batch {nama batch}"), dapat dipakai lewat papan ketik, dan klik pada tombol ini TIDAK membuka batch. Kosong: "Belum ada batch. Buat batch pertama untuk mulai mengoreksi." Gagal memuat: pesan galat dari server dengan teks Indonesia.
 
 Label FREE atau PRO ada di bilah atas. Gagal memuat: "Gagal memuat status langganan, coba muat ulang halaman".
 
@@ -376,7 +391,7 @@ Nama Batch  [Aktif]
  (isi tab)
 ```
 
-Kepala halaman (diubah sesuai mockup halaman-batch): tautan "Batch Koreksi" (kembali ke Beranda), nama batch sebagai judul dengan ikon pensil "Edit nama batch" tepat di sebelah huruf terakhir nama (lihat "Edit Nama Batch" di bawah) dan lencana status batch (Aktif atau Selesai) di sampingnya, dan baris tombol aksi di bawah judul pada semua lebar: "Selesaikan Batch" (hanya batch Aktif), "Ekspor Rekap Nilai" (FR17; hanya ada di Halaman Batch, tampil untuk Aktif maupun Selesai serta Pro maupun Free), dan "Hapus Batch". "Selesaikan Batch" dan "Hapus Batch" juga tersedia dari menu titik tiga di daftar Beranda. Selama pemeriksaan file Diproses, request, ekspor, atau unggahan sedang berjalan, tombol-tombol aksi memakai `aria-disabled` (bukan `disabled`, supaya fokus tidak hilang) dan mengabaikan klik. Pesan galat atau sukses aksi tampil sebagai kotak di bagian bawah kepala dan terlihat di kedua tab. Keadaan memuat dan gagal untuk seluruh halaman: indikator di tengah; gagal menampilkan galat dan tautan "Kembali ke Beranda". Batch yang bukan milik pengguna atau tidak ada: "Batch tidak ditemukan".
+Kepala halaman (diubah sesuai mockup halaman-batch): tautan "Batch Koreksi" (kembali ke Beranda), nama batch sebagai judul dengan ikon pensil "Edit nama batch" tepat di sebelah huruf terakhir nama (lihat "Edit Nama Batch" di bawah) dan lencana status batch (Aktif `bg-biru-muda text-biru-utama` atau Selesai `bg-sangat-mirip-latar text-sangat-mirip`) di sampingnya, dan baris tombol aksi di bawah judul pada semua lebar: "Selesaikan Batch" (hanya batch Aktif), "Ekspor Rekap Nilai" (FR17; hanya ada di Halaman Batch, tampil untuk Aktif maupun Selesai serta Pro maupun Free), dan "Hapus Batch". "Selesaikan Batch" dan "Hapus Batch" juga tersedia dari menu titik tiga di daftar Beranda. Selama pemeriksaan file Diproses, request, ekspor, atau unggahan sedang berjalan, tombol-tombol aksi memakai `aria-disabled` (bukan `disabled`, supaya fokus tidak hilang) dan mengabaikan klik. Pesan galat atau sukses aksi tampil sebagai kotak di bagian bawah kepala dan terlihat di kedua tab. Keadaan memuat dan gagal untuk seluruh halaman: indikator di tengah; gagal menampilkan galat dan tautan "Kembali ke Beranda". Batch yang bukan milik pengguna atau tidak ada: "Batch tidak ditemukan".
 
 Dua tab: **Soal dan Jawaban**, **Dashboard Hasil Koreksi**. Tidak ada tab Status Pemrosesan.
 
