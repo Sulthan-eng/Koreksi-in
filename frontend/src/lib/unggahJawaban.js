@@ -92,28 +92,20 @@ export function petakanFileBermasalah(
 export function buatPengelolaPratinjauFile({
   buatUrl = (file) => globalThis.URL?.createObjectURL?.(file),
   lepasUrl = (url) => globalThis.URL?.revokeObjectURL?.(url),
-  bukaJendela = (url, target, fitur) =>
-    globalThis.window?.open?.(url, target, fitur),
 } = {}) {
   const petaUrl = new Map();
 
-  function buka(idBaris, file) {
-    if (!file) return false;
-    let url = petaUrl.get(idBaris);
-    if (!url) {
-      try {
-        url = buatUrl(file);
-      } catch {
-        return false;
-      }
-      if (!url) return false;
-      petaUrl.set(idBaris, url);
-    }
+  function buat(idBaris, file) {
+    if (!file) return null;
+    const tersimpan = petaUrl.get(idBaris);
+    if (tersimpan) return tersimpan;
     try {
-      bukaJendela(url, "_blank", "noopener");
-      return true;
+      const url = buatUrl(file);
+      if (!url) return null;
+      petaUrl.set(idBaris, url);
+      return url;
     } catch {
-      return false;
+      return null;
     }
   }
 
@@ -147,7 +139,7 @@ export function buatPengelolaPratinjauFile({
   }
 
   return {
-    buka,
+    buat,
     lepas,
     lepasBanyak,
     lepasSemua,

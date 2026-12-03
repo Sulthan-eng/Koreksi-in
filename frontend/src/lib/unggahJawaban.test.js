@@ -178,9 +178,8 @@ describe("periksaUkuranDanSignature dan periksaFileDiBrowser", () => {
 });
 
 describe("buatPengelolaPratinjauFile", () => {
-  it("membuat URL objek saat diklik, membuka tab baru dengan noopener, dan memakai ulang URL pada baris yang sama", () => {
+  it("membuat URL objek per baris saat file masuk daftar dan memakai ulang URL pada baris yang sama", () => {
     const dibuat = [];
-    const dibuka = [];
     const dilepas = [];
     const pengelola = buatPengelolaPratinjauFile({
       buatUrl(file) {
@@ -191,25 +190,19 @@ describe("buatPengelolaPratinjauFile", () => {
       lepasUrl(url) {
         dilepas.push(url);
       },
-      bukaJendela(url, target, fitur) {
-        dibuka.push({ url, target, fitur });
-        return null;
-      },
     });
 
     const fileA = { name: "andi.pdf" };
     const fileB = { name: "budi.png" };
 
-    assert.equal(pengelola.buka(1, fileA), true);
-    assert.equal(pengelola.buka(1, fileA), true);
-    assert.equal(pengelola.buka(2, fileB), true);
+    const urlA1 = pengelola.buat(1, fileA);
+    const urlA2 = pengelola.buat(1, fileA);
+    const urlB = pengelola.buat(2, fileB);
 
+    assert.equal(urlA1, "blob:test/1-andi.pdf");
+    assert.equal(urlA2, urlA1);
+    assert.equal(urlB, "blob:test/2-budi.png");
     assert.deepEqual(dibuat, ["blob:test/1-andi.pdf", "blob:test/2-budi.png"]);
-    assert.deepEqual(dibuka, [
-      { url: "blob:test/1-andi.pdf", target: "_blank", fitur: "noopener" },
-      { url: "blob:test/1-andi.pdf", target: "_blank", fitur: "noopener" },
-      { url: "blob:test/2-budi.png", target: "_blank", fitur: "noopener" },
-    ]);
     assert.deepEqual(dilepas, []);
   });
 
@@ -224,15 +217,12 @@ describe("buatPengelolaPratinjauFile", () => {
       lepasUrl(url) {
         dilepas.push(url);
       },
-      bukaJendela() {
-        return null;
-      },
     });
 
-    pengelola.buka(1, { name: "a.pdf" });
-    pengelola.buka(2, { name: "b.jpg" });
-    pengelola.buka(3, { name: "c.png" });
-    pengelola.buka(4, { name: "d.pdf" });
+    pengelola.buat(1, { name: "a.pdf" });
+    pengelola.buat(2, { name: "b.jpg" });
+    pengelola.buat(3, { name: "c.png" });
+    pengelola.buat(4, { name: "d.pdf" });
 
     pengelola.lepas(2);
     pengelola.lepas(2);
@@ -256,30 +246,15 @@ describe("buatPengelolaPratinjauFile", () => {
     ]);
   });
 
-  it("tidak melempar galat bila file kosong, tab diblokir, atau pemanggilan gagal", () => {
-    const pengelolaGagalBuka = buatPengelolaPratinjauFile({
-      buatUrl() {
-        return "blob:test/1";
-      },
-      lepasUrl() {},
-      bukaJendela() {
-        throw new Error("Popup diblokir");
-      },
-    });
-
-    assert.equal(pengelolaGagalBuka.buka(1, null), false);
-    assert.equal(pengelolaGagalBuka.buka(1, { name: "a.pdf" }), false);
-
+  it("mengembalikan null tanpa melempar galat bila file kosong atau pembuatan URL gagal", () => {
     const pengelolaGagalUrl = buatPengelolaPratinjauFile({
       buatUrl() {
         throw new Error("Gagal buat URL");
       },
       lepasUrl() {},
-      bukaJendela() {
-        throw new Error("Tidak seharusnya dipanggil");
-      },
     });
 
-    assert.equal(pengelolaGagalUrl.buka(1, { name: "a.pdf" }), false);
+    assert.equal(pengelolaGagalUrl.buat(1, null), null);
+    assert.equal(pengelolaGagalUrl.buat(1, { name: "a.pdf" }), null);
   });
 });
