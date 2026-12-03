@@ -634,6 +634,8 @@ describe("integrasi tampilan Pemasaran, Beranda, dan Lencana batch Selesai", () 
       tabelSrc,
       /max-lg:rounded-lg max-lg:border max-lg:border-garis max-lg:bg-permukaan max-lg:p-4 max-lg:shadow-sm/,
     );
+    assert.match(tabelSrc, /sm:max-lg:grid-cols-4/);
+    assert.match(tabelSrc, /sm:max-lg:col-span-4/);
     for (const label of [
       "Email",
       "Langganan",

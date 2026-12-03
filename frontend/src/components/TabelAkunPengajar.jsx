@@ -65,7 +65,7 @@ function TabelAkunPengajar({
             return (
               <tr
                 key={akun.id_pengguna}
-                className="border-b border-garis last:border-b-0 max-lg:mb-3 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-3 max-lg:rounded-lg max-lg:border max-lg:border-garis max-lg:bg-permukaan max-lg:p-4 max-lg:shadow-sm max-lg:last:mb-0"
+                className="border-b border-garis last:border-b-0 max-lg:mb-3 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-3 max-lg:rounded-lg max-lg:border max-lg:border-garis max-lg:bg-permukaan max-lg:p-4 max-lg:shadow-sm max-lg:last:mb-0 sm:max-lg:grid-cols-4 sm:max-lg:gap-x-4"
               >
                 <th
                   scope="row"
@@ -98,13 +98,21 @@ function TabelAkunPengajar({
                 >
                   <Lencana varian={nonaktif ? "nonaktif" : "aktif"} />
                 </SelAkun>
-                <SelAkun label="Tanggal daftar">
+                <SelAkun
+                  label="Tanggal daftar"
+                  className="sm:max-lg:border-t sm:max-lg:border-garis sm:max-lg:pt-3"
+                >
                   {formatTanggalWib(akun.dibuat_pada)}
                 </SelAkun>
-                <SelAkun label="Jumlah batch">{akun.jumlah_batch}</SelAkun>
+                <SelAkun
+                  label="Jumlah batch"
+                  className="sm:max-lg:border-t sm:max-lg:border-garis sm:max-lg:pt-3"
+                >
+                  {akun.jumlah_batch}
+                </SelAkun>
                 <SelAkun
                   label="Aksi"
-                  className="max-lg:col-span-2 max-lg:border-t max-lg:border-garis max-lg:pt-3"
+                  className="max-lg:col-span-2 max-lg:border-t max-lg:border-garis max-lg:pt-3 sm:max-lg:col-span-4"
                 >
                   <div className="flex flex-col items-start gap-2 max-lg:flex-row max-lg:flex-wrap">
                     <button
