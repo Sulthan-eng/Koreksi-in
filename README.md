@@ -6,7 +6,9 @@ Status: dikembangkan bertahap menuju sistem penuh. Sistem di-deploy ke Fly.io (b
 
 ## Menjalankan di localhost
 
-1. Salin `.env.example` menjadi `.env` di root proyek dan isi semua nilainya (`DATABASE_URL`, `SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_RPD_LIMIT`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_SECRET_KEY`, `UPLOAD_DIR`, `STORAGE_BACKEND`, `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `COOKIE_SECURE`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `FRONTEND_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). `MIDTRANS_SERVER_KEY` adalah Server Key akun Midtrans Sandbox (F-LANGGANAN, SPEC bagian 11), dipakai untuk membuat transaksi Snap (Basic Auth), wajib diisi (tanpa default) agar backend bisa start. `MIDTRANS_SIGNATURE_SECRET_KEY` adalah Signature Secret Key akun Midtrans Sandbox, dipakai khusus untuk memvalidasi signature notifikasi webhook (bukan untuk memanggil Snap API; sejak 28 Oktober 2026 Midtrans memisahkan kedua key ini — lihat docs.midtrans.com/docs/access-keys), wajib diisi (tanpa default). Lima variabel terkait SMTP dan `FRONTEND_URL` dipakai untuk reset password (SPEC bagian 11) dan semuanya sudah punya default, sehingga server dan test tetap berjalan tanpa mengisinya; bila `SMTP_USER` atau `SMTP_PASSWORD` kosong, email reset password tidak dikirim. `DATABASE_URL` harus memakai driver `asyncpg`, contoh bentuk: `postgresql+asyncpg://<POSTGRES_USER>:<POSTGRES_PASSWORD>@localhost:5432/<POSTGRES_DB>`. `STORAGE_BACKEND` (default `lokal`) memilih lapisan penyimpanan berkas jawaban (SPEC bagian 11): untuk localhost biarkan `lokal` dan isi `UPLOAD_DIR`; kelima variabel `S3_*` hanya wajib bila `STORAGE_BACKEND=s3` (produksi, Supabase Storage) dan boleh dikosongkan untuk pengembangan lokal. Pengaturan pool koneksi database `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_RECYCLE_SECONDS` (SPEC bagian 11) semuanya opsional dengan default yang masuk akal untuk satu instance, sehingga tidak ada di `.env.example` dan tidak perlu diisi kecuali ingin menyesuaikan batas koneksi pooler database.
+1. Salin `.env.example` menjadi `.env` di root proyek dan isi nilainya (rincian tiap variabel ada di `docs/SPEC.md` bagian 11):
+   - Wajib diisi di localhost: `DATABASE_URL` (harus memakai driver `asyncpg`, contoh `postgresql+asyncpg://<POSTGRES_USER>:<POSTGRES_PASSWORD>@localhost:5432/<POSTGRES_DB>`), `SECRET_KEY`, `GEMINI_API_KEY`, `MIDTRANS_SERVER_KEY` (Server Key Midtrans Sandbox untuk Snap API), `MIDTRANS_SIGNATURE_SECRET_KEY` (Signature Secret Key Midtrans Sandbox untuk validasi webhook), `UPLOAD_DIR` (saat `STORAGE_BACKEND=lokal`), serta `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`.
+   - Opsional di localhost: `GEMINI_RPD_LIMIT` (default `480`), `STORAGE_BACKEND` (default `lokal`; kelima `S3_*` hanya wajib bila `STORAGE_BACKEND=s3`), `COOKIE_SECURE` (default `false`), `SMTP_*` dan `FRONTEND_URL` (untuk reset password dan email pembayaran; bila `SMTP_USER`/`SMTP_PASSWORD` kosong, email tidak dikirim), serta `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_RECYCLE_SECONDS` (tidak ada di `.env.example`, default sudah sesuai satu instance).
 2. Jalankan database: `docker compose up -d db`.
 3. Siapkan backend:
    ```
@@ -25,7 +27,7 @@ Status: dikembangkan bertahap menuju sistem penuh. Sistem di-deploy ke Fly.io (b
    cd frontend
    npm install
    ```
-   Opsional: salin `frontend/.env.example` menjadi `frontend/.env` dan isi `VITE_API_URL` bila backend tidak berada di origin yang sama (lihat `docs/SPEC.md` bagian 11). Dikosongkan atau tidak dibuat sama sekali berarti path relatif lewat proxy Vite di bawah, yaitu alur localhost yang biasa.
+   Opsional: salin `frontend/.env.example` menjadi `frontend/.env` dan isi `VITE_API_URL` bila backend tidak berada di origin yang sama, serta `VITE_NOMOR_WA_ADMIN` bila ingin menampilkan tombol WhatsApp Admin di halaman Langganan dan footer (lihat `docs/SPEC.md` bagian 11). Dikosongkan atau tidak dibuat sama sekali berarti path relatif lewat proxy Vite di bawah dan tautan WhatsApp Admin disembunyikan, yaitu alur localhost yang biasa.
 8. Jalankan frontend: `npm run dev` (port 5173, proxy `/api` ke backend di port 8000).
 9. Buka `http://localhost:5173`.
 
@@ -51,7 +53,7 @@ Semua perintah dari folder `backend/` (di situlah `fly.toml` berada, sehingga bu
 1. `fly launch --no-deploy --copy-config` — **tolak** tawaran Postgres, Redis, dan Tigris; database dan penyimpanan berkas dipakai dari Supabase.
 2. `fly config validate` — periksa `fly.toml` sebelum deploy.
 3. Isi variabel dengan `fly secrets set <NAMA>=<nilai>`. Nama yang perlu diisi: `DATABASE_URL` (harus berawalan `postgresql+asyncpg://` dan memakai connection string **Session pooler** Supabase), `SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_RPD_LIMIT`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_SECRET_KEY`, `STORAGE_BACKEND` (bernilai `s3`), `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `COOKIE_SECURE` (bernilai `true`), `FRONTEND_URL` (bernilai `https://koreksi-in.sulthanfarizan.my.id`), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`. Opsional, dengan default aman (lihat `docs/SPEC.md` bagian 11): `ENV` (isi `produksi` untuk kejelasan meski itu defaultnya — default gagal-aman dipilih justru supaya lupa mengisinya tidak membuka origin dev maupun `/docs`/`/redoc`/`/openapi.json`), `COOKIE_SAMESITE`, `MAX_REQUEST_SIZE_MB`. Siapkan custom domain `api.sulthanfarizan.my.id` lewat `fly certs add api.sulthanfarizan.my.id` dan arahkan DNS sesuai instruksi `fly certs show`.
-4. `fly deploy --ha=false` — **`--ha=false` wajib**: tanpa itu deploy pertama membuat dua mesin, dan itu merusak asumsi satu instance/satu worker (penghitung kuota Gemini ada di memori dan pemrosesan memakai `BackgroundTasks`). Migrasi dijalankan lebih dulu oleh `release_command` (`alembic upgrade head`).
+4. `fly deploy --ha=false` — **`--ha=false` wajib**: tanpa itu deploy pertama membuat dua mesin, dan itu merusak asumsi satu instance/satu worker untuk pemrosesan `BackgroundTasks` (penghitung kuota Gemini sendiri sudah persisten di tabel `Pemakaian_Gemini`). Migrasi dijalankan lebih dulu oleh `release_command` (`alembic upgrade head`).
 5. `fly status` — pastikan hanya ada satu mesin. Bila ternyata lebih dari satu, perbaiki dengan `fly scale count 1`.
 6. Cek: `curl https://<nama-app>.fly.dev/api/health` harus mengembalikan `{"status":"ok"}`, dan `/docs` mengembalikan `404`. `fly logs` memuat log aplikasi `app.*` mulai level `INFO` (termasuk `storage_backend_aktif backend=s3` dan `gemini_call`).
 
@@ -84,7 +86,7 @@ Catatan penting:
 Konfigurasi ada di `frontend/netlify.toml` (base directory `frontend`, build `npm run build`, publish `dist`, redirect SPA ke `index.html`). Tanpa proxy `/api`: timeout fungsi Netlify terlalu pendek untuk `ocr-kunci`, jadi frontend memanggil API langsung lewat origin lain.
 
 1. Hubungkan repositori ke Netlify, dengan base directory `frontend`.
-2. Isi environment variable di dashboard Netlify (bukan di `netlify.toml`, supaya alamat API tidak tertanam di repositori): `VITE_API_URL=https://api.sulthanfarizan.my.id`. Ingat variabel `VITE_*` ditanam saat build dan terlihat publik di JS yang terkirim ke browser — jangan menaruh rahasia di sana.
+2. Isi environment variable di dashboard Netlify (bukan di `netlify.toml`, supaya alamat API tidak tertanam di repositori): `VITE_API_URL=https://api.sulthanfarizan.my.id`, dan opsional `VITE_NOMOR_WA_ADMIN` (format internasional tanpa tanda plus, mis. `628123456789`; kosong berarti kartu kendala pembayaran dan tautan "Hubungi kami" di footer disembunyikan). Ingat variabel `VITE_*` ditanam saat build dan terlihat publik di JS yang terkirim ke browser — jangan menaruh rahasia di sana.
 3. Deploy. Netlify menerbitkan di domain `*.netlify.app`; tambahkan custom domain `koreksi-in.sulthanfarizan.my.id` lewat menu Domain settings dan arahkan DNS sesuai instruksi Netlify. HTTPS otomatis terkelola Netlify.
 4. Cek: buka `https://koreksi-in.sulthanfarizan.my.id`, masuk, dan pastikan tidak ada galat CORS di console browser. Backend harus sudah mengisi `FRONTEND_URL=https://koreksi-in.sulthanfarizan.my.id` (lihat bagian Fly.io di atas) agar origin ini diizinkan.
 
@@ -96,12 +98,13 @@ Dari folder `backend/` dengan virtualenv aktif:
 - Format: `ruff format .`
 - Test: `pytest`
 
-## Lint, format (frontend)
+## Lint, format, test (frontend)
 
 Dari folder `frontend/`:
 
 - Lint: `npm run lint`
 - Format: `npm run format`
+- Test: `npm test`
 - Build: `npm run build`
 
 ## Catatan privasi Gemini
