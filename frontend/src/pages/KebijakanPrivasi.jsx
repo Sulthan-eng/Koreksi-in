@@ -13,7 +13,7 @@ const SEKSI_KEBIJAKAN_PRIVASI = [
     butir: [
       "Akun (nama, email, kata sandi disimpan sebagai hash, jenis akun dan masa berlaku).",
       "Batch (nama batch, soal, kunci jawaban).",
-      "Jawaban (berkas yang diunggah, nama peserta didik dari nama berkas, teks OCR, skor, nilai akhir).",
+      "Jawaban (berkas yang diunggah, nama peserta didik yang diisi pengajar, teks OCR, skor, nilai akhir).",
       "Pembayaran (nomor pesanan, paket, nominal, metode, status, waktu; data kartu tidak disimpan).",
       "Cookie hanya untuk menjaga sesi masuk.",
     ],
