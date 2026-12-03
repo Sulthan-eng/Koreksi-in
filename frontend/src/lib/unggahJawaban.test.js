@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   MAKS_UKURAN_FILE_BYTE,
+  buatPengelolaPratinjauFile,
   deteksiFormatSignature,
   pecahKiriman,
   periksaFileDiBrowser,
@@ -173,5 +174,112 @@ describe("periksaUkuranDanSignature dan periksaFileDiBrowser", () => {
     };
     const hasil = await periksaFileDiBrowser(fileGagalBaca);
     assert.equal(hasil, null);
+  });
+});
+
+describe("buatPengelolaPratinjauFile", () => {
+  it("membuat URL objek saat diklik, membuka tab baru dengan noopener, dan memakai ulang URL pada baris yang sama", () => {
+    const dibuat = [];
+    const dibuka = [];
+    const dilepas = [];
+    const pengelola = buatPengelolaPratinjauFile({
+      buatUrl(file) {
+        const url = `blob:test/${dibuat.length + 1}-${file.name}`;
+        dibuat.push(url);
+        return url;
+      },
+      lepasUrl(url) {
+        dilepas.push(url);
+      },
+      bukaJendela(url, target, fitur) {
+        dibuka.push({ url, target, fitur });
+        return null;
+      },
+    });
+
+    const fileA = { name: "andi.pdf" };
+    const fileB = { name: "budi.png" };
+
+    assert.equal(pengelola.buka(1, fileA), true);
+    assert.equal(pengelola.buka(1, fileA), true);
+    assert.equal(pengelola.buka(2, fileB), true);
+
+    assert.deepEqual(dibuat, ["blob:test/1-andi.pdf", "blob:test/2-budi.png"]);
+    assert.deepEqual(dibuka, [
+      { url: "blob:test/1-andi.pdf", target: "_blank", fitur: "noopener" },
+      { url: "blob:test/1-andi.pdf", target: "_blank", fitur: "noopener" },
+      { url: "blob:test/2-budi.png", target: "_blank", fitur: "noopener" },
+    ]);
+    assert.deepEqual(dilepas, []);
+  });
+
+  it("melepas URL per baris, sebagian baris, dan seluruh baris tanpa pelepasan ganda", () => {
+    let counter = 0;
+    const dilepas = [];
+    const pengelola = buatPengelolaPratinjauFile({
+      buatUrl(file) {
+        counter += 1;
+        return `blob:test/${counter}-${file.name}`;
+      },
+      lepasUrl(url) {
+        dilepas.push(url);
+      },
+      bukaJendela() {
+        return null;
+      },
+    });
+
+    pengelola.buka(1, { name: "a.pdf" });
+    pengelola.buka(2, { name: "b.jpg" });
+    pengelola.buka(3, { name: "c.png" });
+    pengelola.buka(4, { name: "d.pdf" });
+
+    pengelola.lepas(2);
+    pengelola.lepas(2);
+    pengelola.lepas(999);
+    assert.deepEqual(dilepas, ["blob:test/2-b.jpg"]);
+
+    pengelola.lepasBanyak([1, 3]);
+    assert.deepEqual(dilepas, [
+      "blob:test/2-b.jpg",
+      "blob:test/1-a.pdf",
+      "blob:test/3-c.png",
+    ]);
+
+    pengelola.lepasSemua();
+    pengelola.lepasSemua();
+    assert.deepEqual(dilepas, [
+      "blob:test/2-b.jpg",
+      "blob:test/1-a.pdf",
+      "blob:test/3-c.png",
+      "blob:test/4-d.pdf",
+    ]);
+  });
+
+  it("tidak melempar galat bila file kosong, tab diblokir, atau pemanggilan gagal", () => {
+    const pengelolaGagalBuka = buatPengelolaPratinjauFile({
+      buatUrl() {
+        return "blob:test/1";
+      },
+      lepasUrl() {},
+      bukaJendela() {
+        throw new Error("Popup diblokir");
+      },
+    });
+
+    assert.equal(pengelolaGagalBuka.buka(1, null), false);
+    assert.equal(pengelolaGagalBuka.buka(1, { name: "a.pdf" }), false);
+
+    const pengelolaGagalUrl = buatPengelolaPratinjauFile({
+      buatUrl() {
+        throw new Error("Gagal buat URL");
+      },
+      lepasUrl() {},
+      bukaJendela() {
+        throw new Error("Tidak seharusnya dipanggil");
+      },
+    });
+
+    assert.equal(pengelolaGagalUrl.buka(1, { name: "a.pdf" }), false);
   });
 });
