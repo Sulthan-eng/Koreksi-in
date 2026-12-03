@@ -5,7 +5,9 @@ import {
   ArrowUpDown,
   BadgeCheck,
   ChevronDown,
+  ListFilter,
   Pencil,
+  Users,
 } from "lucide-react";
 import * as batchApi from "../api/batch.js";
 import { PESAN_KODE } from "../api/pesan.js";
@@ -332,35 +334,44 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
       </div>
 
       {daftarSoal.length > 0 && (
-        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
-          <div className="relative w-fit min-w-40">
-            <select
-              aria-label="Soal"
-              disabled={idKoreksiDiedit !== null}
-              value={noSoalDipilih ?? ""}
-              onChange={(peristiwa) =>
-                setNoSoalDipilih(Number(peristiwa.target.value))
-              }
-              className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks disabled:opacity-50"
-            >
-              {daftarSoal.map((soal) => (
-                <option key={soal.id_soal} value={soal.no_soal}>
-                  Soal {soal.no_soal}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
-              aria-hidden="true"
-            />
-          </div>
+        <div className="mb-4 flex flex-col gap-3 rounded-lg border border-garis bg-permukaan p-4 shadow-sm lg:flex-row lg:items-center lg:gap-4">
+          <div className="grid grid-cols-2 gap-2.5 lg:flex lg:flex-row lg:items-center lg:gap-4">
+            <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
+              <label
+                htmlFor="pilih-soal-hasil"
+                className="text-xs font-semibold text-teks-redup lg:text-sm"
+              >
+                Soal
+              </label>
+              <div className="relative w-full lg:w-36">
+                <select
+                  id="pilih-soal-hasil"
+                  aria-label="Soal"
+                  disabled={idKoreksiDiedit !== null}
+                  value={noSoalDipilih ?? ""}
+                  onChange={(peristiwa) =>
+                    setNoSoalDipilih(Number(peristiwa.target.value))
+                  }
+                  className="h-11 w-full appearance-none rounded-lg border border-garis bg-latar pl-3 pr-8 text-sm font-medium text-teks disabled:opacity-50"
+                >
+                  {daftarSoal.map((soal) => (
+                    <option key={soal.id_soal} value={soal.no_soal}>
+                      Soal {soal.no_soal}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
 
-          {tampilKontrolUrutan && (
-            <>
-              <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-2">
+            {tampilKontrolUrutan && (
+              <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
                 <label
                   htmlFor="urutkan-hasil-koreksi"
-                  className="text-sm font-semibold text-teks-redup"
+                  className="text-xs font-semibold text-teks-redup lg:text-sm"
                 >
                   Urutkan
                 </label>
@@ -370,7 +381,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                     disabled={kunciUrutan}
                     value={urutan}
                     onChange={(peristiwa) => ubahUrutan(peristiwa.target.value)}
-                    className="h-11 w-full appearance-none rounded-lg border border-garis bg-permukaan pl-3 pr-8 text-teks disabled:opacity-50"
+                    className="h-11 w-full appearance-none rounded-lg border border-garis bg-biru-muda pl-3 pr-9 text-sm font-medium text-biru-utama disabled:opacity-50"
                   >
                     {OPSI_URUTAN_HASIL.map((opsi) => (
                       <option key={opsi.nilai} value={opsi.nilai}>
@@ -378,17 +389,20 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-teks-redup"
+                  <ListFilter
+                    className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-biru-utama"
                     aria-hidden="true"
                   />
                 </div>
               </div>
+            )}
+          </div>
 
-              <p className="text-sm text-teks-redup lg:ml-auto">
-                {hasilSoalTerpilih.length} peserta didik
-              </p>
-            </>
+          {tampilKontrolUrutan && (
+            <p className="inline-flex items-center gap-1.5 text-sm font-medium text-teks-redup max-lg:justify-end lg:ml-auto">
+              <Users className="size-4 shrink-0" aria-hidden="true" />
+              <span>{hasilSoalTerpilih.length} peserta didik</span>
+            </p>
           )}
         </div>
       )}
@@ -473,26 +487,20 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                   <tr
                     key={item.id_koreksi}
                     role="row"
-                    className="border-b border-garis last:border-b-0 max-lg:mb-3 max-lg:block max-lg:rounded-lg max-lg:border max-lg:border-garis max-lg:bg-permukaan max-lg:p-4"
+                    className="border-b border-garis last:border-b-0 max-lg:mb-3 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-3 max-lg:rounded-lg max-lg:border max-lg:border-garis max-lg:bg-permukaan max-lg:p-4 max-lg:shadow-sm max-lg:last:mb-0"
                   >
                     <td
                       role="cell"
-                      className="p-4 align-top max-lg:block max-lg:p-0 max-lg:py-1"
+                      className="p-4 align-top max-lg:col-start-1 max-lg:row-start-1 max-lg:self-center max-lg:p-0"
                     >
-                      <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
-                        Peserta Didik
-                      </span>
-                      <span className="wrap-anywhere text-teks">
+                      <span className="wrap-anywhere text-teks max-lg:text-base max-lg:font-semibold">
                         {item.nama_peserta_didik}
                       </span>
                     </td>
                     <td
                       role="cell"
-                      className="p-4 align-top max-lg:block max-lg:p-0 max-lg:py-1"
+                      className="p-4 align-top max-lg:col-span-2 max-lg:row-start-2 max-lg:p-0"
                     >
-                      <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
-                        Teks OCR
-                      </span>
                       {sedangDiedit ? (
                         <form
                           onSubmit={(peristiwa) => {
@@ -570,30 +578,29 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                     </td>
                     <td
                       role="cell"
-                      className="p-4 align-top max-lg:block max-lg:p-0 max-lg:py-1"
+                      className="p-4 align-top max-lg:col-start-1 max-lg:row-start-3 max-lg:border-t max-lg:border-garis max-lg:p-0 max-lg:pt-3"
                     >
-                      <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
+                      <span className="hidden text-xs font-semibold text-teks-redup max-lg:mb-1 max-lg:block">
                         Skor Kemiripan
                       </span>
-                      <span className="text-teks">{item.skor_sistem}</span>
+                      <span className="text-teks max-lg:text-lg max-lg:font-bold">
+                        {item.skor_sistem}
+                      </span>
                     </td>
                     <td
                       role="cell"
-                      className="p-4 align-top max-lg:block max-lg:p-0 max-lg:py-1"
+                      className="p-4 align-top max-lg:col-start-2 max-lg:row-start-1 max-lg:flex max-lg:flex-col max-lg:items-end max-lg:justify-self-end max-lg:p-0"
                     >
-                      <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
-                        Kategori Kualitatif
-                      </span>
                       <Lencana varian={item.kategori} />
                       {item.skor_hitung_ulang &&
                         (idBaruGagalHitungUlang === item.id_koreksi ? (
                           <PesanForm
                             varian="galat"
                             pesan="Teks tersimpan, tetapi skor belum berhasil dihitung ulang. Coba lagi."
-                            className="mt-1 text-sm leading-5"
+                            className="mt-1 text-sm leading-5 max-lg:text-right"
                           />
                         ) : (
-                          <p className="mt-1 text-sm leading-5 text-kurang-mirip">
+                          <p className="mt-1 text-sm leading-5 text-kurang-mirip max-lg:text-right">
                             Teks tersimpan, tetapi skor belum berhasil dihitung
                             ulang. Coba lagi.
                           </p>
@@ -601,9 +608,13 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                     </td>
                     <td
                       role="cell"
-                      className="p-4 align-top max-lg:block max-lg:p-0 max-lg:py-1"
+                      className={`p-4 align-top max-lg:p-0 ${
+                        sedangEditNilai
+                          ? "max-lg:col-span-2 max-lg:row-start-4"
+                          : "max-lg:col-start-2 max-lg:row-start-3 max-lg:border-t max-lg:border-garis max-lg:pt-3"
+                      }`}
                     >
-                      <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
+                      <span className="hidden text-xs font-semibold text-teks-redup max-lg:mb-1 max-lg:block">
                         Nilai Akhir
                       </span>
                       {sedangEditNilai ? (
@@ -682,7 +693,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                           </div>
                         </form>
                       ) : item.skor_revisi != null ? (
-                        <span className="font-semibold text-teks">
+                        <span className="inline-block rounded-md bg-biru-muda px-2 py-0.5 text-base font-bold text-biru-utama lg:-my-0.5">
                           {item.skor_revisi}
                         </span>
                       ) : (
@@ -695,12 +706,9 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                     {!bacaSaja && (
                       <td
                         role="cell"
-                        className="p-4 align-top max-lg:block max-lg:p-0 max-lg:py-1"
+                        className="p-4 align-top max-lg:col-span-2 max-lg:p-0"
                       >
-                        <span className="hidden text-xs font-semibold text-teks-redup max-lg:block">
-                          Aksi
-                        </span>
-                        <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-2 max-lg:grid max-lg:grid-cols-5">
                           <button
                             type="button"
                             ref={(el) => {
@@ -712,9 +720,12 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                               if (kunciEdit) return;
                               mulaiEdit(item);
                             }}
-                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border border-garis bg-permukaan px-3 text-sm font-semibold text-teks aria-disabled:opacity-50"
+                            className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-garis bg-latar px-3 text-sm font-semibold text-teks aria-disabled:opacity-50 max-lg:col-span-2 lg:justify-start"
                           >
-                            <Pencil className="size-4" aria-hidden="true" />
+                            <Pencil
+                              className="size-4 shrink-0"
+                              aria-hidden="true"
+                            />
                             Edit
                           </button>
                           <button
@@ -728,9 +739,12 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                               if (kunciNilai) return;
                               mulaiEditNilai(item);
                             }}
-                            className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg border border-garis bg-permukaan px-3 text-sm font-semibold text-teks aria-disabled:opacity-50"
+                            className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-biru-muda bg-biru-muda px-3 text-sm font-semibold text-biru-utama aria-disabled:opacity-50 max-lg:col-span-3 lg:justify-start"
                           >
-                            <BadgeCheck className="size-4" aria-hidden="true" />
+                            <BadgeCheck
+                              className="size-4 shrink-0"
+                              aria-hidden="true"
+                            />
                             Ubah Nilai Akhir
                           </button>
                         </div>

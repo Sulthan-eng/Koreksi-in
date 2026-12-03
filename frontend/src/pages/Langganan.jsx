@@ -28,6 +28,7 @@ import {
   labelTombolLangganan,
   langkahPollingTransaksi,
   namaPaketTransaksi,
+  persenHematPaket,
 } from "../lib/langganan.js";
 import KeadaanData from "../components/KeadaanData.jsx";
 import Lencana from "../components/Lencana.jsx";
@@ -249,7 +250,8 @@ function Langganan() {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold leading-8">Langganan</h1>
         <p className="text-sm leading-5 text-teks-redup">
-          Kelola paket Pro dan pantau status pembayaran.
+          Kelola paket Pro untuk kapasitas koreksi jawaban peserta didik yang
+          lebih besar dan pantau status pembayaran.
         </p>
       </div>
 
@@ -259,24 +261,24 @@ function Langganan() {
         ) : statusLangganan ? (
           <div className="flex flex-wrap items-center gap-3">
             {statusLangganan === "pro" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-biru-utama px-2.5 py-0.5 text-sm font-semibold leading-5 whitespace-nowrap text-permukaan">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-biru-utama px-3 py-1 text-sm font-semibold leading-5 whitespace-nowrap text-permukaan">
                 <Crown className="size-4" aria-hidden="true" />
                 PRO
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-latar px-2.5 py-0.5 text-sm font-semibold leading-5 whitespace-nowrap text-teks-redup">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-latar px-3 py-1 text-sm font-semibold leading-5 whitespace-nowrap text-teks-redup">
                 <UserCheck className="size-4" aria-hidden="true" />
                 FREE
               </span>
             )}
             {statusLangganan === "pro" ? (
               tanggalBerlakuTeks && (
-                <p className="text-base leading-6">
+                <p className="text-base font-semibold leading-6 text-teks">
                   {pesanBerlakuHingga(tanggalBerlakuTeks)}
                 </p>
               )
             ) : (
-              <p className="text-base leading-6">
+              <p className="text-base leading-6 text-teks">
                 {PESAN_KODE.AKUN_MEMAKAI_FREE}
               </p>
             )}
@@ -298,45 +300,58 @@ function Langganan() {
       <section className="rounded-lg border border-garis bg-permukaan p-6 shadow-sm">
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
           <fieldset className="flex flex-col gap-4">
-            <legend className="text-lg font-semibold">Paket Pro</legend>
+            <legend className="text-lg font-semibold text-teks">
+              Paket Pro
+            </legend>
             <div className="grid gap-3">
-              {DAFTAR_PAKET_PRO.map((paket) => (
-                <label
-                  key={paket.kode}
-                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-garis bg-permukaan p-4 has-[:checked]:border-biru-utama has-[:checked]:bg-biru-muda focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-biru-utama"
-                >
-                  <input
-                    type="radio"
-                    name="paket-pro"
-                    value={paket.kode}
-                    checked={paketTerpilih === paket.kode}
-                    onChange={() => tanganiPilihPaket(paket.kode)}
-                    className="size-5 accent-biru-utama"
-                  />
-                  <span className="text-base leading-6">
-                    {paket.labelDurasi},{" "}
-                    <span className="text-lg font-bold leading-7">
-                      {paket.hargaTeks}
+              {DAFTAR_PAKET_PRO.map((paket) => {
+                const persenHemat = persenHematPaket(paket);
+                return (
+                  <label
+                    key={paket.kode}
+                    className="group flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg border border-garis bg-permukaan p-4 transition-colors hover:border-biru-utama/50 has-[:checked]:border-biru-utama has-[:checked]:bg-biru-muda has-[:checked]:ring-1 has-[:checked]:ring-biru-utama focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-biru-utama"
+                  >
+                    <span className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="paket-pro"
+                        value={paket.kode}
+                        checked={paketTerpilih === paket.kode}
+                        onChange={() => tanganiPilihPaket(paket.kode)}
+                        className="size-5 shrink-0 accent-biru-utama"
+                      />
+                      <span className="text-base leading-6 text-teks">
+                        {paket.labelDurasi},{" "}
+                        <span className="text-lg font-bold leading-7 text-teks group-has-[:checked]:text-biru-utama">
+                          {paket.hargaTeks}
+                        </span>
+                      </span>
                     </span>
-                  </span>
-                </label>
-              ))}
+                    {persenHemat > 0 && (
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-sangat-mirip-latar px-2.5 py-0.5 text-xs font-semibold leading-5 whitespace-nowrap text-sangat-mirip">
+                        Hemat {persenHemat}%
+                      </span>
+                    )}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
           <div className="flex flex-col gap-3 lg:border-l lg:border-garis lg:pl-8">
-            <h3 className="text-base font-semibold leading-6">Manfaat</h3>
-            <ul className="grid gap-2 text-base leading-6">
+            <h3 className="text-base font-semibold leading-6 text-teks">
+              Manfaat
+            </h3>
+            <ul className="grid gap-2.5 text-base leading-6 text-teks">
               {DAFTAR_MANFAAT_PRO.map((manfaat) => (
-                <li key={manfaat} className="flex items-center gap-2">
-                  <Check
-                    className="size-4 shrink-0 text-biru-utama"
-                    aria-hidden="true"
-                  />
+                <li key={manfaat} className="flex items-center gap-2.5">
+                  <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-sangat-mirip-latar text-sangat-mirip">
+                    <Check className="size-3.5" aria-hidden="true" />
+                  </span>
                   {manfaat}
                 </li>
               ))}
             </ul>
-            <p className="mt-auto border-t border-garis pt-4 text-sm leading-5 text-teks-redup lg:border-t-0 lg:pt-0">
+            <p className="mt-auto border-t border-garis pt-4 text-sm leading-5 text-teks-redup lg:border-t-0 lg:pt-2">
               Langganan Pro tidak diperpanjang otomatis.
             </p>
           </div>
@@ -356,11 +371,20 @@ function Langganan() {
         </div>
 
         {ringkasanTerbuka && (
-          <div className="grid gap-4 rounded-lg border border-garis bg-latar p-6 lg:grid-cols-2 lg:gap-8">
-            <div className="flex flex-col gap-4">
-              <p className="text-lg font-semibold leading-7">
-                {formatRingkasanPaket(paketTerpilih)}
-              </p>
+          <div className="grid gap-6 rounded-lg border border-garis bg-permukaan p-6 shadow-sm lg:grid-cols-2 lg:gap-8">
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <p className="text-xs font-semibold uppercase tracking-wide text-teks-redup">
+                  PAKET TERPILIH
+                </p>
+                <p className="text-xl font-bold leading-7 text-biru-utama">
+                  {formatRingkasanPaket(paketTerpilih)}
+                </p>
+                <p className="text-sm leading-5 text-teks-redup">
+                  Pembayaran diproses melalui Midtrans. Langganan Pro tidak
+                  diperpanjang otomatis.
+                </p>
+              </div>
               {galatTransaksi && (
                 <p
                   role="alert"
@@ -373,7 +397,7 @@ function Langganan() {
                   <span>{galatTransaksi}</span>
                 </p>
               )}
-              <div>
+              <div className="pt-1">
                 <button
                   type="button"
                   aria-disabled={sedangMembuatTransaksi ? "true" : undefined}
@@ -385,7 +409,7 @@ function Langganan() {
                 </button>
               </div>
             </div>
-            <ul className="grid content-start gap-2 self-start text-sm leading-5 text-teks-redup">
+            <ul className="grid content-start gap-2.5 self-start text-sm leading-5 text-teks-redup lg:border-l lg:border-garis lg:pl-8">
               {DAFTAR_MANFAAT_PRO.map((manfaat) => (
                 <li key={manfaat} className="flex items-center gap-2">
                   <Check

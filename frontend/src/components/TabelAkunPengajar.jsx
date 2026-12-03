@@ -9,11 +9,11 @@ const KELAS_TOMBOL_AKSI =
 function SelAkun({ label, className = "", children }) {
   return (
     <td
-      className={`px-3 py-4 align-top max-lg:block max-lg:p-0 max-lg:py-1 ${className}`.trim()}
+      className={`px-3 py-4 align-top max-lg:block max-lg:p-0 ${className}`.trim()}
     >
       <span
         aria-hidden="true"
-        className="hidden text-xs font-semibold text-teks-redup max-lg:block"
+        className="hidden text-xs font-semibold text-teks-redup max-lg:mb-1 max-lg:block"
       >
         {label}
       </span>
@@ -29,29 +29,32 @@ function TabelAkunPengajar({
   onBukaAktifkan,
 }) {
   return (
-    <div className="rounded-lg border border-garis bg-permukaan shadow-sm">
-      <table className="w-full text-left text-base leading-6 max-lg:block">
+    <div className="rounded-lg border border-garis bg-permukaan shadow-sm max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none">
+      <table className="w-full text-left text-base leading-6 max-lg:block lg:table-fixed">
         <thead className="max-lg:sr-only">
           <tr className="border-b border-garis text-teks-redup">
-            <th scope="col" className={KELAS_HEADER_KOLOM}>
+            <th scope="col" className={`${KELAS_HEADER_KOLOM} lg:w-[13%]`}>
               Nama
             </th>
-            <th scope="col" className={KELAS_HEADER_KOLOM}>
+            <th
+              scope="col"
+              className={`${KELAS_HEADER_KOLOM} lg:w-[24%] lg:pr-5`}
+            >
               Email
             </th>
-            <th scope="col" className={KELAS_HEADER_KOLOM}>
+            <th scope="col" className={`${KELAS_HEADER_KOLOM} lg:w-[15%]`}>
               Langganan
             </th>
-            <th scope="col" className={KELAS_HEADER_KOLOM}>
+            <th scope="col" className={`${KELAS_HEADER_KOLOM} lg:w-[11%]`}>
               Status akun
             </th>
-            <th scope="col" className={KELAS_HEADER_KOLOM}>
+            <th scope="col" className={`${KELAS_HEADER_KOLOM} lg:w-[12%]`}>
               Tanggal daftar
             </th>
-            <th scope="col" className={KELAS_HEADER_KOLOM}>
+            <th scope="col" className={`${KELAS_HEADER_KOLOM} lg:w-[8%]`}>
               Jumlah batch
             </th>
-            <th scope="col" className={KELAS_HEADER_KOLOM}>
+            <th scope="col" className={`${KELAS_HEADER_KOLOM} lg:w-[17%]`}>
               Aksi
             </th>
           </tr>
@@ -62,18 +65,24 @@ function TabelAkunPengajar({
             return (
               <tr
                 key={akun.id_pengguna}
-                className="border-b border-garis last:border-b-0 max-lg:block max-lg:p-4"
+                className="border-b border-garis last:border-b-0 max-lg:mb-3 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:gap-y-3 max-lg:rounded-lg max-lg:border max-lg:border-garis max-lg:bg-permukaan max-lg:p-4 max-lg:shadow-sm max-lg:last:mb-0 sm:max-lg:grid-cols-4 sm:max-lg:gap-x-4"
               >
                 <th
                   scope="row"
-                  className="px-3 py-4 align-top text-left font-semibold wrap-anywhere max-lg:block max-lg:p-0 max-lg:pb-2"
+                  className="px-3 py-4 align-top text-left font-semibold wrap-anywhere text-teks max-lg:col-span-2 max-lg:p-0 max-lg:text-base"
                 >
                   {akun.nama}
                 </th>
-                <SelAkun label="Email" className="wrap-anywhere">
+                <SelAkun
+                  label="Email"
+                  className="wrap-anywhere max-lg:col-span-2 lg:pr-5"
+                >
                   {akun.email}
                 </SelAkun>
-                <SelAkun label="Langganan">
+                <SelAkun
+                  label="Langganan"
+                  className="max-lg:border-t max-lg:border-garis max-lg:pt-3"
+                >
                   <Lencana varian={akun.status_langganan} />
                   {akun.status_langganan === "pro" && akun.masa_berlaku_pro && (
                     <span className="mt-1 block text-sm leading-5 text-teks-redup">
@@ -83,14 +92,28 @@ function TabelAkunPengajar({
                     </span>
                   )}
                 </SelAkun>
-                <SelAkun label="Status akun">
+                <SelAkun
+                  label="Status akun"
+                  className="max-lg:border-t max-lg:border-garis max-lg:pt-3"
+                >
                   <Lencana varian={nonaktif ? "nonaktif" : "aktif"} />
                 </SelAkun>
-                <SelAkun label="Tanggal daftar">
+                <SelAkun
+                  label="Tanggal daftar"
+                  className="sm:max-lg:border-t sm:max-lg:border-garis sm:max-lg:pt-3"
+                >
                   {formatTanggalWib(akun.dibuat_pada)}
                 </SelAkun>
-                <SelAkun label="Jumlah batch">{akun.jumlah_batch}</SelAkun>
-                <SelAkun label="Aksi" className="max-lg:pt-2 max-lg:py-0">
+                <SelAkun
+                  label="Jumlah batch"
+                  className="sm:max-lg:border-t sm:max-lg:border-garis sm:max-lg:pt-3"
+                >
+                  {akun.jumlah_batch}
+                </SelAkun>
+                <SelAkun
+                  label="Aksi"
+                  className="max-lg:col-span-2 max-lg:border-t max-lg:border-garis max-lg:pt-3 sm:max-lg:col-span-4"
+                >
                   <div className="flex flex-col items-start gap-2 max-lg:flex-row max-lg:flex-wrap">
                     <button
                       type="button"

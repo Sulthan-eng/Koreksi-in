@@ -578,4 +578,78 @@ describe("integrasi tampilan Pemasaran, Beranda, dan Lencana batch Selesai", () 
     assert.match(berandaSrc, /lg:grid-cols-4/);
     assert.match(berandaSrc, /batch_selesai/);
   });
+
+  it("memoles halaman Langganan sesuai glosarium, SPEC, dan tanpa klaim atau tombol Batal", () => {
+    const langgananSrc = bacaSumber("pages/Langganan.jsx");
+    const rapat = langgananSrc.replace(/\s+/g, " ");
+
+    assert.match(rapat, /peserta didik/);
+    assert.doesNotMatch(rapat, /\bsiswa\b/i);
+    assert.doesNotMatch(rapat, /\bpopuler\b/i);
+    assert.doesNotMatch(rapat, /\baman\b/i);
+    assert.doesNotMatch(rapat, />\s*Batal\s*</);
+    assert.doesNotMatch(rapat, /Hemat 11%/);
+    assert.match(langgananSrc, /persenHematPaket/);
+    assert.match(langgananSrc, /<Crown\b/);
+    assert.match(rapat, /PAKET TERPILIH/);
+    assert.match(
+      rapat,
+      /Pembayaran diproses melalui Midtrans\. Langganan Pro tidak diperpanjang otomatis\./,
+    );
+    assert.match(rapat, /Lanjutkan ke Pembayaran/);
+  });
+
+  it("memoles bilah kontrol dan kartu ponsel/tablet Dashboard Hasil Koreksi tanpa mengubah tabel desktop", () => {
+    const tabSrc = bacaSumber("components/TabHasilKoreksi.jsx");
+
+    assert.match(
+      tabSrc,
+      /rounded-lg border border-garis bg-permukaan p-4 shadow-sm/,
+    );
+    assert.match(tabSrc, /<select[\s\S]*?id="urutkan-hasil-koreksi"/);
+    assert.match(tabSrc, /<ListFilter\b/);
+    assert.match(tabSrc, /<Users\b/);
+    assert.match(tabSrc, /Skor Kemiripan/);
+    assert.match(tabSrc, /Nilai Akhir/);
+    assert.match(tabSrc, /Tampilkan lengkap/);
+    assert.doesNotMatch(tabSrc, /inisialDariNama/);
+    assert.match(tabSrc, /bg-latar/);
+    assert.match(tabSrc, /bg-biru-muda/);
+    assert.match(tabSrc, /max-lg:grid-cols-5/);
+    assert.match(tabSrc, /max-lg:col-span-2/);
+    assert.match(tabSrc, /max-lg:col-span-3/);
+    assert.match(tabSrc, /lg:sticky/);
+    assert.match(tabSrc, /lg:table-fixed/);
+  });
+
+  it("memoles kartu ponsel/tablet dan proporsi kolom tabel laptop Akun Pengajar", () => {
+    const tabelSrc = bacaSumber("components/TabelAkunPengajar.jsx");
+
+    assert.match(tabelSrc, /lg:table-fixed/);
+    assert.match(tabelSrc, /lg:w-\[24%\]/);
+    assert.match(tabelSrc, /lg:pr-5/);
+    assert.match(tabelSrc, /lg:w-\[15%\]/);
+    assert.match(tabelSrc, /lg:w-\[17%\]/);
+    assert.match(
+      tabelSrc,
+      /max-lg:rounded-lg max-lg:border max-lg:border-garis max-lg:bg-permukaan max-lg:p-4 max-lg:shadow-sm/,
+    );
+    assert.match(tabelSrc, /sm:max-lg:grid-cols-4/);
+    assert.match(tabelSrc, /sm:max-lg:col-span-4/);
+    for (const label of [
+      "Email",
+      "Langganan",
+      "Status akun",
+      "Tanggal daftar",
+      "Jumlah batch",
+      "Aksi",
+    ]) {
+      assert.ok(
+        tabelSrc.includes(`label="${label}"`),
+        `TabelAkunPengajar.jsx harus memuat label kartu: ${label}`,
+      );
+    }
+    assert.match(tabelSrc, /Ubah Langganan/);
+    assert.match(tabelSrc, /text-kurang-mirip/);
+  });
 });
