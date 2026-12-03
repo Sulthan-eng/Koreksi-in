@@ -16,6 +16,7 @@ import {
   langkahPollingTransaksi,
   namaPaketTransaksi,
   pecahPesanPenolakanLangganan,
+  persenHematPaket,
 } from "./langganan.js";
 
 describe("paket Pro dan ringkasan", () => {
@@ -40,6 +41,16 @@ describe("paket Pro dan ringkasan", () => {
     assert.equal(
       formatRingkasanTransaksi({ paket: "pro_3_bulan", nominal: 80000 }),
       "3 bulan (90 hari), Rp 80.000",
+    );
+  });
+
+  it("menghitung persentase hemat paket dari konstanta harga tanpa nilai tetap", () => {
+    assert.equal(persenHematPaket(DAFTAR_PAKET_PRO[0]), 0);
+    assert.equal(persenHematPaket(DAFTAR_PAKET_PRO[1]), 11);
+    assert.equal(persenHematPaket(null), 0);
+    assert.equal(
+      persenHematPaket({ durasiHari: 90, nominal: 90000 }, DAFTAR_PAKET_PRO[0]),
+      0,
     );
   });
 });

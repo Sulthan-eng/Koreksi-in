@@ -111,6 +111,24 @@ export function dapatkanPaketPro(kodePaket) {
   return PETA_PAKET_PRO.get(kodePaket) ?? DAFTAR_PAKET_PRO[0];
 }
 
+export function persenHematPaket(paket, paketDasar = DAFTAR_PAKET_PRO[0]) {
+  if (
+    !paket ||
+    !paketDasar ||
+    paket.durasiHari <= paketDasar.durasiHari ||
+    paketDasar.durasiHari <= 0 ||
+    paketDasar.nominal <= 0
+  ) {
+    return 0;
+  }
+  const hargaSetara =
+    (paketDasar.nominal / paketDasar.durasiHari) * paket.durasiHari;
+  const persen = Math.round(
+    ((hargaSetara - paket.nominal) / hargaSetara) * 100,
+  );
+  return persen > 0 ? persen : 0;
+}
+
 export function formatRupiah(nominal) {
   const angka = Number(nominal);
   if (!Number.isFinite(angka)) return "Rp 0";
