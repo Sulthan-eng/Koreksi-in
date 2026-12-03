@@ -693,7 +693,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                           </div>
                         </form>
                       ) : item.skor_revisi != null ? (
-                        <span className="inline-block rounded-md bg-biru-muda px-2 py-0.5 text-base font-bold text-biru-utama">
+                        <span className="inline-block rounded-md bg-biru-muda px-2 py-0.5 text-base font-bold text-biru-utama lg:-my-0.5">
                           {item.skor_revisi}
                         </span>
                       ) : (
