@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   MAKS_UKURAN_FILE_BYTE,
+  buatPengelolaPratinjauFile,
   deteksiFormatSignature,
   pecahKiriman,
   periksaFileDiBrowser,
@@ -173,5 +174,87 @@ describe("periksaUkuranDanSignature dan periksaFileDiBrowser", () => {
     };
     const hasil = await periksaFileDiBrowser(fileGagalBaca);
     assert.equal(hasil, null);
+  });
+});
+
+describe("buatPengelolaPratinjauFile", () => {
+  it("membuat URL objek per baris saat file masuk daftar dan memakai ulang URL pada baris yang sama", () => {
+    const dibuat = [];
+    const dilepas = [];
+    const pengelola = buatPengelolaPratinjauFile({
+      buatUrl(file) {
+        const url = `blob:test/${dibuat.length + 1}-${file.name}`;
+        dibuat.push(url);
+        return url;
+      },
+      lepasUrl(url) {
+        dilepas.push(url);
+      },
+    });
+
+    const fileA = { name: "andi.pdf" };
+    const fileB = { name: "budi.png" };
+
+    const urlA1 = pengelola.buat(1, fileA);
+    const urlA2 = pengelola.buat(1, fileA);
+    const urlB = pengelola.buat(2, fileB);
+
+    assert.equal(urlA1, "blob:test/1-andi.pdf");
+    assert.equal(urlA2, urlA1);
+    assert.equal(urlB, "blob:test/2-budi.png");
+    assert.deepEqual(dibuat, ["blob:test/1-andi.pdf", "blob:test/2-budi.png"]);
+    assert.deepEqual(dilepas, []);
+  });
+
+  it("melepas URL per baris, sebagian baris, dan seluruh baris tanpa pelepasan ganda", () => {
+    let counter = 0;
+    const dilepas = [];
+    const pengelola = buatPengelolaPratinjauFile({
+      buatUrl(file) {
+        counter += 1;
+        return `blob:test/${counter}-${file.name}`;
+      },
+      lepasUrl(url) {
+        dilepas.push(url);
+      },
+    });
+
+    pengelola.buat(1, { name: "a.pdf" });
+    pengelola.buat(2, { name: "b.jpg" });
+    pengelola.buat(3, { name: "c.png" });
+    pengelola.buat(4, { name: "d.pdf" });
+
+    pengelola.lepas(2);
+    pengelola.lepas(2);
+    pengelola.lepas(999);
+    assert.deepEqual(dilepas, ["blob:test/2-b.jpg"]);
+
+    pengelola.lepasBanyak([1, 3]);
+    assert.deepEqual(dilepas, [
+      "blob:test/2-b.jpg",
+      "blob:test/1-a.pdf",
+      "blob:test/3-c.png",
+    ]);
+
+    pengelola.lepasSemua();
+    pengelola.lepasSemua();
+    assert.deepEqual(dilepas, [
+      "blob:test/2-b.jpg",
+      "blob:test/1-a.pdf",
+      "blob:test/3-c.png",
+      "blob:test/4-d.pdf",
+    ]);
+  });
+
+  it("mengembalikan null tanpa melempar galat bila file kosong atau pembuatan URL gagal", () => {
+    const pengelolaGagalUrl = buatPengelolaPratinjauFile({
+      buatUrl() {
+        throw new Error("Gagal buat URL");
+      },
+      lepasUrl() {},
+    });
+
+    assert.equal(pengelolaGagalUrl.buat(1, null), null);
+    assert.equal(pengelolaGagalUrl.buat(1, { name: "a.pdf" }), null);
   });
 });

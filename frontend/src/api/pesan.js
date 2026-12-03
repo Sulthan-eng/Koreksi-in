@@ -41,6 +41,10 @@ export function pesanLabelHapusFile(namaFile) {
   return `Hapus ${namaFile} dari daftar`;
 }
 
+export function pesanLabelPratinjauFile(namaFile) {
+  return `Pratinjau ${namaFile}`;
+}
+
 export function pesanBerlakuHingga(tanggalTeks) {
   return `Berlaku hingga ${tanggalTeks}`;
 }

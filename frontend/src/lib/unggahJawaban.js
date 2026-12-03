@@ -88,3 +88,60 @@ export function petakanFileBermasalah(
     };
   });
 }
+
+export function buatPengelolaPratinjauFile({
+  buatUrl = (file) => globalThis.URL?.createObjectURL?.(file),
+  lepasUrl = (url) => globalThis.URL?.revokeObjectURL?.(url),
+} = {}) {
+  const petaUrl = new Map();
+
+  function buat(idBaris, file) {
+    if (!file) return null;
+    const tersimpan = petaUrl.get(idBaris);
+    if (tersimpan) return tersimpan;
+    try {
+      const url = buatUrl(file);
+      if (!url) return null;
+      petaUrl.set(idBaris, url);
+      return url;
+    } catch {
+      return null;
+    }
+  }
+
+  function lepas(idBaris) {
+    const url = petaUrl.get(idBaris);
+    if (!url) return;
+    petaUrl.delete(idBaris);
+    try {
+      lepasUrl(url);
+    } catch {
+      // Abaikan galat pelepasan URL agar tidak mengganggu alur form.
+    }
+  }
+
+  function lepasBanyak(daftarIdBaris) {
+    if (!Array.isArray(daftarIdBaris)) return;
+    for (const idBaris of daftarIdBaris) {
+      lepas(idBaris);
+    }
+  }
+
+  function lepasSemua() {
+    for (const url of petaUrl.values()) {
+      try {
+        lepasUrl(url);
+      } catch {
+        // Abaikan galat pelepasan URL agar seluruh daftar tetap dibersihkan.
+      }
+    }
+    petaUrl.clear();
+  }
+
+  return {
+    buat,
+    lepas,
+    lepasBanyak,
+    lepasSemua,
+  };
+}

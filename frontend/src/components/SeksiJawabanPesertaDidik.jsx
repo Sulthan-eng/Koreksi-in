@@ -15,6 +15,7 @@ import {
   pesanDipilihDariSlot,
   pesanGagalTengahUnggah,
   pesanLabelHapusFile,
+  pesanLabelPratinjauFile,
   pesanMelebihiSisaSlot,
   pesanMengirimFile,
   pesanSisaSlotJawaban,
@@ -23,6 +24,7 @@ import {
 import { useKonfirmasiTinggalkan } from "../hooks/useKonfirmasiTinggalkan.js";
 import { pecahPesanPenolakanLangganan } from "../lib/langganan.js";
 import {
+  buatPengelolaPratinjauFile,
   pecahKiriman,
   periksaFileDiBrowser,
   petakanFileBermasalah,
@@ -63,6 +65,7 @@ function SeksiJawabanPesertaDidik({
   const [kesalahanCobaLagi, setKesalahanCobaLagi] = useState({});
 
   const idBarisCounter = useRef(0);
+  const pengelolaPratinjauRef = useRef(null);
   const sedangKirimRef = useRef(false);
   const refInputFile = useRef(null);
   const refTombolUploadAwal = useRef(null);
@@ -83,6 +86,19 @@ function SeksiJawabanPesertaDidik({
   const adaBarisBermasalah = fileTerpilih.some((item) =>
     Boolean(item.galatFile),
   );
+
+  function ambilPengelolaPratinjau() {
+    if (!pengelolaPratinjauRef.current) {
+      pengelolaPratinjauRef.current = buatPengelolaPratinjauFile();
+    }
+    return pengelolaPratinjauRef.current;
+  }
+
+  useEffect(() => {
+    return () => {
+      pengelolaPratinjauRef.current?.lepasSemua();
+    };
+  }, []);
 
   // Tombol "Coba Lagi" hilang begitu baris berpindah dari Gagal: pindahkan
   // fokus ke lencana Status baris itu (tabIndex={-1}) agar tidak jatuh ke
@@ -188,13 +204,16 @@ function SeksiJawabanPesertaDidik({
       setKodeKesalahanUpload(null);
       setPesanGagalTengah(null);
 
+      const pengelolaPratinjau = ambilPengelolaPratinjau();
       const barisBaru = await Promise.all(
         daftarFileInput.map(async (file) => {
           const kodeGalat = await periksaFileDiBrowser(file);
           idBarisCounter.current += 1;
+          const idBaris = idBarisCounter.current;
           return {
-            id: idBarisCounter.current,
+            id: idBaris,
             file,
+            urlPratinjau: pengelolaPratinjau.buat(idBaris, file),
             nama: "",
             galatFile: kodeGalat ? pesanUntukKode(kodeGalat) : null,
             galatNama: null,
@@ -231,6 +250,10 @@ function SeksiJawabanPesertaDidik({
   }
 
   function hapusBaris(index) {
+    const barisDihapus = fileTerpilih[index];
+    if (barisDihapus) {
+      pengelolaPratinjauRef.current?.lepas(barisDihapus.id);
+    }
     const daftarBaru = fileTerpilih.filter((_, i) => i !== index);
     setFileTerpilih(daftarBaru);
     setGalatSlot(null);
@@ -252,6 +275,7 @@ function SeksiJawabanPesertaDidik({
   }
 
   function konfirmasiBatalPilihan() {
+    pengelolaPratinjauRef.current?.lepasSemua();
     setDialogBatalTerbuka(false);
     setFileTerpilih([]);
     setGalatSlot(null);
@@ -344,6 +368,9 @@ function SeksiJawabanPesertaDidik({
 
         try {
           const hasil = await batchApi.unggahFileJawaban(idBatch, formData);
+          pengelolaPratinjauRef.current?.lepasBanyak(
+            kiriman.map((baris) => baris.id),
+          );
           jumlahTersimpan += kiriman.length;
           sisaBaris = sisaBaris.slice(kiriman.length);
           setFileTerpilih(sisaBaris);
@@ -381,6 +408,7 @@ function SeksiJawabanPesertaDidik({
       }
 
       if (sisaBaris.length === 0) {
+        pengelolaPratinjauRef.current?.lepasSemua();
         onPilihanBelumUnggah?.(false);
         fokusTertundaRef.current = { jenis: "upload-awal" };
       }
@@ -553,18 +581,37 @@ function SeksiJawabanPesertaDidik({
                     }`}
                   >
                     <div className="max-lg:contents lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-2 lg:pt-7">
-                      <span className="flex min-h-11 min-w-0 items-center gap-2 font-semibold text-teks max-lg:col-start-1 max-lg:row-start-1">
-                        <File
-                          className="size-4 shrink-0 text-teks"
-                          aria-hidden="true"
-                        />
-                        <span
-                          className="min-w-0 flex-1 truncate"
+                      {item.urlPratinjau ? (
+                        <a
+                          href={item.urlPratinjau}
+                          target="_blank"
+                          rel="noopener"
+                          aria-label={pesanLabelPratinjauFile(item.file.name)}
                           title={item.file.name}
+                          className="inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 self-start text-left font-semibold text-biru-utama focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama max-lg:col-start-1 max-lg:row-start-1 max-lg:justify-self-start"
                         >
-                          {item.file.name}
+                          <File
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0 flex-1 truncate underline underline-offset-4">
+                            {item.file.name}
+                          </span>
+                        </a>
+                      ) : (
+                        <span className="flex min-h-11 min-w-0 items-center gap-2 font-semibold text-teks max-lg:col-start-1 max-lg:row-start-1">
+                          <File
+                            className="size-4 shrink-0 text-teks"
+                            aria-hidden="true"
+                          />
+                          <span
+                            className="min-w-0 flex-1 truncate"
+                            title={item.file.name}
+                          >
+                            {item.file.name}
+                          </span>
                         </span>
-                      </span>
+                      )}
                       {item.galatFile && (
                         <span className="flex items-start gap-2 text-sm leading-5 text-kurang-mirip max-lg:col-span-2 max-lg:row-start-2">
                           <CircleAlert
