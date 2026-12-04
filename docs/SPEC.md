@@ -16,7 +16,7 @@ Koreksi-in membantu Pengajar (guru atau dosen) mengoreksi jawaban esai atau jawa
 
 Status per Desember 2026:
 
-- Seluruh fitur Pengajar (FR1–FR21, FR22, FR27–FR31) serta fitur Admin (FR23–FR26) sudah Selesai di implementasi. Rincian status tiap fitur ada di bagian 3; pekerjaan berikutnya dikerjakan satu per satu atas permintaan pemilik proyek.
+- Seluruh fitur Pengajar (FR1–FR22, FR27–FR31) serta fitur Admin (FR23–FR26) sudah Selesai di implementasi. Rincian status tiap fitur ada di bagian 3; pekerjaan berikutnya dikerjakan satu per satu atas permintaan pemilik proyek.
 
 ## 2. Glosarium dan istilah UI
 
