@@ -580,7 +580,7 @@ def _pasang_session_factory_pelacak(monkeypatch, engine, on_sesi=None) -> dict:
     """Patch pemrosesan.AsyncSessionLocal memakai _engine DB uji agar jalur
     produksi (db=None) dapat diuji tanpa pernah menyentuh DB pengembangan."""
     base_factory = async_sessionmaker(engine, expire_on_commit=False)
-    pelacak = {"aktif": 0, "total": 0, "sesi_ids": []}
+    pelacak = {"aktif": 0, "total": 0, "sesi_objek": []}
 
     class _KonteksSesiPelacak:
         def __init__(self) -> None:
@@ -592,7 +592,7 @@ def _pasang_session_factory_pelacak(monkeypatch, engine, on_sesi=None) -> dict:
             urutan = pelacak["total"]
             self._sesi = await self._cm.__aenter__()
             pelacak["aktif"] += 1
-            pelacak["sesi_ids"].append(id(self._sesi))
+            pelacak["sesi_objek"].append(self._sesi)
             if on_sesi is not None:
                 on_sesi(urutan, self._sesi)
             return self._sesi
@@ -654,7 +654,7 @@ async def test_sesi_pendek_tidak_ada_sesi_aktif_selama_muat_berkas_dan_gemini(
     assert pelacak["aktif"] == 0
     # 1 sesi baca awal + 2 sesi simpan (grup 1: 5 file, grup 2: 1 file).
     assert pelacak["total"] == 3
-    assert len(set(pelacak["sesi_ids"])) == 3
+    assert len({id(s) for s in pelacak["sesi_objek"]}) == 3
 
     for f in files:
         await db_session.refresh(f)
