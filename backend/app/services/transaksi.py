@@ -66,7 +66,7 @@ INVOICE_TIDAK_DITEMUKAN = AppError(
 @dataclass
 class HasilNotifikasi:
     """Dikembalikan proses_notifikasi agar router bisa menjadwalkan email
-    (FR29) hanya saat benar-benar ada transisi status -- status_baru None
+    (FR28) hanya saat benar-benar ada transisi status -- status_baru None
     berarti tidak ada email yang perlu dikirim."""
 
     status_baru: StatusTransaksi | None
@@ -122,7 +122,7 @@ async def daftar_transaksi(db: AsyncSession, pengguna: Pengguna) -> list[Transak
 async def ambil_invoice(db: AsyncSession, pengguna: Pengguna, id_order: str) -> TransaksiPembayaran:
     """Hanya transaksi berstatus Berhasil milik pengguna ini. Milik pengajar
     lain, tidak ada, atau belum lunas memakai error 404 yang sama supaya
-    tidak membocorkan keberadaan transaksi orang lain (FR32/UC-23)."""
+    tidak membocorkan keberadaan transaksi orang lain (FR31/UC-23)."""
     transaksi = await db.scalar(
         select(TransaksiPembayaran).where(
             TransaksiPembayaran.id_order == id_order,
@@ -171,7 +171,7 @@ def _parse_gross_amount(nilai: str) -> int | None:
 
 async def proses_notifikasi(db: AsyncSession, payload: object) -> HasilNotifikasi:
     """Kembalian status_baru None berarti tidak ada transisi (dan karenanya
-    tidak ada email FR29 yang perlu dijadwalkan pemanggil)."""
+    tidak ada email FR28 yang perlu dijadwalkan pemanggil)."""
     _tidak_ada_transisi = HasilNotifikasi(status_baru=None, transaksi=None, pengguna=None)
 
     if not isinstance(payload, dict) or any(
@@ -230,7 +230,7 @@ async def proses_notifikasi(db: AsyncSession, payload: object) -> HasilNotifikas
         pengguna.status_langganan = StatusLangganan.PRO
         pengguna.masa_berlaku_pro = hitung_masa_berlaku_baru(pengguna, transaksi.paket, sekarang)
     elif status_baru == StatusTransaksi.KEDALUWARSA:
-        # Hanya dibaca untuk isi email FR29, tidak diubah.
+        # Hanya dibaca untuk isi email FR28, tidak diubah.
         pengguna = await db.scalar(
             select(Pengguna).where(Pengguna.id_pengguna == transaksi.id_pengguna)
         )

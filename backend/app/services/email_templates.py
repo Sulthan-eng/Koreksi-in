@@ -1,4 +1,4 @@
-"""Isi (subjek, HTML, teks polos) email FR29, dipisah dari logika pengiriman
+"""Isi (subjek, HTML, teks polos) email FR28, dipisah dari logika pengiriman
 di app/services/email.py. Modul ini hanya menyusun string -- tidak pernah
 mengimpor smtplib atau menyentuh jaringan -- jadi desain emailnya bisa
 diganti di sini tanpa menyentuh email.py.

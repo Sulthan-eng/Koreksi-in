@@ -1,9 +1,9 @@
-"""Satu-satunya modul yang mengirim email (SPEC bagian 9, F-RESET; FR29).
+"""Satu-satunya modul yang mengirim email (SPEC bagian 9, F-RESET; FR28).
 
 Memakai smtplib (stdlib) dengan STARTTLS, dibungkus asyncio.to_thread agar
 tidak memblokir event loop. Tidak ada dependency baru. Token, tautan reset,
 dan alamat email TIDAK PERNAH dicatat di log. Isi (subjek/HTML/teks) email
-FR29 ada di app/services/email_templates.py, modul ini hanya memasangnya
+FR28 ada di app/services/email_templates.py, modul ini hanya memasangnya
 ke EmailMessage dan mengirim.
 """
 
@@ -83,7 +83,7 @@ async def kirim_email_pembayaran_berhasil(
     dibayar_pada: datetime,
 ) -> None:
     """Dipanggil lewat BackgroundTasks setelah status transaksi Berhasil
-    di-commit (FR29). Kegagalan hanya dicatat log, tidak dilempar."""
+    di-commit (FR28). Kegagalan hanya dicatat log, tidak dilempar."""
     if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
         logger.error("kirim_email_pembayaran_berhasil_gagal alasan=kredensial_smtp_kosong")
         return
@@ -107,7 +107,7 @@ async def kirim_email_pembayaran_kedaluwarsa(
     email_tujuan: str, nama: str, nomor_invoice: str, nama_paket: str, nominal: int
 ) -> None:
     """Dipanggil lewat BackgroundTasks setelah status transaksi Kedaluwarsa
-    di-commit (FR29). Kegagalan hanya dicatat log, tidak dilempar."""
+    di-commit (FR28). Kegagalan hanya dicatat log, tidak dilempar."""
     if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
         logger.error("kirim_email_pembayaran_kedaluwarsa_gagal alasan=kredensial_smtp_kosong")
         return
