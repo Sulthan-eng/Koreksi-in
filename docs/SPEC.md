@@ -58,7 +58,7 @@ Status: **Selesai** (sudah di kode dan lolos uji), **Perbaikan** (sudah ada, ada
 | FR8 | Unggah jawaban peserta didik | UC-05 | Selesai. Batas jumlah jawaban per akun berlaku lewat FR18 |
 | FR9 | Nama peserta didik diisi manual | UC-05 | Selesai |
 | FR10 | OCR jawaban peserta didik | UC-05 | Selesai |
-| FR11 | Status pemrosesan per file dan Coba Lagi manual | UC-06 | Status: Selesai (di daftar pada tab Soal dan Jawaban, tab Status Pemrosesan dihapus). Coba Lagi: Selesai |
+| FR11 | Status pemrosesan per file dan Coba Lagi manual | UC-06 | Selesai (status di daftar file pada tab Soal dan Jawaban; Coba Lagi manual) |
 | FR12 | Hitung skor kemiripan | - | Selesai |
 | FR13 | Petakan skor ke kategori (ambang tetap 80 dan 40) | - | Selesai |
 | FR14 | Tabel Dashboard Hasil Koreksi, termasuk urutkan hasil | UC-07 dan UC-26 | Selesai |
