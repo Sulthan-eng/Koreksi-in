@@ -243,7 +243,7 @@ Daftar halaman target sistem penuh, sumber kebutuhan di `docs/SPEC.md` bagian 9.
 
 | # | Halaman | Rute | Peran | FR dan UC | Isi utama | Status fitur | Rancangan |
 |---|---|---|---|---|---|---|---|
-| 1 | Pemasaran | `/` | Publik (yang sudah login dialihkan ke Beranda atau Dashboard Pantauan) | - | Penjelasan fitur, cara kerja, perbedaan Free dan Pro, tautan Daftar dan Masuk; footer | Selesai | Ada |
+| 1 | Pemasaran | `/` | Publik (yang sudah login dialihkan ke Beranda atau Dashboard Pantauan) | – | Penjelasan fitur, cara kerja, perbedaan Free dan Pro, tautan Daftar dan Masuk; footer | Selesai | Ada |
 | 2 | Daftar | `/daftar` | Publik | FR1 | Form nama, email, password | Selesai | Ada |
 | 3 | Masuk | `/masuk` | Publik | FR1 | Form email dan password; pesan "Akun berhasil dibuat, silakan masuk" dan "Sesi berakhir, silakan masuk kembali." | Selesai | Ada |
 | 4 | Beranda | `/` (saat login sebagai Pengajar) | Pengajar | FR2, FR3, FR21, FR22, UC-01, UC-02, UC-03, UC-13, UC-14, UC-25 | Sapaan, label FREE atau PRO, ringkasan, daftar batch dengan lencana status dan menu aksi (Edit Nama Batch, Selesaikan Batch, Hapus Batch), "Buat Batch Baru"; footer | Selesai | Ada |
