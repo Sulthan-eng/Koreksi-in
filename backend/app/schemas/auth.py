@@ -41,6 +41,26 @@ class DaftarResponse(BaseModel):
     email: str
 
 
+class MintaKodeResponse(BaseModel):
+    email: str
+
+
+class KirimUlangKodeRequest(BaseModel):
+    email: str = Field(min_length=1, max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def _validasi_email(cls, value: str) -> str:
+        value = _strip_dan_tolak_kosong(value)
+        if POLA_EMAIL.match(value) is None:
+            raise ValueError("format email tidak valid")
+        return value
+
+
+class VerifikasiEmailRequest(KirimUlangKodeRequest):
+    kode: str = Field(pattern=r"^[0-9]{6}$")
+
+
 class MasukRequest(BaseModel):
     email: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=1)
