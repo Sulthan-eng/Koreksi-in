@@ -376,6 +376,16 @@ async def _dengan_retry_dan_anggaran(
                 return await fn()
             except Exception as exc:
                 klasifikasi = _klasifikasikan(exc)
+                logger.info(
+                    "gemini_call_failed model=%s attempt=%d classification=%s "
+                    "exc=%s code=%s status=%s",
+                    model,
+                    percobaan + 1,
+                    klasifikasi,
+                    type(exc).__name__,
+                    getattr(exc, "code", None),
+                    getattr(exc, "status", None),
+                )
                 if klasifikasi == "kuota_harian":
                     raise KuotaHarianHabis() from exc
                 if klasifikasi == "permanen":
