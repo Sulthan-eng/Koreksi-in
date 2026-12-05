@@ -1,7 +1,8 @@
+import hmac
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +10,7 @@ from app.core.errors import SESI_BERAKHIR, AppError
 from app.core.security import (
     REFRESH_TOKEN_EXPIRE_DAYS,
     buat_access_token,
+    buat_kode_verifikasi,
     buat_refresh_token,
     buat_reset_token,
     hash_password,
@@ -17,6 +19,8 @@ from app.core.security import (
 )
 from app.models.pengguna import Pengguna
 from app.models.sesi import Sesi
+from app.models.verifikasi_pendaftaran import VerifikasiPendaftaran
+from app.services import email as email_service
 
 EMAIL_SUDAH_TERDAFTAR = AppError(
     kode="EMAIL_SUDAH_TERDAFTAR", pesan="Email sudah terdaftar", status_code=409
@@ -47,6 +51,32 @@ GANTI_PASSWORD_TERKUNCI = AppError(
     status_code=429,
 )
 
+KODE_VERIFIKASI_SALAH = AppError(
+    kode="KODE_VERIFIKASI_SALAH", pesan="Kode verifikasi tidak sesuai.", status_code=400
+)
+KODE_VERIFIKASI_TIDAK_VALID = AppError(
+    kode="KODE_VERIFIKASI_TIDAK_VALID",
+    pesan="Kode tidak berlaku atau sudah kedaluwarsa. Kirim ulang kode.",
+    status_code=400,
+)
+KODE_VERIFIKASI_TERLALU_SERING = AppError(
+    kode="KODE_VERIFIKASI_TERLALU_SERING",
+    pesan="Terlalu sering meminta kode. Coba lagi beberapa saat lagi.",
+    status_code=429,
+)
+EMAIL_VERIFIKASI_GAGAL_TERKIRIM = AppError(
+    kode="EMAIL_VERIFIKASI_GAGAL_TERKIRIM",
+    pesan="Kode verifikasi gagal dikirim. Coba lagi beberapa saat lagi.",
+    status_code=502,
+)
+
+_KEDALUWARSA_KODE_MENIT = 10
+_JEDA_KODE_DETIK = 60
+_MAKS_PERCOBAAN_KODE = 5
+_MAKS_PERMINTAAN_KODE_PER_JAM = 5
+_JENDELA_PERMINTAAN_JAM = 1
+_TIDAK_AKTIF_JAM = 24
+
 _JEDA_RESET_DETIK = 60
 _KEDALUWARSA_RESET_MENIT = 30
 _MAKS_PERCOBAAN_PASSWORD = 5
@@ -61,7 +91,74 @@ def _validasi_panjang_password(password: str) -> None:
         raise PASSWORD_TERLALU_PANJANG
 
 
-async def daftar(db: AsyncSession, nama: str, email: str, password: str) -> Pengguna:
+def _hapus_baris_lama_stmt(sekarang: datetime):
+    """Pembersihan oportunistik (SPEC bagian 6): baris yang kodenya sudah
+    kedaluwarsa, jendela batas permintaannya sudah lewat, DAN tidak aktif lebih
+    dari 24 jam. Dijalankan pada setiap permintaan kode; tanpa tugas terjadwal."""
+    return delete(VerifikasiPendaftaran).where(
+        VerifikasiPendaftaran.kode_dibuat_pada
+        < sekarang - timedelta(minutes=_KEDALUWARSA_KODE_MENIT),
+        VerifikasiPendaftaran.jendela_mulai < sekarang - timedelta(hours=_JENDELA_PERMINTAAN_JAM),
+        VerifikasiPendaftaran.kode_dibuat_pada < sekarang - timedelta(hours=_TIDAK_AKTIF_JAM),
+    )
+
+
+async def _terbitkan_kode(
+    db: AsyncSession, email: str, nama: str, password_hash: str, sekarang: datetime
+) -> None:
+    """Cek jeda 60 detik dan batas 5 permintaan per jam, buat kode baru yang
+    menggantikan yang lama, KIRIM email, baru commit. Email gagal berarti tidak
+    ada yang disimpan. Baris dikunci FOR UPDATE agar permintaan bersamaan antre."""
+    baris = await db.scalar(
+        select(VerifikasiPendaftaran).where(VerifikasiPendaftaran.email == email).with_for_update()
+    )
+    kode, kode_hash = buat_kode_verifikasi()
+
+    if baris is None:
+        baris = VerifikasiPendaftaran(
+            email=email,
+            nama=nama,
+            password_hash=password_hash,
+            kode_hash=kode_hash,
+            kode_dibuat_pada=sekarang,
+            percobaan_salah=0,
+            jumlah_permintaan=1,
+            jendela_mulai=sekarang,
+        )
+        db.add(baris)
+    else:
+        if sekarang - baris.jendela_mulai >= timedelta(hours=_JENDELA_PERMINTAAN_JAM):
+            baris.jendela_mulai = sekarang
+            baris.jumlah_permintaan = 0
+        if baris.jumlah_permintaan >= _MAKS_PERMINTAAN_KODE_PER_JAM or (
+            sekarang - baris.kode_dibuat_pada < timedelta(seconds=_JEDA_KODE_DETIK)
+        ):
+            await db.rollback()
+            raise KODE_VERIFIKASI_TERLALU_SERING
+        baris.nama = nama
+        baris.password_hash = password_hash
+        baris.kode_hash = kode_hash
+        baris.kode_dibuat_pada = sekarang
+        baris.percobaan_salah = 0
+        baris.jumlah_permintaan += 1
+
+    try:
+        await email_service.kirim_email_kode_verifikasi(email, kode)
+    except email_service.EmailGagalTerkirim:
+        await db.rollback()
+        raise EMAIL_VERIFIKASI_GAGAL_TERKIRIM from None
+
+    try:
+        await db.commit()
+    except IntegrityError:
+        # Dua permintaan pertama untuk email yang sama berlomba menyisipkan baris.
+        await db.rollback()
+        raise KODE_VERIFIKASI_TERLALU_SERING from None
+
+
+async def daftar(db: AsyncSession, nama: str, email: str, password: str) -> str:
+    """Langkah 1 registrasi: validasi, simpan data tertunda, kirim kode ke email.
+    Akun belum dibuat. Mengembalikan email yang sudah dinormalkan."""
     email = email.strip().lower()
     _validasi_panjang_password(password)
 
@@ -69,8 +166,67 @@ async def daftar(db: AsyncSession, nama: str, email: str, password: str) -> Peng
     if existing is not None:
         raise EMAIL_SUDAH_TERDAFTAR
 
-    pengguna = Pengguna(nama=nama, email=email, password_hash=await hash_password(password))
+    sekarang = datetime.now(UTC)
+    await db.execute(_hapus_baris_lama_stmt(sekarang))
+    await db.commit()  # pembersihan tidak ikut batal bila permintaan ini ditolak
+    await _terbitkan_kode(db, email, nama, await hash_password(password), sekarang)
+    return email
+
+
+async def kirim_ulang_kode(db: AsyncSession, email: str) -> None:
+    """Kirim ulang kode memakai data tertunda yang sudah tersimpan."""
+    email = email.strip().lower()
+    sekarang = datetime.now(UTC)
+    await db.execute(_hapus_baris_lama_stmt(sekarang))
+    await db.commit()  # pembersihan tidak ikut batal bila permintaan ini ditolak
+
+    existing = await db.scalar(select(Pengguna).where(Pengguna.email == email))
+    if existing is not None:
+        await db.rollback()
+        raise EMAIL_SUDAH_TERDAFTAR
+
+    baris = await db.scalar(
+        select(VerifikasiPendaftaran).where(VerifikasiPendaftaran.email == email)
+    )
+    if baris is None:
+        await db.rollback()
+        raise KODE_VERIFIKASI_TIDAK_VALID
+    await _terbitkan_kode(db, email, baris.nama, baris.password_hash, sekarang)
+
+
+async def verifikasi_email(db: AsyncSession, email: str, kode: str) -> Pengguna:
+    """Langkah 2 registrasi: kode benar membuat akun Pengajar dan menghapus data
+    tertunda dalam satu transaksi. 5 kali salah menghanguskan kode."""
+    email = email.strip().lower()
+    baris = await db.scalar(
+        select(VerifikasiPendaftaran).where(VerifikasiPendaftaran.email == email).with_for_update()
+    )
+    sekarang = datetime.now(UTC)
+    if (
+        baris is None
+        or baris.kode_hash is None
+        or sekarang - baris.kode_dibuat_pada > timedelta(minutes=_KEDALUWARSA_KODE_MENIT)
+    ):
+        await db.rollback()
+        raise KODE_VERIFIKASI_TIDAK_VALID
+
+    if not hmac.compare_digest(hash_refresh_token(kode), baris.kode_hash):
+        baris.percobaan_salah += 1
+        hangus = baris.percobaan_salah >= _MAKS_PERCOBAAN_KODE
+        if hangus:
+            baris.kode_hash = None
+        await db.commit()
+        raise KODE_VERIFIKASI_TIDAK_VALID if hangus else KODE_VERIFIKASI_SALAH
+
+    existing = await db.scalar(select(Pengguna).where(Pengguna.email == email))
+    if existing is not None:
+        await db.delete(baris)
+        await db.commit()
+        raise EMAIL_SUDAH_TERDAFTAR
+
+    pengguna = Pengguna(nama=baris.nama, email=email, password_hash=baris.password_hash)
     db.add(pengguna)
+    await db.delete(baris)
     try:
         await db.commit()
     except IntegrityError:

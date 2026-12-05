@@ -18,6 +18,7 @@ from app.models.enums import StatusLangganan, StatusProses
 from app.models.file_jawaban import FileJawaban
 from app.models.pengguna import Pengguna
 from app.services import pemrosesan
+from tests.helpers import daftar_terverifikasi
 
 _DAFTAR = {"nama": "Budi Santoso", "email": "Budi@Contoh.com", "password": "rahasia123"}
 
@@ -44,7 +45,7 @@ def _pdf_terpotong() -> bytes:
 
 
 async def _daftar_dan_masuk(client: AsyncClient, email: str = "budi@contoh.com") -> dict:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()
 

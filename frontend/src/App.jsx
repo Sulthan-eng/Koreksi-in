@@ -15,6 +15,7 @@ import TataLetakTerproteksi from "./components/TataLetakTerproteksi.jsx";
 import Masuk from "./pages/Masuk.jsx";
 import Daftar from "./pages/Daftar.jsx";
 import LupaPassword from "./pages/LupaPassword.jsx";
+import VerifikasiEmail from "./pages/VerifikasiEmail.jsx";
 import AturUlangPassword from "./pages/AturUlangPassword.jsx";
 import Pemasaran from "./pages/Pemasaran.jsx";
 import KebijakanPrivasi from "./pages/KebijakanPrivasi.jsx";
@@ -83,6 +84,14 @@ const rute = createRoutesFromElements(
       element={
         <RouteTamu>
           <Daftar />
+        </RouteTamu>
+      }
+    />
+    <Route
+      path="/verifikasi-email"
+      element={
+        <RouteTamu>
+          <VerifikasiEmail />
         </RouteTamu>
       }
     />

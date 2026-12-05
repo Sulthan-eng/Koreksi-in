@@ -10,12 +10,13 @@ from app.models.enums import Kategori, StatusBatch, StatusProses
 from app.models.file_jawaban import FileJawaban
 from app.models.hasil_koreksi import HasilKoreksi
 from app.services import gemini
+from tests.helpers import daftar_terverifikasi
 
 _DAFTAR = {"nama": "Budi Santoso", "email": "Budi@Contoh.com", "password": "rahasia123"}
 
 
 async def _token(client: AsyncClient, email: str = "budi@contoh.com") -> str:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()["access_token"]
 

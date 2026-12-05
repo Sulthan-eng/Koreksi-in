@@ -70,6 +70,7 @@ describe("apakahRuteBerfooter", () => {
       "/masuk",
       "/daftar",
       "/lupa-password",
+      "/verifikasi-email",
       "/atur-ulang-password",
       "/halaman-tidak-dikenal",
       "",

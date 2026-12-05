@@ -10,6 +10,7 @@ from app.models.enums import StatusBatch, StatusLangganan, StatusProses
 from app.models.file_jawaban import FileJawaban
 from app.models.pengguna import Pengguna
 from app.services.langganan import BATAS_PER_JENIS_AKUN
+from tests.helpers import daftar_terverifikasi
 
 _FREE = BATAS_PER_JENIS_AKUN[StatusLangganan.FREE]
 _PRO = BATAS_PER_JENIS_AKUN[StatusLangganan.PRO]
@@ -18,7 +19,7 @@ _DAFTAR = {"nama": "Budi Santoso", "email": "budi@contoh.com", "password": "raha
 
 
 async def _daftar_dan_masuk(client: AsyncClient, email: str = "budi@contoh.com") -> dict:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()
 

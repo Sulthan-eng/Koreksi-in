@@ -14,12 +14,15 @@ from app.schemas.auth import (
     DaftarRequest,
     DaftarResponse,
     GantiPasswordRequest,
+    KirimUlangKodeRequest,
     LupaPasswordRequest,
     LupaPasswordResponse,
     MasukRequest,
+    MintaKodeResponse,
     SayaResponse,
     TokenResponse,
     UbahProfilRequest,
+    VerifikasiEmailRequest,
 )
 from app.services import auth as auth_service
 from app.services import email as email_service
@@ -48,9 +51,25 @@ def _set_refresh_cookie(response: Response, token: str, secure: bool) -> None:
     )
 
 
-@router.post("/daftar", response_model=DaftarResponse, status_code=201)
-async def daftar(body: DaftarRequest, db: AsyncSession = Depends(get_db)) -> DaftarResponse:
-    pengguna = await auth_service.daftar(db, body.nama, body.email, body.password)
+@router.post("/daftar", response_model=MintaKodeResponse)
+async def daftar(body: DaftarRequest, db: AsyncSession = Depends(get_db)) -> MintaKodeResponse:
+    email = await auth_service.daftar(db, body.nama, body.email, body.password)
+    return MintaKodeResponse(email=email)
+
+
+@router.post("/kirim-ulang-kode", status_code=200, response_model=MintaKodeResponse)
+async def kirim_ulang_kode(
+    body: KirimUlangKodeRequest, db: AsyncSession = Depends(get_db)
+) -> MintaKodeResponse:
+    await auth_service.kirim_ulang_kode(db, body.email)
+    return MintaKodeResponse(email=body.email.strip().lower())
+
+
+@router.post("/verifikasi-email", response_model=DaftarResponse, status_code=201)
+async def verifikasi_email(
+    body: VerifikasiEmailRequest, db: AsyncSession = Depends(get_db)
+) -> DaftarResponse:
+    pengguna = await auth_service.verifikasi_email(db, body.email, body.kode)
     return DaftarResponse(
         id_pengguna=pengguna.id_pengguna, nama=pengguna.nama, email=pengguna.email
     )

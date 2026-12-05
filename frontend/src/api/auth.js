@@ -83,3 +83,19 @@ export async function gantiPassword({
     body: { password_lama, password_baru, konfirmasi_password_baru },
   });
 }
+
+export async function verifikasiEmail({ email, kode }) {
+  return permintaan("/api/auth/verifikasi-email", {
+    method: "POST",
+    body: { email, kode },
+    autentikasi: false,
+  });
+}
+
+export async function kirimUlangKode({ email }) {
+  return permintaan("/api/auth/kirim-ulang-kode", {
+    method: "POST",
+    body: { email },
+    autentikasi: false,
+  });
+}

@@ -83,7 +83,7 @@ async def test_request_di_bawah_batas_lewat_seperti_biasa(app_batas_kecil, db_se
     finally:
         app_batas_kecil.dependency_overrides.pop(get_db, None)
 
-    assert response.status_code == 201
+    assert response.status_code == 200
 
 
 async def test_413_membawa_header_cors_untuk_origin_diizinkan(app_batas_kecil) -> None:

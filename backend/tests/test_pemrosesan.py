@@ -20,6 +20,7 @@ from app.models.hasil_koreksi import HasilKoreksi
 from app.models.pengguna import Pengguna
 from app.models.soal import Soal
 from app.services import gemini, pemrosesan
+from tests.helpers import daftar_terverifikasi
 
 
 @pytest.fixture(autouse=True)
@@ -962,9 +963,9 @@ async def test_baca_awal_gagal_lalu_coba_lagi_sukses_sampai_selesai(
 ) -> None:
     """Alur ujung ke ujung: fase 1 gagal menandai file 'gagal', sehingga pengguna
     langsung dapat menekan 'Coba Lagi' dan pemrosesan berikutnya berakhir 'selesai'."""
-    await client.post(
-        "/api/auth/daftar",
-        json={"nama": "Budi", "email": "budi-fase1@contoh.com", "password": "rahasia123"},
+    await daftar_terverifikasi(
+        client,
+        {"nama": "Budi", "email": "budi-fase1@contoh.com", "password": "rahasia123"},
     )
     masuk = await client.post(
         "/api/auth/masuk",

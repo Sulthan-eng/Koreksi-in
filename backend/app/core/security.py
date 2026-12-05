@@ -52,3 +52,10 @@ def hash_refresh_token(token: str) -> str:
 def buat_reset_token() -> tuple[str, str]:
     token = secrets.token_urlsafe(32)
     return token, hash_refresh_token(token)
+
+
+def buat_kode_verifikasi() -> tuple[str, str]:
+    """Kode 6 angka untuk verifikasi email pendaftaran. Yang disimpan hanya hash
+    SHA-256-nya (pola sama dengan token reset)."""
+    kode = f"{secrets.randbelow(1_000_000):06d}"
+    return kode, hash_refresh_token(kode)

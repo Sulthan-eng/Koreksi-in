@@ -12,6 +12,7 @@ from httpx import ASGITransport, AsyncClient
 
 from app.core.config import settings
 from app.main import buat_app
+from tests.helpers import daftar_terverifikasi
 
 ORIGIN_PROD = "https://app.sulthanfarizan.my.id"
 ORIGIN_ASING = "https://penyerang.contoh.com"
@@ -163,9 +164,9 @@ async def test_respons_500_membawa_header_cors_untuk_origin_diizinkan(
     transport = _AT(app=app_produksi, raise_app_exceptions=False)
     try:
         async with AsyncClient(transport=transport, base_url="http://test") as client:
-            await client.post(
-                "/api/auth/daftar",
-                json={"nama": "Budi", "email": "budi500@contoh.com", "password": "rahasia123"},
+            await daftar_terverifikasi(
+                client,
+                {"nama": "Budi", "email": "budi500@contoh.com", "password": "rahasia123"},
             )
             token_resp = await client.post(
                 "/api/auth/masuk",
