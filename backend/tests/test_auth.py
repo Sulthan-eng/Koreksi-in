@@ -1,7 +1,7 @@
 import asyncio
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime, timedelta
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import pytest
 from httpx import AsyncClient
@@ -18,22 +18,19 @@ from app.models.sesi import Sesi
 from app.services import auth as auth_service
 from app.services import email as email_service
 from app.services.langganan import jenis_akun_efektif
+from tests.helpers import daftar_terverifikasi, kode_terakhir
 
 _DAFTAR = {"nama": "Budi Santoso", "email": "Budi@Contoh.com", "password": "rahasia123"}
 
 
 async def _daftar_dan_masuk(client: AsyncClient, email: str = "budi@contoh.com") -> dict:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()
 
 
 async def test_daftar_sukses(client: AsyncClient, db_session: AsyncSession) -> None:
-    response = await client.post("/api/auth/daftar", json=_DAFTAR)
-
-    assert response.status_code == 201
-    body = response.json()
-    assert body["email"] == "budi@contoh.com"
+    await daftar_terverifikasi(client, _DAFTAR)
 
     pengguna = await db_session.scalar(select(Pengguna).where(Pengguna.email == "budi@contoh.com"))
     assert pengguna is not None
@@ -41,7 +38,7 @@ async def test_daftar_sukses(client: AsyncClient, db_session: AsyncSession) -> N
 
 
 async def test_daftar_email_ganda(client: AsyncClient) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     response = await client.post("/api/auth/daftar", json=_DAFTAR)
 
     assert response.status_code == 409
@@ -120,8 +117,15 @@ async def test_daftar_email_format_valid_diterima(
         "/api/auth/daftar", json={**_DAFTAR, "email": "  Budi.S+tes@mail.sekolah.id  "}
     )
 
-    assert response.status_code == 201
+    assert response.status_code == 200
     assert response.json()["email"] == "budi.s+tes@mail.sekolah.id"
+    await client.post(
+        "/api/auth/verifikasi-email",
+        json={
+            "email": "budi.s+tes@mail.sekolah.id",
+            "kode": kode_terakhir("budi.s+tes@mail.sekolah.id"),
+        },
+    )
     pengguna = await db_session.scalar(
         select(Pengguna).where(Pengguna.email == "budi.s+tes@mail.sekolah.id")
     )
@@ -137,25 +141,37 @@ async def test_masuk_email_kosong_setelah_strip_ditolak_sebagai_validasi_gagal(
     assert response.json()["kode"] == "VALIDASI_GAGAL"
 
 
-async def test_daftar_integrity_error_saat_commit_dipetakan_ke_email_sudah_terdaftar(
+async def test_verifikasi_integrity_error_saat_commit_dipetakan_ke_email_sudah_terdaftar(
     db_session: AsyncSession, _engine: AsyncEngine
 ) -> None:
     # Simulasikan race: pengguna lain berhasil mendaftar dengan email yang sama
     # tepat di antara pengecekan "email sudah ada" dan commit milik db_session.
+    await auth_service.daftar(db_session, "Budi Santoso", "budi@contoh.com", "rahasia123")
+    kode = kode_terakhir("budi@contoh.com")
     sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     async with sessionmaker() as session_lain:
         session_lain.add(Pengguna(nama="Lain", email="budi@contoh.com", password_hash="hash-lain"))
         await session_lain.commit()
 
-    with patch.object(db_session, "scalar", AsyncMock(return_value=None)):
+    scalar_asli = db_session.scalar
+    panggilan = 0
+
+    async def _scalar_palsu(*args, **kwargs):
+        nonlocal panggilan
+        panggilan += 1
+        # Panggilan pertama mengambil data tertunda; panggilan kedua (cek email
+        # sudah terdaftar) dipalsukan "belum ada" agar commit menabrak UNIQUE.
+        return await scalar_asli(*args, **kwargs) if panggilan == 1 else None
+
+    with patch.object(db_session, "scalar", _scalar_palsu):
         with pytest.raises(AppError) as exc_info:
-            await auth_service.daftar(db_session, "Budi Santoso", "budi@contoh.com", "rahasia123")
+            await auth_service.verifikasi_email(db_session, "budi@contoh.com", kode)
 
     assert exc_info.value.kode == "EMAIL_SUDAH_TERDAFTAR"
 
 
 async def test_masuk_sukses(client: AsyncClient, db_session: AsyncSession) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     response = await client.post(
         "/api/auth/masuk", json={"email": "budi@contoh.com", "password": "rahasia123"}
@@ -176,7 +192,7 @@ async def test_masuk_sukses(client: AsyncClient, db_session: AsyncSession) -> No
 
 async def test_masuk_cookie_secure_mengikuti_setting(client: AsyncClient, monkeypatch) -> None:
     monkeypatch.setattr(settings, "COOKIE_SECURE", True)
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     response = await client.post(
         "/api/auth/masuk", json={"email": "budi@contoh.com", "password": "rahasia123"}
@@ -190,7 +206,7 @@ async def test_masuk_cookie_secure_tidak_ada_saat_nonaktif(
     client: AsyncClient, monkeypatch
 ) -> None:
     monkeypatch.setattr(settings, "COOKIE_SECURE", False)
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     response = await client.post(
         "/api/auth/masuk", json={"email": "budi@contoh.com", "password": "rahasia123"}
@@ -203,7 +219,7 @@ async def test_masuk_cookie_secure_tidak_ada_saat_nonaktif(
 async def test_masuk_cookie_samesite_mengikuti_setting(client: AsyncClient, monkeypatch) -> None:
     monkeypatch.setattr(settings, "COOKIE_SECURE", True)
     monkeypatch.setattr(settings, "COOKIE_SAMESITE", "none")
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     response = await client.post(
         "/api/auth/masuk", json={"email": "budi@contoh.com", "password": "rahasia123"}
@@ -223,7 +239,7 @@ async def test_masuk_gagal_email_tidak_ada(client: AsyncClient) -> None:
 
 
 async def test_masuk_gagal_password_salah(client: AsyncClient) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     response = await client.post(
         "/api/auth/masuk", json={"email": "budi@contoh.com", "password": "salah-password"}
@@ -452,7 +468,7 @@ _PESAN_LUPA_PASSWORD = {"pesan": "Tautan Atur Ulang Password Telah Dikirim"}
 async def test_lupa_password_email_terdaftar_dan_tidak_terdaftar_respons_sama(
     client: AsyncClient,
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     respons_terdaftar = await client.post(
         "/api/auth/lupa-password", json={"email": "budi@contoh.com"}
@@ -479,7 +495,7 @@ async def test_lupa_password_sukses_menjadwalkan_email_dan_menyimpan_hash(
     db_session: AsyncSession,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     response = await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
 
@@ -499,7 +515,7 @@ async def test_lupa_password_email_huruf_besar_dan_spasi_tetap_ditemukan(
     db_session: AsyncSession,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
 
     response = await client.post("/api/auth/lupa-password", json={"email": "  BUDI@CONTOH.com  "})
 
@@ -514,7 +530,7 @@ async def test_lupa_password_dalam_jeda_60_detik_tidak_kirim_ulang(
     db_session: AsyncSession,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     pengguna = await db_session.scalar(select(Pengguna).where(Pengguna.email == "budi@contoh.com"))
     hash_pertama = pengguna.reset_token_hash
@@ -533,7 +549,7 @@ async def test_lupa_password_permintaan_baru_setelah_jeda_menimpa_token_lama(
     db_session: AsyncSession,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     _, args_lama, _ = _background_tasks_tidak_dijalankan[0]
     token_lama = args_lama[1]
@@ -574,7 +590,7 @@ async def test_atur_ulang_password_token_kedaluwarsa_ditolak(
     db_session: AsyncSession,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     _, args, _ = _background_tasks_tidak_dijalankan[0]
     token = args[1]
@@ -595,7 +611,7 @@ async def test_atur_ulang_password_sudah_dipakai_ditolak(
     client: AsyncClient,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     _, args, _ = _background_tasks_tidak_dijalankan[0]
     token = args[1]
@@ -616,7 +632,7 @@ async def test_atur_ulang_password_terlalu_pendek_tidak_membakar_token(
     client: AsyncClient,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     _, args, _ = _background_tasks_tidak_dijalankan[0]
     token = args[1]
@@ -637,7 +653,7 @@ async def test_atur_ulang_password_terlalu_panjang_tidak_membakar_token(
     client: AsyncClient,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     _, args, _ = _background_tasks_tidak_dijalankan[0]
     token = args[1]
@@ -701,7 +717,7 @@ async def test_balapan_atur_ulang_password_token_sama_hanya_satu_lolos(
     _engine,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     _, args, _ = _background_tasks_tidak_dijalankan[0]
     token = args[1]
@@ -749,7 +765,7 @@ async def test_lupa_password_gagal_kirim_email_tetap_respons_generik_tanpa_500(
 
     monkeypatch.setattr(email_service, "_kirim_smtp", _kirim_smtp_gagal)
 
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     response = await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
 
     assert response.status_code == 200
@@ -762,7 +778,7 @@ async def test_lupa_password_gagal_kirim_email_tetap_respons_generik_tanpa_500(
 async def test_masuk_akun_nonaktif_ditolak_dengan_pesan_generik(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     pengguna = await db_session.scalar(select(Pengguna).where(Pengguna.email == "budi@contoh.com"))
     pengguna.dinonaktifkan_pada = datetime.now(UTC)
     await db_session.commit()
@@ -815,7 +831,7 @@ async def test_lupa_password_akun_nonaktif_respons_generik_tanpa_token_dan_email
     db_session: AsyncSession,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     pengguna = await db_session.scalar(select(Pengguna).where(Pengguna.email == "budi@contoh.com"))
     pengguna.dinonaktifkan_pada = datetime.now(UTC)
     await db_session.commit()
@@ -836,7 +852,7 @@ async def test_atur_ulang_password_akun_nonaktif_ditolak(
     db_session: AsyncSession,
     _background_tasks_tidak_dijalankan: list[tuple],
 ) -> None:
-    await client.post("/api/auth/daftar", json=_DAFTAR)
+    await daftar_terverifikasi(client, _DAFTAR)
     await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
     _, args, _ = _background_tasks_tidak_dijalankan[0]
     token = args[1]

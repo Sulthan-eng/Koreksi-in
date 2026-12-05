@@ -20,6 +20,7 @@ from app.models.hasil_koreksi import HasilKoreksi
 from app.models.pengguna import Pengguna
 from app.models.soal import Soal
 from app.services import gemini, pemrosesan
+from tests.helpers import daftar_terverifikasi
 
 _DAFTAR = {"nama": "Budi Santoso", "email": "Budi@Contoh.com", "password": "rahasia123"}
 _PNG = b"\x89PNG\r\n\x1a\n" + b"konten png palsu"
@@ -31,7 +32,7 @@ def _upload_dir_sementara(tmp_path, monkeypatch) -> None:
 
 
 async def _daftar_dan_masuk(client: AsyncClient, email: str = "budi@contoh.com") -> dict:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()
 

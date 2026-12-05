@@ -15,6 +15,7 @@ from app.models.file_jawaban import FileJawaban
 from app.models.pengguna import Pengguna
 from app.models.soal import Soal
 from app.services import gemini
+from tests.helpers import daftar_terverifikasi
 
 _DAFTAR = {"nama": "Budi Santoso", "email": "Budi@Contoh.com", "password": "rahasia123"}
 _PNG = b"\x89PNG\r\n\x1a\n" + b"konten png palsu"
@@ -35,7 +36,7 @@ def _pdf(jumlah_halaman: int) -> bytes:
 
 
 async def _token(client: AsyncClient, email: str = "budi@contoh.com") -> str:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()["access_token"]
 

@@ -17,6 +17,8 @@ from app.models.pengguna import Pengguna
 RUTE_PUBLIK = {
     ("GET", "/api/health"),
     ("POST", "/api/auth/daftar"),
+    ("POST", "/api/auth/verifikasi-email"),
+    ("POST", "/api/auth/kirim-ulang-kode"),
     ("POST", "/api/auth/masuk"),
     ("POST", "/api/auth/refresh"),
     ("POST", "/api/auth/keluar"),

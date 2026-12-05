@@ -13,7 +13,9 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.main import app
 from app.models.base import Base
+from app.services import email as email_service
 from app.services import gemini
+from tests.helpers import KOTAK_KODE
 
 _BASE_URL = make_url(settings.DATABASE_URL)
 _TEST_DB_NAME = f"{_BASE_URL.database}_test"
@@ -76,7 +78,8 @@ async def db_session(_engine) -> AsyncGenerator[AsyncSession, None]:
     _assert_nama_db_test(_TEST_DB_NAME)
     async with _engine.begin() as conn:
         await conn.exec_driver_sql(
-            'TRUNCATE TABLE "Sesi", "Pengguna", "Pemakaian_Gemini" RESTART IDENTITY CASCADE'
+            'TRUNCATE TABLE "Sesi", "Pengguna", "Pemakaian_Gemini", "Verifikasi_Pendaftaran" '
+            "RESTART IDENTITY CASCADE"
         )
     gemini._anggaran = gemini._Anggaran()
 
@@ -96,6 +99,18 @@ def _background_tasks_tidak_dijalankan(monkeypatch) -> list[tuple]:
 
     monkeypatch.setattr(BackgroundTasks, "add_task", _add_task_palsu)
     return dijadwalkan
+
+
+@pytest.fixture(autouse=True)
+def _email_kode_verifikasi_palsu(monkeypatch) -> list[tuple[str, str]]:
+    """Ganti pengiriman email kode verifikasi dengan perekam (tanpa SMTP sungguhan)."""
+    KOTAK_KODE.clear()
+
+    async def _kirim_palsu(email_tujuan: str, kode: str) -> None:
+        KOTAK_KODE.append((email_tujuan, kode))
+
+    monkeypatch.setattr(email_service, "kirim_email_kode_verifikasi", _kirim_palsu)
+    return KOTAK_KODE
 
 
 @pytest_asyncio.fixture(loop_scope="session")

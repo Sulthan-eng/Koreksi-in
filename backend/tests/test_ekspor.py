@@ -18,6 +18,7 @@ from app.models.hasil_koreksi import HasilKoreksi
 from app.models.pengguna import Pengguna
 from app.models.soal import Soal
 from app.services import ekspor as ekspor_service
+from tests.helpers import daftar_terverifikasi
 
 _NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _NS = {"s": _NS_MAIN}
@@ -93,7 +94,7 @@ def _nilai_sel(wb: dict, ref: str) -> object:
 
 
 async def _token(client: AsyncClient, email: str = "budi@contoh.com") -> str:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()["access_token"]
 

@@ -17,12 +17,13 @@ from app.core.database import get_db
 from app.core.errors import unexpected_error_handler
 from app.main import app
 from app.services import batch as batch_service
+from tests.helpers import daftar_terverifikasi
 
 _DAFTAR = {"nama": "Budi Santoso", "email": "budi@contoh.com", "password": "rahasia123"}
 
 
 async def _token(client: AsyncClient, email: str = "budi@contoh.com") -> str:
-    await client.post("/api/auth/daftar", json={**_DAFTAR, "email": email})
+    await daftar_terverifikasi(client, {**_DAFTAR, "email": email})
     response = await client.post("/api/auth/masuk", json={"email": email, "password": "rahasia123"})
     return response.json()["access_token"]
 
