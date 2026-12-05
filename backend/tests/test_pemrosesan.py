@@ -13,12 +13,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
+from app.core.errors import AppError
 from app.models.batch import Batch
 from app.models.enums import Kategori, StatusProses
 from app.models.file_jawaban import FileJawaban
 from app.models.hasil_koreksi import HasilKoreksi
+from app.models.pemakaian_gemini import PemakaianGemini
 from app.models.pengguna import Pengguna
 from app.models.soal import Soal
+from app.services import file_jawaban as file_jawaban_service
 from app.services import gemini, pemrosesan
 from tests.helpers import daftar_terverifikasi
 
@@ -49,17 +52,21 @@ async def _buat_batch(db: AsyncSession, no_soal_list: list[int]) -> tuple[Batch,
     return batch, soal_list
 
 
-def _tulis_file(tmp_path: Path, id_batch: uuid.UUID, id_file: uuid.UUID, ext: str) -> str:
+def _tulis_file(
+    tmp_path: Path, id_batch: uuid.UUID, id_file: uuid.UUID, ext: str, isi: bytes = b"isi"
+) -> str:
     rel = f"uploads/{id_batch}/{id_file}.{ext}"
     full = tmp_path / rel
     full.parent.mkdir(parents=True, exist_ok=True)
-    full.write_bytes(b"\x89PNG\r\n\x1a\n" + b"isi")
+    full.write_bytes(b"\x89PNG\r\n\x1a\n" + isi)
     return rel
 
 
-async def _buat_file_jawaban(db: AsyncSession, tmp_path: Path, batch: Batch) -> FileJawaban:
+async def _buat_file_jawaban(
+    db: AsyncSession, tmp_path: Path, batch: Batch, isi: bytes = b"isi"
+) -> FileJawaban:
     id_file = uuid.uuid4()
-    rel = _tulis_file(tmp_path, batch.id_batch, id_file, "png")
+    rel = _tulis_file(tmp_path, batch.id_batch, id_file, "png", isi=isi)
     fj = FileJawaban(
         id_file=id_file,
         id_batch=batch.id_batch,
@@ -228,9 +235,20 @@ async def test_grup_gagal_tidak_pengaruhi_grup_lain(
         panggilan["n"] += 1
         if panggilan["n"] == 2:
             raise gemini.GagalPermanen()
-        return gemini.ResponsOcr(items=[])
+        return gemini.ResponsOcr(
+            items=[
+                gemini.HasilOcrItem(id_item=f"{i}:1", teks=f"Jawaban {i}")
+                for i in range(len(bagian_file))
+            ]
+        )
+
+    async def fake_judge(items):
+        return gemini.ResponsJudge(
+            items=[gemini.HasilJudgeItem(id_item=it.id_item, skor=80) for it in items]
+        )
 
     monkeypatch.setattr(gemini, "ocr_grup", fake_ocr)
+    monkeypatch.setattr(gemini, "judge_grup", fake_judge)
 
     await pemrosesan.proses_file_jawaban([f.id_file for f in files], db=db_session)
 
@@ -310,9 +328,20 @@ async def test_exception_tak_terduga_tidak_hentikan_grup_lain(
         panggilan["n"] += 1
         if panggilan["n"] == 2:
             raise RuntimeError("bug tak terduga")
-        return gemini.ResponsOcr(items=[])
+        return gemini.ResponsOcr(
+            items=[
+                gemini.HasilOcrItem(id_item=f"{i}:1", teks=f"Jawaban {i}")
+                for i in range(len(bagian_file))
+            ]
+        )
+
+    async def fake_judge(items):
+        return gemini.ResponsJudge(
+            items=[gemini.HasilJudgeItem(id_item=it.id_item, skor=80) for it in items]
+        )
 
     monkeypatch.setattr(gemini, "ocr_grup", fake_ocr)
+    monkeypatch.setattr(gemini, "judge_grup", fake_judge)
 
     await pemrosesan.proses_file_jawaban([f.id_file for f in files], db=db_session)
 
@@ -1056,3 +1085,498 @@ async def test_baca_awal_gagal_lalu_coba_lagi_sukses_sampai_selesai(
     assert len(hasil) == 1
     assert hasil[0]["skor_sistem"] == 88
     assert hasil[0]["kategori"] == "sangat_mirip"
+
+
+async def test_ocr_ulang_memetakan_indeks_file_hilang_ke_grup_asal(
+    db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    """File indeks 1 dan 3 hilang pada OCR pertama, dikirim ulang bersama dalam
+    satu panggilan dengan indeks lokal 0 dan 1, lalu hasil ulang dipetakan balik
+    ke file asal yang tepat."""
+    batch, soal_list = await _buat_batch(db_session, [1, 2])
+    files = [
+        await _buat_file_jawaban(db_session, tmp_path, batch, isi=f"berkas-{i}".encode())
+        for i in range(5)
+    ]
+
+    panggilan_ocr: list[list[tuple[bytes, str, int]]] = []
+
+    async def fake_ocr(bagian_file, no_soal_list):
+        panggilan_ocr.append(bagian_file)
+        if len(panggilan_ocr) == 1:
+            return gemini.ResponsOcr(
+                items=[
+                    gemini.HasilOcrItem(id_item="0:1", teks="F0 S1"),
+                    gemini.HasilOcrItem(id_item="0:2", teks="F0 S2"),
+                    gemini.HasilOcrItem(id_item="2:1", teks="F2 S1"),
+                    gemini.HasilOcrItem(id_item="4:2", teks="F4 S2"),
+                ]
+            )
+        return gemini.ResponsOcr(
+            items=[
+                gemini.HasilOcrItem(id_item="0:1", teks="F1 S1 ulang"),
+                gemini.HasilOcrItem(id_item="0:2", teks="F1 S2 ulang"),
+                gemini.HasilOcrItem(id_item="1:1", teks="F3 S1 ulang"),
+            ]
+        )
+
+    skor_map = {
+        "0:1": 90,
+        "0:2": 80,
+        "1:1": 71,
+        "1:2": 72,
+        "2:1": 60,
+        "3:1": 85,
+        "4:2": 50,
+    }
+
+    async def fake_judge(items):
+        return gemini.ResponsJudge(
+            items=[
+                gemini.HasilJudgeItem(id_item=it.id_item, skor=skor_map[it.id_item]) for it in items
+            ]
+        )
+
+    monkeypatch.setattr(gemini, "ocr_grup", fake_ocr)
+    monkeypatch.setattr(gemini, "judge_grup", fake_judge)
+
+    await pemrosesan.proses_file_jawaban([f.id_file for f in files], db=db_session)
+
+    assert len(panggilan_ocr) == 2
+    # Panggilan ulang memuat tepat file indeks 1 dan 3 dengan indeks lokal 0 dan 1.
+    assert [(ext, idx) for _, ext, idx in panggilan_ocr[1]] == [("png", 0), ("png", 1)]
+    assert panggilan_ocr[1][0][0].endswith(b"berkas-1")
+    assert panggilan_ocr[1][1][0].endswith(b"berkas-3")
+
+    for f in files:
+        await db_session.refresh(f)
+        assert f.status_proses == StatusProses.SELESAI
+        assert f.pesan_error is None
+
+    hasil_semua = list(
+        await db_session.scalars(
+            select(HasilKoreksi).where(HasilKoreksi.id_file.in_([f.id_file for f in files]))
+        )
+    )
+    peta_hasil = {(h.id_file, h.id_soal): h for h in hasil_semua}
+    s1, s2 = soal_list[0].id_soal, soal_list[1].id_soal
+
+    assert peta_hasil[(files[1].id_file, s1)].teks_ocr == "F1 S1 ulang"
+    assert peta_hasil[(files[1].id_file, s1)].skor_sistem == 71
+    assert peta_hasil[(files[1].id_file, s2)].teks_ocr == "F1 S2 ulang"
+    assert peta_hasil[(files[1].id_file, s2)].skor_sistem == 72
+
+    assert peta_hasil[(files[3].id_file, s1)].teks_ocr == "F3 S1 ulang"
+    assert peta_hasil[(files[3].id_file, s1)].skor_sistem == 85
+    assert peta_hasil[(files[3].id_file, s2)].teks_ocr == ""
+    assert peta_hasil[(files[3].id_file, s2)].skor_sistem == 0
+    assert peta_hasil[(files[3].id_file, s2)].kategori == Kategori.KURANG_MIRIP
+
+
+async def test_ocr_ulang_lembar_kosong_tetap_nol_setelah_tepat_satu_kali_ulang(
+    db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    batch, _soal_list = await _buat_batch(db_session, [1])
+    fj1 = await _buat_file_jawaban(db_session, tmp_path, batch)
+    fj2 = await _buat_file_jawaban(db_session, tmp_path, batch)
+
+    ocr_mock = AsyncMock(return_value=gemini.ResponsOcr(items=[]))
+    judge_mock = AsyncMock()
+    monkeypatch.setattr(gemini, "ocr_grup", ocr_mock)
+    monkeypatch.setattr(gemini, "judge_grup", judge_mock)
+
+    await pemrosesan.proses_file_jawaban([fj1.id_file, fj2.id_file], db=db_session)
+
+    assert ocr_mock.await_count == 2
+    judge_mock.assert_not_called()
+    for fj in (fj1, fj2):
+        await db_session.refresh(fj)
+        assert fj.status_proses == StatusProses.SELESAI
+        hasil = await db_session.scalar(
+            select(HasilKoreksi).where(HasilKoreksi.id_file == fj.id_file)
+        )
+        assert hasil.teks_ocr == ""
+        assert hasil.skor_sistem == 0
+        assert hasil.kategori == Kategori.KURANG_MIRIP
+
+
+async def test_ocr_tidak_diulang_bila_semua_file_punya_item(
+    db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    batch, _soal_list = await _buat_batch(db_session, [1, 2])
+    files = [await _buat_file_jawaban(db_session, tmp_path, batch) for _ in range(3)]
+
+    ocr_mock = AsyncMock(
+        return_value=gemini.ResponsOcr(
+            items=[
+                gemini.HasilOcrItem(id_item="0:1", teks="J0"),
+                gemini.HasilOcrItem(id_item="1:2", teks="J1"),
+                gemini.HasilOcrItem(id_item="2:1", teks="J2"),
+            ]
+        )
+    )
+    judge_mock = AsyncMock(
+        return_value=gemini.ResponsJudge(
+            items=[
+                gemini.HasilJudgeItem(id_item="0:1", skor=85),
+                gemini.HasilJudgeItem(id_item="1:2", skor=75),
+                gemini.HasilJudgeItem(id_item="2:1", skor=65),
+            ]
+        )
+    )
+    monkeypatch.setattr(gemini, "ocr_grup", ocr_mock)
+    monkeypatch.setattr(gemini, "judge_grup", judge_mock)
+
+    await pemrosesan.proses_file_jawaban([f.id_file for f in files], db=db_session)
+
+    assert ocr_mock.await_count == 1
+    assert judge_mock.await_count == 1
+    for f in files:
+        await db_session.refresh(f)
+        assert f.status_proses == StatusProses.SELESAI
+
+
+async def test_ocr_tidak_diulang_bila_hanya_sebagian_nomor_soal_kosong(
+    db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    batch, soal_list = await _buat_batch(db_session, [1, 2])
+    fj = await _buat_file_jawaban(db_session, tmp_path, batch)
+
+    ocr_mock = AsyncMock(
+        return_value=gemini.ResponsOcr(
+            items=[gemini.HasilOcrItem(id_item="0:1", teks="Hanya jawab nomor satu")]
+        )
+    )
+    judge_mock = AsyncMock(
+        return_value=gemini.ResponsJudge(items=[gemini.HasilJudgeItem(id_item="0:1", skor=82)])
+    )
+    monkeypatch.setattr(gemini, "ocr_grup", ocr_mock)
+    monkeypatch.setattr(gemini, "judge_grup", judge_mock)
+
+    await pemrosesan.proses_file_jawaban([fj.id_file], db=db_session)
+
+    assert ocr_mock.await_count == 1
+    assert judge_mock.await_count == 1
+    hasil_s1 = await db_session.scalar(
+        select(HasilKoreksi).where(
+            HasilKoreksi.id_file == fj.id_file, HasilKoreksi.id_soal == soal_list[0].id_soal
+        )
+    )
+    hasil_s2 = await db_session.scalar(
+        select(HasilKoreksi).where(
+            HasilKoreksi.id_file == fj.id_file, HasilKoreksi.id_soal == soal_list[1].id_soal
+        )
+    )
+    assert hasil_s1.skor_sistem == 82
+    assert hasil_s2.teks_ocr == ""
+    assert hasil_s2.skor_sistem == 0
+    assert hasil_s2.kategori == Kategori.KURANG_MIRIP
+    await db_session.refresh(fj)
+    assert fj.status_proses == StatusProses.SELESAI
+
+
+async def test_ocr_ulang_dihitung_di_anggaran_dan_hormati_batas_harian(
+    db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    """Panggilan OCR ulang melewati gemini.ocr_grup sehingga menambah hitungan
+    Pemakaian_Gemini dan berhenti dengan KuotaHarianHabis bila batas tercapai."""
+    batch, _soal_list = await _buat_batch(db_session, [1])
+    fj1 = await _buat_file_jawaban(db_session, tmp_path, batch)
+
+    sdk_calls: list[int] = []
+
+    async def fake_sdk_ocr(bagian_file, no_soal_list):
+        sdk_calls.append(len(bagian_file))
+        if len(sdk_calls) == 1:
+            return gemini.ResponsOcr(items=[])
+        return gemini.ResponsOcr(items=[gemini.HasilOcrItem(id_item="0:1", teks="Ketemu ulang")])
+
+    monkeypatch.setattr(gemini, "_panggil_sdk_ocr", fake_sdk_ocr)
+    monkeypatch.setattr(
+        gemini,
+        "judge_grup",
+        AsyncMock(
+            return_value=gemini.ResponsJudge(items=[gemini.HasilJudgeItem(id_item="0:1", skor=90)])
+        ),
+    )
+
+    await pemrosesan.proses_file_jawaban([fj1.id_file], db=db_session)
+
+    assert sdk_calls == [1, 1]
+    hari_ini = gemini.tanggal_hari_ini_pasifik()
+    jumlah_db = await db_session.scalar(
+        select(PemakaianGemini.jumlah_panggilan).where(
+            PemakaianGemini.tanggal == hari_ini,
+            PemakaianGemini.model == gemini._MODEL,
+        )
+    )
+    assert jumlah_db == 2
+    await db_session.refresh(fj1)
+    assert fj1.status_proses == StatusProses.SELESAI
+
+    # Batas tersisa tepat 1 lagi (total limit = 3): OCR awal memakai slot ke-3,
+    # OCR ulang ditolak lokal sebagai KuotaHarianHabis tanpa memanggil SDK.
+    monkeypatch.setattr(settings, "GEMINI_RPD_LIMIT", 3)
+    fj2 = await _buat_file_jawaban(db_session, tmp_path, batch)
+    sdk_calls_batas: list[int] = []
+
+    async def fake_sdk_kosong(bagian_file, no_soal_list):
+        sdk_calls_batas.append(len(bagian_file))
+        return gemini.ResponsOcr(items=[])
+
+    monkeypatch.setattr(gemini, "_panggil_sdk_ocr", fake_sdk_kosong)
+
+    await pemrosesan.proses_file_jawaban([fj2.id_file], db=db_session)
+
+    assert sdk_calls_batas == [1]
+    await db_session.refresh(fj2)
+    assert fj2.status_proses == StatusProses.GAGAL
+    assert fj2.pesan_error == pemrosesan.PESAN_SIBUK_KUOTA
+    assert (
+        await db_session.scalar(select(HasilKoreksi).where(HasilKoreksi.id_file == fj2.id_file))
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    ("exc_cls", "pesan_diharapkan"),
+    [
+        (gemini.GagalSementara, pemrosesan.PESAN_SIBUK_KUOTA),
+        (gemini.GagalPermanen, pemrosesan.PESAN_GAGAL_UMUM),
+    ],
+)
+async def test_ocr_ulang_gagal_hanya_gagalkan_file_ulang(
+    db_session: AsyncSession, tmp_path, monkeypatch, exc_cls, pesan_diharapkan
+) -> None:
+    """Saat OCR ulang gagal (sementara/permanen), hanya file yang gagal diulang
+    yang menjadi gagal tanpa skor 0 palsu; file lain di grup tetap dinilai dan
+    selesai."""
+    batch, _soal_list = await _buat_batch(db_session, [1])
+    files = [await _buat_file_jawaban(db_session, tmp_path, batch) for _ in range(3)]
+
+    panggilan = {"n": 0}
+
+    async def fake_ocr(bagian_file, no_soal_list):
+        panggilan["n"] += 1
+        if panggilan["n"] == 1:
+            return gemini.ResponsOcr(
+                items=[
+                    gemini.HasilOcrItem(id_item="0:1", teks="Jawaban 0"),
+                    gemini.HasilOcrItem(id_item="2:1", teks="Jawaban 2"),
+                ]
+            )
+        raise exc_cls()
+
+    judge_diterima: list[list[str]] = []
+
+    async def fake_judge(items):
+        judge_diterima.append([it.id_item for it in items])
+        return gemini.ResponsJudge(
+            items=[gemini.HasilJudgeItem(id_item=it.id_item, skor=88) for it in items]
+        )
+
+    monkeypatch.setattr(gemini, "ocr_grup", fake_ocr)
+    monkeypatch.setattr(gemini, "judge_grup", fake_judge)
+
+    await pemrosesan.proses_file_jawaban([f.id_file for f in files], db=db_session)
+
+    assert panggilan["n"] == 2
+    assert judge_diterima == [["0:1", "2:1"]]
+
+    for idx in (0, 2):
+        await db_session.refresh(files[idx])
+        assert files[idx].status_proses == StatusProses.SELESAI
+        assert files[idx].pesan_error is None
+        hasil = await db_session.scalar(
+            select(HasilKoreksi).where(HasilKoreksi.id_file == files[idx].id_file)
+        )
+        assert hasil is not None
+        assert hasil.skor_sistem == 88
+
+    await db_session.refresh(files[1])
+    assert files[1].status_proses == StatusProses.GAGAL
+    assert files[1].pesan_error == pesan_diharapkan
+    assert (
+        await db_session.scalar(
+            select(HasilKoreksi).where(HasilKoreksi.id_file == files[1].id_file)
+        )
+        is None
+    )
+
+
+async def test_ocr_ulang_gagal_kuota_tetap_lewat_jalur_judge_yang_ada(
+    db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    """Bila OCR ulang gagal karena KuotaHarianHabis, file lain yang sudah punya
+    teks OCR tetap diteruskan ke judge_grup (tanpa cabang khusus) sehingga jalur
+    kegagalan judge yang ada menyimpan teks_ocr dengan skor NULL dan status gagal."""
+    batch, _soal_list = await _buat_batch(db_session, [1])
+    f0 = await _buat_file_jawaban(db_session, tmp_path, batch)
+    f1 = await _buat_file_jawaban(db_session, tmp_path, batch)
+
+    panggilan = {"n": 0}
+
+    async def fake_ocr(bagian_file, no_soal_list):
+        panggilan["n"] += 1
+        if panggilan["n"] == 1:
+            return gemini.ResponsOcr(items=[gemini.HasilOcrItem(id_item="0:1", teks="Jawaban f0")])
+        raise gemini.KuotaHarianHabis()
+
+    judge_diterima: list[list[str]] = []
+
+    async def fake_judge(items):
+        judge_diterima.append([it.id_item for it in items])
+        raise gemini.KuotaHarianHabis()
+
+    monkeypatch.setattr(gemini, "ocr_grup", fake_ocr)
+    monkeypatch.setattr(gemini, "judge_grup", fake_judge)
+
+    await pemrosesan.proses_file_jawaban([f0.id_file, f1.id_file], db=db_session)
+
+    assert judge_diterima == [["0:1"]]
+
+    await db_session.refresh(f0)
+    assert f0.status_proses == StatusProses.GAGAL
+    assert f0.pesan_error == pemrosesan.PESAN_SIBUK_KUOTA
+    hasil_f0 = await db_session.scalar(
+        select(HasilKoreksi).where(HasilKoreksi.id_file == f0.id_file)
+    )
+    assert hasil_f0 is not None
+    assert hasil_f0.teks_ocr == "Jawaban f0"
+    assert hasil_f0.skor_sistem is None
+    assert hasil_f0.kategori is None
+
+    await db_session.refresh(f1)
+    assert f1.status_proses == StatusProses.GAGAL
+    assert f1.pesan_error == pemrosesan.PESAN_SIBUK_KUOTA
+    assert (
+        await db_session.scalar(select(HasilKoreksi).where(HasilKoreksi.id_file == f1.id_file))
+        is None
+    )
+
+
+async def test_simpan_hasil_grup_status_campuran_jalur_sesi_pendek(
+    _engine, db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    """Fase penyimpanan pada jalur produksi (db=None) menangani status campuran
+    dalam satu grup: sebagian file tersimpan selesai dengan Hasil_Koreksi,
+    sebagian gagal dengan pesan_error dan siap dicoba lagi lewat Coba Lagi."""
+    batch, _soal_list = await _buat_batch(db_session, [1])
+    pengguna = await db_session.get(Pengguna, batch.id_pengguna)
+    files = [await _buat_file_jawaban(db_session, tmp_path, batch) for _ in range(3)]
+    id_files = [f.id_file for f in files]
+
+    pelacak = _pasang_session_factory_pelacak(monkeypatch, _engine)
+    aktif_saat_ocr: list[int] = []
+    aktif_saat_judge: list[int] = []
+
+    async def fake_ocr(bagian_file, no_soal_list):
+        aktif_saat_ocr.append(pelacak["aktif"])
+        if len(aktif_saat_ocr) == 1:
+            return gemini.ResponsOcr(
+                items=[
+                    gemini.HasilOcrItem(id_item="0:1", teks="Jawaban 0"),
+                    gemini.HasilOcrItem(id_item="2:1", teks="Jawaban 2"),
+                ]
+            )
+        raise gemini.GagalPermanen()
+
+    async def fake_judge(items):
+        aktif_saat_judge.append(pelacak["aktif"])
+        return gemini.ResponsJudge(
+            items=[gemini.HasilJudgeItem(id_item=it.id_item, skor=91) for it in items]
+        )
+
+    monkeypatch.setattr(gemini, "ocr_grup", fake_ocr)
+    monkeypatch.setattr(gemini, "judge_grup", fake_judge)
+
+    await pemrosesan.proses_file_jawaban(id_files)
+
+    assert aktif_saat_ocr == [0, 0]
+    assert aktif_saat_judge == [0]
+    assert pelacak["aktif"] == 0
+    # 1 sesi baca awal + 1 sesi simpan grup (status campuran dalam satu commit).
+    assert pelacak["total"] == 2
+
+    for idx in (0, 2):
+        await db_session.refresh(files[idx])
+        assert files[idx].status_proses == StatusProses.SELESAI
+        assert files[idx].pesan_error is None
+        hasil = await db_session.scalar(
+            select(HasilKoreksi).where(HasilKoreksi.id_file == files[idx].id_file)
+        )
+        assert hasil is not None
+        assert hasil.skor_sistem == 91
+        assert hasil.kategori == Kategori.SANGAT_MIRIP
+
+    await db_session.refresh(files[1])
+    assert files[1].status_proses == StatusProses.GAGAL
+    assert files[1].pesan_error == pemrosesan.PESAN_GAGAL_UMUM
+    assert (
+        await db_session.scalar(
+            select(HasilKoreksi).where(HasilKoreksi.id_file == files[1].id_file)
+        )
+        is None
+    )
+
+    # File yang gagal dapat langsung dicoba lagi, sedangkan file selesai ditolak.
+    diulang = await file_jawaban_service.coba_lagi_file_jawaban(
+        db_session, pengguna, batch.id_batch, files[1].id_file
+    )
+    assert diulang.status_proses == StatusProses.DIPROSES
+    assert diulang.pesan_error is None
+    assert diulang.jumlah_retry == 1
+
+    with pytest.raises(AppError) as exc_info:
+        await file_jawaban_service.coba_lagi_file_jawaban(
+            db_session, pengguna, batch.id_batch, files[0].id_file
+        )
+    assert exc_info.value.kode == "FILE_BUKAN_GAGAL"
+
+
+async def test_ocr_ulang_teks_spasi_dan_indeks_ulang_tidak_valid(
+    db_session: AsyncSession, tmp_path, monkeypatch
+) -> None:
+    """File yang hanya mendapat teks spasi atau nomor di luar batch dianggap
+    kosong dan diulang sekali; indeks di luar rentang pada respons ulang diabaikan."""
+    batch, _soal_list = await _buat_batch(db_session, [1])
+    f0 = await _buat_file_jawaban(db_session, tmp_path, batch)
+    f1 = await _buat_file_jawaban(db_session, tmp_path, batch)
+
+    panggilan = {"n": 0}
+
+    async def fake_ocr(bagian_file, no_soal_list):
+        panggilan["n"] += 1
+        if panggilan["n"] == 1:
+            return gemini.ResponsOcr(
+                items=[
+                    gemini.HasilOcrItem(id_item="0:1", teks="Jawaban 0"),
+                    gemini.HasilOcrItem(id_item="1:1", teks="   "),
+                    gemini.HasilOcrItem(id_item="1:99", teks="Nomor tidak ada"),
+                ]
+            )
+        return gemini.ResponsOcr(
+            items=[
+                gemini.HasilOcrItem(id_item="0:1", teks="Jawaban 1 ketemu"),
+                gemini.HasilOcrItem(id_item="5:1", teks="Indeks tidak valid"),
+            ]
+        )
+
+    async def fake_judge(items):
+        return gemini.ResponsJudge(
+            items=[gemini.HasilJudgeItem(id_item=it.id_item, skor=84) for it in items]
+        )
+
+    monkeypatch.setattr(gemini, "ocr_grup", fake_ocr)
+    monkeypatch.setattr(gemini, "judge_grup", fake_judge)
+
+    await pemrosesan.proses_file_jawaban([f0.id_file, f1.id_file], db=db_session)
+
+    assert panggilan["n"] == 2
+    hasil_f1 = await db_session.scalar(
+        select(HasilKoreksi).where(HasilKoreksi.id_file == f1.id_file)
+    )
+    assert hasil_f1.teks_ocr == "Jawaban 1 ketemu"
+    assert hasil_f1.skor_sistem == 84
+    await db_session.refresh(f1)
+    assert f1.status_proses == StatusProses.SELESAI
