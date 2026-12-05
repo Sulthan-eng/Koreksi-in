@@ -7,6 +7,7 @@ from app.models.pengguna import Pengguna
 from app.models.sesi import Sesi
 from app.models.soal import Soal
 from app.models.transaksi_pembayaran import TransaksiPembayaran
+from app.models.verifikasi_pendaftaran import VerifikasiPendaftaran
 
 __all__ = [
     "Base",
@@ -18,4 +19,5 @@ __all__ = [
     "HasilKoreksi",
     "TransaksiPembayaran",
     "PemakaianGemini",
+    "VerifikasiPendaftaran",
 ]
