@@ -13,6 +13,8 @@ import {
   fieldPertamaBermasalah,
   galatDaftarDariKode,
 } from "../lib/galatAuth.js";
+import { waktuBerakhirBaru } from "../lib/lupaPassword.js";
+import { KUNCI_SESSION_STORAGE_VERIFIKASI_EMAIL } from "../lib/verifikasiEmail.js";
 import PesanForm from "../components/PesanForm.jsx";
 import Spinner from "../components/Spinner.jsx";
 import KolomIsian from "../components/KolomIsian.jsx";
@@ -77,10 +79,19 @@ function Daftar() {
     setGalat({ nama: null, email: null, password: null });
 
     try {
-      await auth.daftar({ nama, email, password });
-      navigate("/masuk", {
-        state: { pesan: "Akun berhasil dibuat, silakan masuk" },
-      });
+      const hasil = await auth.daftar({ nama, email, password });
+      try {
+        sessionStorage.setItem(
+          KUNCI_SESSION_STORAGE_VERIFIKASI_EMAIL,
+          JSON.stringify({
+            email: hasil.email,
+            waktuBerakhir: waktuBerakhirBaru(Date.now()),
+          }),
+        );
+      } catch {
+        // sessionStorage tidak tersedia: halaman verifikasi akan kembali ke /daftar
+      }
+      navigate("/verifikasi-email");
     } catch (error) {
       const hasil = galatDaftarDariKode(error.kode, error.pesan);
       setGalat({

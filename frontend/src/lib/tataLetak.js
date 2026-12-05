@@ -6,6 +6,7 @@ const RUTE_KARTU_PUBLIK = new Set([
   "/masuk",
   "/daftar",
   "/lupa-password",
+  "/verifikasi-email",
   "/atur-ulang-password",
 ]);
 

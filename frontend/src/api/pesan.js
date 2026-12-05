@@ -76,6 +76,8 @@ export const PESAN_KODE = {
   TOKEN_RESET_TIDAK_VALID: "Tautan tidak berlaku atau sudah kedaluwarsa.",
   FORMAT_EMAIL_TIDAK_VALID: "Format email tidak valid. Contoh: nama@email.com.",
   GAGAL_KIRIM_TAUTAN: "Gagal mengirim tautan, silakan coba lagi.",
+  KODE_VERIFIKASI_TIDAK_LENGKAP: "Masukkan 6 angka kode verifikasi.",
+  KODE_BARU_TERKIRIM: "Kode baru sudah dikirim ke email Anda.",
   KONFIRMASI_PASSWORD_KOSONG: "Konfirmasi password wajib diisi.",
   KONFIRMASI_PASSWORD_TIDAK_SAMA: "Konfirmasi password tidak sama.",
   GAGAL_UBAH_PASSWORD: "Gagal mengubah password, silakan coba lagi.",
