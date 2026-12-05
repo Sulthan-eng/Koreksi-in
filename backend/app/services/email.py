@@ -20,6 +20,11 @@ from app.services import email_templates
 logger = logging.getLogger(__name__)
 
 
+class EmailGagalTerkirim(Exception):
+    """Email yang HARUS terkirim (kode verifikasi) gagal terkirim. Berbeda dengan
+    email reset dan pembayaran, kegagalan ini dilempar ke pemanggil."""
+
+
 def _buat_pesan_reset(email_tujuan: str, token: str) -> EmailMessage:
     tautan = f"{settings.FRONTEND_URL.rstrip('/')}/atur-ulang-password?token={token}"
     pesan = EmailMessage()
@@ -124,3 +129,26 @@ async def kirim_email_pembayaran_kedaluwarsa(
     )
     pesan = _buat_pesan_html(email_tujuan, isi)
     await _kirim_dan_catat_gagal(pesan, "kirim_email_pembayaran_kedaluwarsa_gagal")
+
+
+async def kirim_email_kode_verifikasi(email_tujuan: str, kode: str) -> None:
+    """Dipanggil LANGSUNG (bukan lewat BackgroundTasks) saat minta kode
+    verifikasi pendaftaran (FR1). Kegagalan dicatat log (metadata aman saja,
+    tanpa email dan kode) lalu dilempar sebagai EmailGagalTerkirim agar
+    pendaftaran tidak dianggap berhasil dan kode tidak disimpan."""
+    if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
+        logger.error("kirim_email_kode_verifikasi_gagal alasan=kredensial_smtp_kosong")
+        raise EmailGagalTerkirim
+
+    isi = email_templates.email_kode_verifikasi(
+        kode=kode, frontend_url=settings.FRONTEND_URL.rstrip("/")
+    )
+    pesan = _buat_pesan_html(email_tujuan, isi)
+    try:
+        await asyncio.to_thread(_kirim_smtp, pesan)
+    except Exception as exc:
+        kode_smtp = getattr(exc, "smtp_code", None)
+        logger.error(
+            "kirim_email_kode_verifikasi_gagal tipe=%s kode=%s", type(exc).__name__, kode_smtp
+        )
+        raise EmailGagalTerkirim from None

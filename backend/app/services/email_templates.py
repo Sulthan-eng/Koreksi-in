@@ -364,3 +364,79 @@ Mohon tidak membalas email ini.</p>
         html=isi_html,
         teks=isi_teks,
     )
+
+
+def email_kode_verifikasi(*, kode: str, frontend_url: str = "") -> IsiEmail:
+    kode_aman = html.escape(kode)
+    logo_aman = html.escape(_url_logo(frontend_url, ""), quote=True)
+    gaya_kode = (
+        "margin:24px 0 0; font-size:36px; line-height:44px; font-weight:bold; "
+        "letter-spacing:8px; color:#0F2A43;"
+    )
+
+    isi_html = f"""<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>Kode verifikasi - Koreksi-in</title>
+<style>
+  @media only screen and (max-width: 620px) {{
+    .kartu {{ width: 100% !important; max-width: 100% !important; }}
+    .isi {{ padding: 24px 20px !important; }}
+  }}
+</style>
+</head>
+<body style="{_GAYA_BODY}">
+
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">\
+Kode verifikasi email Anda berlaku 10 menit.</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" \
+style="background-color:#F4F8FB;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+
+      <table role="presentation" class="kartu" width="600" cellpadding="0" \
+cellspacing="0" border="0" style="{_GAYA_KARTU}">
+        <tr>
+          <td class="isi" style="padding:32px 40px;">
+
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="vertical-align:middle;">
+                  <img src="{logo_aman}" width="40" height="40" \
+alt="Logo Koreksi-in" style="{_GAYA_LOGO}">
+                </td>
+                <td style="{_GAYA_TEKS_MEREK}">Koreksi-in</td>
+              </tr>
+            </table>
+
+            <p style="{_GAYA_SAPAAN}">Kode verifikasi email Anda:</p>
+            <p style="{gaya_kode}">{kode_aman}</p>
+            <p style="{_GAYA_PARAGRAF}">Kode berlaku 10 menit.</p>
+
+            <p style="{_GAYA_CATATAN_KAKI}">Jangan berikan kode ini kepada siapa pun. \
+Jika Anda tidak memintanya, abaikan email ini.</p>
+
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>"""
+
+    isi_teks = (
+        "Kode verifikasi email Anda:\n\n"
+        f"{kode}\n\n"
+        "Kode berlaku 10 menit.\n\n"
+        "Jangan berikan kode ini kepada siapa pun. Jika Anda tidak memintanya, "
+        "abaikan email ini."
+    )
+
+    return IsiEmail(subjek="Kode verifikasi Koreksi-in", html=isi_html, teks=isi_teks)
