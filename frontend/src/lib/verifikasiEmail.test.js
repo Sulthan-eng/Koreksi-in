@@ -1,5 +1,10 @@
 import { test } from "node:test";
-import { strictEqual, deepStrictEqual } from "node:assert/strict";
+import {
+  strictEqual,
+  notStrictEqual,
+  deepStrictEqual,
+} from "node:assert/strict";
+import { PESAN_KODE, pesanUntukKode } from "../api/pesan.js";
 import {
   bacaStatusVerifikasi,
   labelKirimUlangKode,
@@ -48,4 +53,28 @@ test("kodeVerifikasiLengkap - hanya 6 digit angka", () => {
 test("bersihkanKodeVerifikasi - membuang non-angka dan memotong 6 digit", () => {
   strictEqual(bersihkanKodeVerifikasi("12 34-56789"), "123456");
   strictEqual(bersihkanKodeVerifikasi("abc"), "");
+});
+
+test("pesanUntukKode - memetakan empat kode galat verifikasi email sesuai SPEC bagian 10 (tidak jatuh ke UMUM)", () => {
+  const harapan = [
+    ["KODE_VERIFIKASI_SALAH", "Kode verifikasi tidak sesuai."],
+    [
+      "KODE_VERIFIKASI_TIDAK_VALID",
+      "Kode tidak berlaku atau sudah kedaluwarsa. Kirim ulang kode.",
+    ],
+    [
+      "KODE_VERIFIKASI_TERLALU_SERING",
+      "Terlalu sering meminta kode. Coba lagi beberapa saat lagi.",
+    ],
+    [
+      "EMAIL_VERIFIKASI_GAGAL_TERKIRIM",
+      "Kode verifikasi gagal dikirim. Coba lagi beberapa saat lagi.",
+    ],
+  ];
+
+  for (const [kode, pesanHarapan] of harapan) {
+    const hasil = pesanUntukKode(kode);
+    notStrictEqual(hasil, PESAN_KODE.UMUM);
+    strictEqual(hasil, pesanHarapan);
+  }
 });
