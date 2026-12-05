@@ -842,3 +842,112 @@ async def test_judge_input_json_tidak_ambigu_untuk_teks_bergaris_baru():
     assert items_terparse[0]["id_item"] == "0:1"
     assert items_terparse[0]["kunci_jawaban"] == kunci_asli
     assert items_terparse[0]["teks_jawaban"] == teks_jawaban_asli
+
+
+# --- Log INFO kegagalan panggilan SDK (tanpa pesan lengkap, isi file, maupun key) ---
+
+
+async def test_log_kegagalan_sdk_dengan_code_dan_status_tidak_memuat_pesan_exception(
+    monkeypatch, caplog
+):
+    calls_429: list[int] = []
+
+    async def fake_ocr_429(bagian_file, no_soal_list):
+        calls_429.append(1)
+        raise genai_errors.ClientError(
+            429,
+            {
+                "error": {
+                    "code": 429,
+                    "status": "RESOURCE_EXHAUSTED",
+                    "message": "RAHASIA_PESAN_429 key=AIzaSyFAKE_KEY_123",
+                }
+            },
+        )
+
+    monkeypatch.setattr(gemini, "_panggil_sdk_ocr", fake_ocr_429)
+    sleeps = _patch_sleep(monkeypatch)
+
+    with caplog.at_level("INFO", logger="app.services.gemini"):
+        with pytest.raises(gemini.KuotaHarianHabis):
+            await gemini.ocr_grup([], [])
+
+    assert len(calls_429) == 1
+    assert sleeps == []
+    baris_gagal_429 = [
+        r for r in caplog.records if r.levelname == "INFO" and "gemini_call_failed" in r.message
+    ]
+    assert len(baris_gagal_429) == 1
+    pesan_429 = baris_gagal_429[0].message
+    assert "classification=kuota_harian" in pesan_429
+    assert "exc=ClientError" in pesan_429
+    assert "code=429" in pesan_429
+    assert "status=RESOURCE_EXHAUSTED" in pesan_429
+    assert "RAHASIA" not in caplog.text
+    assert "AIzaSyFAKE_KEY_123" not in caplog.text
+
+    caplog.clear()
+    calls_503: list[int] = []
+
+    async def fake_ocr_503(bagian_file, no_soal_list):
+        calls_503.append(1)
+        if len(calls_503) == 1:
+            raise genai_errors.ServerError(
+                503,
+                {
+                    "error": {
+                        "code": 503,
+                        "status": "UNAVAILABLE",
+                        "message": "RAHASIA_PESAN_503 key=AIzaSyFAKE_KEY_456",
+                    }
+                },
+            )
+        return gemini.ResponsOcr(items=[])
+
+    monkeypatch.setattr(gemini, "_panggil_sdk_ocr", fake_ocr_503)
+    sleeps_503 = _patch_sleep(monkeypatch)
+
+    with caplog.at_level("INFO", logger="app.services.gemini"):
+        hasil = await gemini.ocr_grup([], [])
+
+    assert hasil.items == []
+    assert len(calls_503) == 2
+    assert sleeps_503 == [10]
+    baris_gagal_503 = [
+        r for r in caplog.records if r.levelname == "INFO" and "gemini_call_failed" in r.message
+    ]
+    assert len(baris_gagal_503) == 1
+    pesan_503 = baris_gagal_503[0].message
+    assert "classification=transient" in pesan_503
+    assert "exc=ServerError" in pesan_503
+    assert "code=503" in pesan_503
+    assert "status=UNAVAILABLE" in pesan_503
+    assert "RAHASIA" not in caplog.text
+    assert "AIzaSyFAKE_KEY_456" not in caplog.text
+
+
+async def test_log_kegagalan_sdk_tanpa_code_dan_status_tidak_memuat_pesan_exception(
+    monkeypatch, caplog
+):
+    async def fake_ocr(bagian_file, no_soal_list):
+        raise ValueError("RAHASIA_PESAN_VALUE_ERROR_LENGKAP key=AIzaSyFAKE_KEY_789")
+
+    monkeypatch.setattr(gemini, "_panggil_sdk_ocr", fake_ocr)
+    sleeps = _patch_sleep(monkeypatch)
+
+    with caplog.at_level("INFO", logger="app.services.gemini"):
+        with pytest.raises(gemini.GagalPermanen):
+            await gemini.ocr_grup([], [])
+
+    assert sleeps == []
+    baris_gagal = [
+        r for r in caplog.records if r.levelname == "INFO" and "gemini_call_failed" in r.message
+    ]
+    assert len(baris_gagal) == 1
+    pesan = baris_gagal[0].message
+    assert "classification=permanen" in pesan
+    assert "exc=ValueError" in pesan
+    assert "code=None" in pesan
+    assert "status=None" in pesan
+    assert "RAHASIA" not in caplog.text
+    assert "AIzaSyFAKE_KEY_789" not in caplog.text
