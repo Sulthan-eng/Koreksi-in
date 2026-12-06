@@ -33,7 +33,7 @@ const GAYA_KARTU_RINGKASAN = {
     satuan: "slot",
     warnaTitik: "bg-biru-utama",
   },
-  "Sisa slot jawaban per batch": {
+  "Sisa slot jawaban batch aktif": {
     satuan: "slot",
     warnaTitik: "bg-sangat-mirip",
   },

@@ -88,7 +88,7 @@ async def test_ringkasan_free_tanpa_batch(client: AsyncClient, db_session: Async
         "total_batch": 0,
         "peserta_didik_dikoreksi": 0,
         "sisa_slot_batch_aktif": _FREE.maks_batch_aktif,
-        "sisa_slot_jawaban_per_batch": _FREE.maks_jawaban_per_batch,
+        "sisa_slot_jawaban": _FREE.maks_jawaban_per_batch,
     }
 
 
@@ -110,7 +110,7 @@ async def test_ringkasan_free_batch_aktif_dengan_status_campuran(
         "total_batch": 1,
         "peserta_didik_dikoreksi": 2,
         "sisa_slot_batch_aktif": _FREE.maks_batch_aktif - 1,
-        "sisa_slot_jawaban_per_batch": _FREE.maks_jawaban_per_batch - 4,
+        "sisa_slot_jawaban": _FREE.maks_jawaban_per_batch - 4,
     }
 
 
@@ -131,7 +131,7 @@ async def test_ringkasan_batch_selesai_tetap_terhitung(
     assert body["peserta_didik_dikoreksi"] == 2
     # Tidak ada batch Aktif: sisa slot jawaban penuh, bukan dari batch Selesai ini.
     assert body["sisa_slot_batch_aktif"] == _FREE.maks_batch_aktif
-    assert body["sisa_slot_jawaban_per_batch"] == _FREE.maks_jawaban_per_batch
+    assert body["sisa_slot_jawaban"] == _FREE.maks_jawaban_per_batch
 
 
 async def test_ringkasan_pro_slot_null(client: AsyncClient, db_session: AsyncSession) -> None:
@@ -149,7 +149,7 @@ async def test_ringkasan_pro_slot_null(client: AsyncClient, db_session: AsyncSes
         "total_batch": 1,
         "peserta_didik_dikoreksi": 1,
         "sisa_slot_batch_aktif": None,
-        "sisa_slot_jawaban_per_batch": None,
+        "sisa_slot_jawaban": None,
     }
 
 
@@ -167,27 +167,20 @@ async def test_ringkasan_pro_kedaluwarsa_diperlakukan_free(
     assert response.status_code == 200
     body = response.json()
     assert body["sisa_slot_batch_aktif"] == _FREE.maks_batch_aktif - 1
-    assert body["sisa_slot_jawaban_per_batch"] == _FREE.maks_jawaban_per_batch
+    assert body["sisa_slot_jawaban"] == _FREE.maks_jawaban_per_batch
 
 
-async def test_ringkasan_beberapa_batch_aktif_pakai_terbaru_dan_jepit_nol(
+async def test_ringkasan_dua_batch_aktif_dijumlahkan(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     token = await _token(client)
     await _set_langganan(
         db_session, "budi@contoh.com", StatusLangganan.PRO, datetime.now(UTC) + timedelta(days=30)
     )
-    waktu_lama = datetime.now(UTC) - timedelta(hours=2)
-    waktu_baru = datetime.now(UTC) - timedelta(hours=1)
-    id_batch_lama = await _buat_batch(
-        db_session, "budi@contoh.com", nama_batch="Lama", dibuat_pada=waktu_lama
-    )
-    id_batch_baru = await _buat_batch(
-        db_session, "budi@contoh.com", nama_batch="Baru", dibuat_pada=waktu_baru
-    )
-    await _isi_file_jawaban(db_session, id_batch_lama, [StatusProses.SELESAI])
+    id_batch_penuh = await _buat_batch(db_session, "budi@contoh.com", nama_batch="Penuh")
+    id_batch_kosong = await _buat_batch(db_session, "budi@contoh.com", nama_batch="Kosong")
     await _isi_file_jawaban(
-        db_session, id_batch_baru, [StatusProses.SELESAI, StatusProses.DIPROSES]
+        db_session, id_batch_penuh, [StatusProses.SELESAI] * _FREE.maks_jawaban_per_batch
     )
 
     # Akun turun ke Free dengan 2 batch Aktif sekaligus.
@@ -198,33 +191,61 @@ async def test_ringkasan_beberapa_batch_aktif_pakai_terbaru_dan_jepit_nol(
     assert response.status_code == 200
     body = response.json()
     assert body["total_batch"] == 2
-    assert body["peserta_didik_dikoreksi"] == 2
     # 2 batch Aktif > batas 1: dijepit ke 0, bukan negatif.
     assert body["sisa_slot_batch_aktif"] == 0
-    # Batch terbaru (id_batch_baru) punya 2 file.
-    assert body["sisa_slot_jawaban_per_batch"] == _FREE.maks_jawaban_per_batch - 2
-    assert id_batch_lama != id_batch_baru
+    # Batch penuh menyumbang 0, batch kosong menyumbang penuh: 0 + 15 = 15.
+    assert body["sisa_slot_jawaban"] == 0 + _FREE.maks_jawaban_per_batch
+    assert id_batch_penuh != id_batch_kosong
 
 
-async def test_ringkasan_free_jawaban_di_batch_aktif_melebihi_batas_jepit_nol(
+async def test_ringkasan_tiga_batch_aktif_campuran_dijumlahkan(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     token = await _token(client)
     await _set_langganan(
         db_session, "budi@contoh.com", StatusLangganan.PRO, datetime.now(UTC) + timedelta(days=30)
     )
-    id_batch = await _buat_batch(db_session, "budi@contoh.com")
+    id_batch_penuh = await _buat_batch(db_session, "budi@contoh.com", nama_batch="Penuh")
+    id_batch_setengah = await _buat_batch(db_session, "budi@contoh.com", nama_batch="Setengah")
+    await _buat_batch(db_session, "budi@contoh.com", nama_batch="Kosong")
     await _isi_file_jawaban(
-        db_session, id_batch, [StatusProses.SELESAI] * (_FREE.maks_jawaban_per_batch + 5)
+        db_session, id_batch_penuh, [StatusProses.SELESAI] * _FREE.maks_jawaban_per_batch
     )
+    await _isi_file_jawaban(db_session, id_batch_setengah, [StatusProses.SELESAI] * 10)
 
-    # Akun turun ke Free: batch Aktif ini sudah melebihi batas jawaban Free.
+    # Akun turun ke Free dengan 3 batch Aktif sekaligus.
     await _set_langganan(db_session, "budi@contoh.com", StatusLangganan.FREE)
 
     response = await client.get("/api/ringkasan", headers=_auth(token))
 
     assert response.status_code == 200
-    assert response.json()["sisa_slot_jawaban_per_batch"] == 0
+    body = response.json()
+    assert body["total_batch"] == 3
+    # Penuh: 0, setengah: 15 - 10 = 5, kosong: 15. Total: 0 + 5 + 15 = 20.
+    assert body["sisa_slot_jawaban"] == 0 + 5 + _FREE.maks_jawaban_per_batch
+
+
+async def test_ringkasan_batch_aktif_melebihi_batas_jawaban_jepit_nol_tidak_pengaruhi_lain(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    token = await _token(client)
+    await _set_langganan(
+        db_session, "budi@contoh.com", StatusLangganan.PRO, datetime.now(UTC) + timedelta(days=30)
+    )
+    id_batch_lebih = await _buat_batch(db_session, "budi@contoh.com", nama_batch="Lebih")
+    await _buat_batch(db_session, "budi@contoh.com", nama_batch="Kosong")
+    await _isi_file_jawaban(
+        db_session, id_batch_lebih, [StatusProses.SELESAI] * (_FREE.maks_jawaban_per_batch + 5)
+    )
+
+    # Akun turun ke Free: batch "Lebih" sudah melebihi batas jawaban Free.
+    await _set_langganan(db_session, "budi@contoh.com", StatusLangganan.FREE)
+
+    response = await client.get("/api/ringkasan", headers=_auth(token))
+
+    assert response.status_code == 200
+    # Batch "Lebih" menyumbang 0 (dijepit, bukan negatif), batch "Kosong" tetap penuh.
+    assert response.json()["sisa_slot_jawaban"] == 0 + _FREE.maks_jawaban_per_batch
 
 
 async def test_ringkasan_tidak_termasuk_data_pengajar_lain(
@@ -242,7 +263,7 @@ async def test_ringkasan_tidak_termasuk_data_pengajar_lain(
         "total_batch": 0,
         "peserta_didik_dikoreksi": 0,
         "sisa_slot_batch_aktif": _FREE.maks_batch_aktif,
-        "sisa_slot_jawaban_per_batch": _FREE.maks_jawaban_per_batch,
+        "sisa_slot_jawaban": _FREE.maks_jawaban_per_batch,
     }
     assert response_b.json()["total_batch"] == 1
     assert response_b.json()["peserta_didik_dikoreksi"] == 2
