@@ -88,7 +88,7 @@ class _BarisHasil:
 @dataclass(frozen=True)
 class _HasilGrup:
     baris: list[_BarisHasil]
-    pesan_gagal: str | None
+    gagal_per_file: dict[uuid.UUID, str]
 
 
 def _ext_dari_path(path: str) -> str:
@@ -247,39 +247,80 @@ async def _proses_satu_grup(
         await _tandai_id_gagal_aman(id_files, PESAN_GAGAL_UMUM, db)
 
 
+def _masukkan_hasil_ocr(
+    hasil_ocr: gemini.ResponsOcr,
+    indeks_ke_asal: list[int],
+    no_soal_valid: set[int],
+    teks_per_item: dict[str, str],
+) -> None:
+    """Parse item OCR dan petakan indeks lokal ke indeks file pada grup asal."""
+    for item in hasil_ocr.items:
+        file_index_str, pemisah, no_soal_str = item.id_item.partition(":")
+        if not pemisah:
+            continue
+        try:
+            indeks_lokal = int(file_index_str)
+            no_soal = int(no_soal_str)
+        except ValueError:
+            continue
+        if indeks_lokal < 0 or indeks_lokal >= len(indeks_ke_asal) or no_soal not in no_soal_valid:
+            continue
+        if not item.teks.strip():
+            continue
+        key = f"{indeks_ke_asal[indeks_lokal]}:{no_soal}"
+        if key in teks_per_item:
+            continue
+        teks_per_item[key] = item.teks
+
+
 async def _jalankan_gemini_grup(grup: list[_Berkas], soal_list: list[_DataSoal]) -> _HasilGrup:
-    """Fase 2: jalankan OCR dan judge untuk satu grup tanpa menyentuh DB."""
+    """Fase 2: jalankan OCR (dengan satu kali ulang untuk file tanpa item) dan
+    judge untuk satu grup tanpa menyentuh DB."""
     no_soal_list = [s.no_soal for s in soal_list]
     try:
         hasil_ocr = await gemini.ocr_grup(
             [(b.konten, b.ext, i) for i, b in enumerate(grup)], no_soal_list
         )
     except (gemini.KuotaHarianHabis, gemini.GagalSementara, gemini.GagalPermanen) as exc:
-        return _HasilGrup(baris=[], pesan_gagal=_pesan_untuk(exc))
+        pesan = _pesan_untuk(exc)
+        return _HasilGrup(baris=[], gagal_per_file={b.id_file: pesan for b in grup})
 
     no_soal_valid = {s.no_soal for s in soal_list}
     teks_per_item: dict[str, str] = {}
-    for item in hasil_ocr.items:
-        file_index_str, pemisah, no_soal_str = item.id_item.partition(":")
-        if not pemisah:
-            continue
+    _masukkan_hasil_ocr(hasil_ocr, list(range(len(grup))), no_soal_valid, teks_per_item)
+
+    indeks_kosong = (
+        [
+            i
+            for i in range(len(grup))
+            if not any(f"{i}:{s.no_soal}" in teks_per_item for s in soal_list)
+        ]
+        if soal_list
+        else []
+    )
+    gagal_per_file: dict[uuid.UUID, str] = {}
+    if indeks_kosong:
         try:
-            file_index = int(file_index_str)
-            no_soal = int(no_soal_str)
-        except ValueError:
-            continue
-        if file_index < 0 or file_index >= len(grup) or no_soal not in no_soal_valid:
-            continue
-        key = f"{file_index}:{no_soal}"
-        if key in teks_per_item:
-            continue
-        teks_per_item[key] = item.teks
+            hasil_ocr_ulang = await gemini.ocr_grup(
+                [
+                    (grup[idx_asal].konten, grup[idx_asal].ext, idx_ulang)
+                    for idx_ulang, idx_asal in enumerate(indeks_kosong)
+                ],
+                no_soal_list,
+            )
+        except (gemini.KuotaHarianHabis, gemini.GagalSementara, gemini.GagalPermanen) as exc:
+            pesan_ulang = _pesan_untuk(exc)
+            for idx_asal in indeks_kosong:
+                gagal_per_file[grup[idx_asal].id_file] = pesan_ulang
+        else:
+            _masukkan_hasil_ocr(hasil_ocr_ulang, indeks_kosong, no_soal_valid, teks_per_item)
 
     judge_items = [
         gemini.ItemJudgeMasuk(
             id_item=f"{i}:{s.no_soal}", kunci_jawaban=s.kunci_jawaban, teks_jawaban=teks
         )
-        for i, _ in enumerate(grup)
+        for i, b in enumerate(grup)
+        if b.id_file not in gagal_per_file
         for s in soal_list
         if (teks := teks_per_item.get(f"{i}:{s.no_soal}", "")).strip()
     ]
@@ -302,7 +343,10 @@ async def _jalankan_gemini_grup(grup: list[_Berkas], soal_list: list[_DataSoal])
 
     lengkap = True
     baris_list: list[_BarisHasil] = []
+    file_lanjut = [b for b in grup if b.id_file not in gagal_per_file]
     for i, b in enumerate(grup):
+        if b.id_file in gagal_per_file:
+            continue
         for s in soal_list:
             key = f"{i}:{s.no_soal}"
             teks = teks_per_item.get(key, "")
@@ -325,10 +369,14 @@ async def _jalankan_gemini_grup(grup: list[_Berkas], soal_list: list[_DataSoal])
             )
 
     if judge_exc is not None:
-        return _HasilGrup(baris=baris_list, pesan_gagal=_pesan_untuk(judge_exc))
-    if not lengkap:
-        return _HasilGrup(baris=baris_list, pesan_gagal=PESAN_GAGAL_UMUM)
-    return _HasilGrup(baris=baris_list, pesan_gagal=None)
+        pesan_judge = _pesan_untuk(judge_exc)
+        for b in file_lanjut:
+            gagal_per_file[b.id_file] = pesan_judge
+    elif not lengkap:
+        for b in file_lanjut:
+            gagal_per_file[b.id_file] = PESAN_GAGAL_UMUM
+
+    return _HasilGrup(baris=baris_list, gagal_per_file=gagal_per_file)
 
 
 async def _simpan_hasil_grup(
@@ -355,16 +403,22 @@ async def _simpan_hasil_grup(
                 baris.kategori,
             )
 
-        if hasil.pesan_gagal is not None:
-            status_baru, pesan_error = StatusProses.GAGAL, hasil.pesan_gagal
-        else:
-            status_baru, pesan_error = StatusProses.SELESAI, None
-
-        await sesi.execute(
-            update(FileJawaban)
-            .where(FileJawaban.id_file.in_(id_files))
-            .values(status_proses=status_baru, pesan_error=pesan_error)
-        )
+        id_selesai = [id_file for id_file in id_files if id_file not in hasil.gagal_per_file]
+        if id_selesai:
+            await sesi.execute(
+                update(FileJawaban)
+                .where(FileJawaban.id_file.in_(id_selesai))
+                .values(status_proses=StatusProses.SELESAI, pesan_error=None)
+            )
+        id_per_pesan: dict[str, list[uuid.UUID]] = {}
+        for id_file, pesan in hasil.gagal_per_file.items():
+            id_per_pesan.setdefault(pesan, []).append(id_file)
+        for pesan, daftar_id in id_per_pesan.items():
+            await sesi.execute(
+                update(FileJawaban)
+                .where(FileJawaban.id_file.in_(daftar_id))
+                .values(status_proses=StatusProses.GAGAL, pesan_error=pesan)
+            )
         await sesi.commit()
 
 
