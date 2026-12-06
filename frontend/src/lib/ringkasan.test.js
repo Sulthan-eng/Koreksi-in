@@ -8,13 +8,13 @@ describe("kartuRingkasan", () => {
       total_batch: 2,
       peserta_didik_dikoreksi: 14,
       sisa_slot_batch_aktif: 0,
-      sisa_slot_jawaban_per_batch: 1,
+      sisa_slot_jawaban: 1,
     });
     assert.deepEqual(kartu, [
       { label: "Total batch", nilai: 2 },
       { label: "Peserta didik sudah dikoreksi", nilai: 14 },
       { label: "Sisa slot batch aktif", nilai: 0 },
-      { label: "Sisa slot jawaban per batch", nilai: 1 },
+      { label: "Sisa slot jawaban batch aktif", nilai: 1 },
     ]);
   });
 
@@ -23,7 +23,7 @@ describe("kartuRingkasan", () => {
       total_batch: 5,
       peserta_didik_dikoreksi: 40,
       sisa_slot_batch_aktif: null,
-      sisa_slot_jawaban_per_batch: null,
+      sisa_slot_jawaban: null,
     });
     assert.deepEqual(kartu, [
       { label: "Total batch", nilai: 5 },
@@ -36,13 +36,13 @@ describe("kartuRingkasan", () => {
       total_batch: 0,
       peserta_didik_dikoreksi: 0,
       sisa_slot_batch_aktif: 0,
-      sisa_slot_jawaban_per_batch: 0,
+      sisa_slot_jawaban: 0,
     });
     assert.deepEqual(kartu, [
       { label: "Total batch", nilai: 0 },
       { label: "Peserta didik sudah dikoreksi", nilai: 0 },
       { label: "Sisa slot batch aktif", nilai: 0 },
-      { label: "Sisa slot jawaban per batch", nilai: 0 },
+      { label: "Sisa slot jawaban batch aktif", nilai: 0 },
     ]);
   });
 
@@ -51,12 +51,12 @@ describe("kartuRingkasan", () => {
       total_batch: 1,
       peserta_didik_dikoreksi: 3,
       sisa_slot_batch_aktif: null,
-      sisa_slot_jawaban_per_batch: 7,
+      sisa_slot_jawaban: 7,
     });
     assert.deepEqual(kartu, [
       { label: "Total batch", nilai: 1 },
       { label: "Peserta didik sudah dikoreksi", nilai: 3 },
-      { label: "Sisa slot jawaban per batch", nilai: 7 },
+      { label: "Sisa slot jawaban batch aktif", nilai: 7 },
     ]);
   });
 });

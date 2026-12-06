@@ -12,10 +12,10 @@ export function kartuRingkasan(ringkasan) {
       nilai: ringkasan.sisa_slot_batch_aktif,
     });
   }
-  if (ringkasan.sisa_slot_jawaban_per_batch !== null) {
+  if (ringkasan.sisa_slot_jawaban !== null) {
     kartu.push({
-      label: "Sisa slot jawaban per batch",
-      nilai: ringkasan.sisa_slot_jawaban_per_batch,
+      label: "Sisa slot jawaban batch aktif",
+      nilai: ringkasan.sisa_slot_jawaban,
     });
   }
   return kartu;

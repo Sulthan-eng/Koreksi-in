@@ -19,5 +19,5 @@ async def ringkasan(
         total_batch=hasil.total_batch,
         peserta_didik_dikoreksi=hasil.peserta_didik_dikoreksi,
         sisa_slot_batch_aktif=hasil.sisa_slot_batch_aktif,
-        sisa_slot_jawaban_per_batch=hasil.sisa_slot_jawaban_per_batch,
+        sisa_slot_jawaban=hasil.sisa_slot_jawaban,
     )
