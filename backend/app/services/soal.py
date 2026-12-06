@@ -1,3 +1,4 @@
+import re
 import uuid
 
 from fastapi import UploadFile
@@ -18,8 +19,20 @@ from app.services.langganan import batas_untuk_pengguna
 
 _MAKS_PERCOBAAN_NO_SOAL = 5
 
+# Rentang emoji sengaja sempit: hanya blok piktograf U+1F000-U+1FAFF, penanda
+# presentasi emoji (FE0F), ZWJ (200D), keycap (20E3), dan titik eksplisit yang
+# sering dipakai sebagai emoji teks. TIDAK memakai blok U+2600-U+27BF atau
+# U+2B00-U+2BFF secara penuh karena memuat simbol sah soal biologi/kimia/fisika
+# seperti ♂ ♀ ✓ ✕ ☉ ⚛ ➔.
+_POLA_EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\uFE0F\u200D\u20E3\u2728\u2B50\u2705\u274C\u2764]")
+
 KUNCI_KOSONG = AppError(
     kode="KUNCI_KOSONG", pesan="Kunci jawaban tidak boleh kosong", status_code=400
+)
+KUNCI_MENGANDUNG_EMOJI = AppError(
+    kode="KUNCI_MENGANDUNG_EMOJI",
+    pesan="Kunci jawaban tidak boleh mengandung emoji.",
+    status_code=400,
 )
 SOAL_SETELAH_JAWABAN = AppError(
     kode="SOAL_SETELAH_JAWABAN",
@@ -82,6 +95,8 @@ async def tambah_soal(
     kunci = kunci_jawaban.strip()
     if not kunci:
         raise KUNCI_KOSONG
+    if _POLA_EMOJI.search(kunci):
+        raise KUNCI_MENGANDUNG_EMOJI
 
     for _ in range(_MAKS_PERCOBAAN_NO_SOAL):
         batch = await ambil_batch_untuk_update(db, pengguna, id_batch)

@@ -254,6 +254,34 @@ async def test_tambah_soal_kunci_spasi_saja(client: AsyncClient) -> None:
     assert response.json()["kode"] == "KUNCI_KOSONG"
 
 
+async def test_tambah_soal_kunci_mengandung_emoji_ditolak(client: AsyncClient) -> None:
+    token = await _token(client)
+    buat = await client.post("/api/batch", json={"nama_batch": "Batch"}, headers=_auth(token))
+    id_batch = buat.json()["id_batch"]
+
+    for kunci in ["Jawaban 😀", "🙃", "Jawaban ❤️ bagus"]:
+        response = await client.post(
+            f"/api/batch/{id_batch}/soal", json={"kunci_jawaban": kunci}, headers=_auth(token)
+        )
+        assert response.status_code == 400
+        assert response.json() == {
+            "kode": "KUNCI_MENGANDUNG_EMOJI",
+            "pesan": "Kunci jawaban tidak boleh mengandung emoji.",
+        }
+
+
+async def test_tambah_soal_kunci_simbol_ilmiah_diterima(client: AsyncClient) -> None:
+    token = await _token(client)
+    buat = await client.post("/api/batch", json={"nama_batch": "Batch"}, headers=_auth(token))
+    id_batch = buat.json()["id_batch"]
+
+    for kunci in ["♂ × ♀", "✓", "⚛", "6CO2 + 6H2O → C6H12O6 + 6O2"]:
+        response = await client.post(
+            f"/api/batch/{id_batch}/soal", json={"kunci_jawaban": kunci}, headers=_auth(token)
+        )
+        assert response.status_code == 201
+
+
 async def test_tambah_soal_ke_16_ditolak(client: AsyncClient) -> None:
     token = await _token(client)
     buat = await client.post("/api/batch", json={"nama_batch": "Batch"}, headers=_auth(token))

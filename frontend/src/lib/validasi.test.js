@@ -5,6 +5,7 @@ import {
   validasiPanjangEmail,
   validasiPanjangNama,
   validasiPanjangPassword,
+  validasiTanpaEmoji,
 } from "./validasi.js";
 
 test("REGEX_EMAIL - menerima format email yang wajar", () => {
@@ -69,5 +70,25 @@ test("validasiPanjangPassword - menolak password lebih dari 72 byte", () => {
   strictEqual(
     validasiPanjangPassword("a".repeat(73)),
     "PASSWORD_TERLALU_PANJANG",
+  );
+});
+
+test("validasiTanpaEmoji - menerima simbol ilmiah biologi, kimia, fisika", () => {
+  strictEqual(validasiTanpaEmoji("♂ × ♀"), null);
+  strictEqual(validasiTanpaEmoji("✓"), null);
+  strictEqual(validasiTanpaEmoji("⚛"), null);
+  strictEqual(validasiTanpaEmoji("6CO2 + 6H2O → C6H12O6 + 6O2"), null);
+});
+
+test("validasiTanpaEmoji - menolak emoji", () => {
+  strictEqual(validasiTanpaEmoji("😀"), "KUNCI_MENGANDUNG_EMOJI");
+  strictEqual(validasiTanpaEmoji("🙃"), "KUNCI_MENGANDUNG_EMOJI");
+  strictEqual(validasiTanpaEmoji("❤️"), "KUNCI_MENGANDUNG_EMOJI");
+});
+
+test("validasiTanpaEmoji - menolak teks biasa yang dicampur emoji", () => {
+  strictEqual(
+    validasiTanpaEmoji("Jawaban yang benar 😀"),
+    "KUNCI_MENGANDUNG_EMOJI",
   );
 });

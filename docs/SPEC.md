@@ -237,8 +237,9 @@ Edit Nama Batch (FR3, UC-25): Pengajar mengubah nama batch berstatus `aktif` mau
 Endpoint (prefix `/api/batch/{id_batch}/soal`, semua butuh login Pengajar): `GET` (daftar soal urut `no_soal`), `POST` (`{kunci_jawaban}` → `SoalResponse`, `no_soal` dibuat sistem berurutan, tidak diterima dari klien).
 Di tab Soal dan Jawaban (`docs/UI.md` bagian 5, Seksi "Soal dan Kunci Jawaban"):
 1. Pengajar menambah soal berikutnya ("Soal N"), mengetik kunci, lalu menyimpan.
-2. Sistem memvalidasi tidak kosong, menyimpan, dan menambahkan soal ke daftar (hanya baca).
+2. Sistem memvalidasi tidak kosong dan tidak mengandung emoji, menyimpan, dan menambahkan soal ke daftar (hanya baca).
 - Kunci kosong atau hanya spasi: tolak di aplikasi dengan `KUNCI_KOSONG` (bagian 10), tanpa permintaan terkirim.
+- Kunci mengandung emoji: tolak di aplikasi dan di server dengan `KUNCI_MENGANDUNG_EMOJI` (bagian 10), tanpa permintaan terkirim bila tertolak di aplikasi. Definisi emoji memakai rentang kode titik eksplisit (lihat implementasi), bukan simbol ilmiah biasa (`#`, `*`, `→`, `©`, `®`, `™`, simbol matematika/kimia seperti `♂ ♀ ✓ ✕ ☉ ⚛`) sehingga teks soal biologi/kimia/fisika tetap lolos.
 - Soal di atas batas jenis akun (15 untuk Free, 30 untuk Pro; FR18) atau penambahan setelah ada lembar jawaban: ditolak dengan `BATAS_SOAL_TERLAMPAUI` atau `SOAL_SETELAH_JAWABAN` (bagian 4 dan 10). Saat batas soal sudah tercapai, tombol tambah soal diganti pesan `BATAS_SOAL_TERLAMPAUI` agar Pengajar tidak membuka form yang pasti ditolak.
 - Gagal simpan: `GAGAL_TAMBAH_SOAL` (bagian 10), soal tidak ditambahkan, Pengajar boleh mencoba lagi.
 
@@ -402,6 +403,7 @@ Kode error batch dan soal (bagian 4, 9):
 | `NAMA_BATCH_KOSONG` | 400 | "Nama batch tidak boleh kosong." |
 | `BATAS_BATCH_AKTIF_TERCAPAI` | 400 | "Batas batch aktif untuk akun Free telah tercapai. Upgrade ke Pro untuk batch tidak terbatas." |
 | `KUNCI_KOSONG` | 400 | "Kunci jawaban tidak boleh kosong" |
+| `KUNCI_MENGANDUNG_EMOJI` | 400 | "Kunci jawaban tidak boleh mengandung emoji." |
 | `BATAS_SOAL_TERLAMPAUI` | 400 | "Sudah mencapai jumlah maksimal N soal per batch." (N = 15 untuk Free, 30 untuk Pro) |
 | `SOAL_SETELAH_JAWABAN` | 400 | "Soal tidak dapat ditambah setelah jawaban diunggah." |
 | `GAGAL_BUAT_BATCH` | 500 | "Gagal membuat batch, silakan coba lagi" |
@@ -658,3 +660,4 @@ Item di sini TIDAK BOLEH diimplementasikan berdasarkan asumsi. Angkat saat Plan 
 | 2026-12-02 | Perapian dokumentasi (tanpa perubahan kode): penomoran ulang menjadi 32 FR tanpa celah dan hapus label persetujuan; selaraskan pembagian peran SPEC/UI/README/STYLE/CLAUDE, ringkas SPEC bagian 11 beserta alasannya, kurangi pengulangan pesan galat dan teks layar di SPEC bagian 9 dan UI.md, serta ringkas changelog bagian 14. |
 | 2026-12-04 | Pemasaran dan Kebijakan Privasi dikeluarkan dari FR (halaman pendukung, bukan FR atau UC), total jadi 31 FR, FR28–FR32 menjadi FR27–FR31. |
 | 2026-12-05 | Verifikasi email kode 6 angka pada registrasi (FR1): tabel `Verifikasi_Pendaftaran`, `POST /daftar` hanya mengirim kode, endpoint `/verifikasi-email` dan `/kirim-ulang-kode`, 4 kode galat baru, pembersihan oportunistik, halaman `/verifikasi-email` (lihat bagian 5, 6, 10, `docs/UI.md`). |
+| 2026-12-06 | Perbaiki inisial nama agar aman terhadap emoji (bilah atas, Profil) dan tolak emoji pada kunci jawaban saat Simpan Kunci Jawaban (FR4, F-KUNCI): kode galat `KUNCI_MENGANDUNG_EMOJI`, simbol ilmiah tetap diterima (lihat bagian 9, 10, `docs/UI.md`). |
