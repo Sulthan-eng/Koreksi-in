@@ -239,7 +239,7 @@ Di tab Soal dan Jawaban (`docs/UI.md` bagian 5, Seksi "Soal dan Kunci Jawaban"):
 1. Pengajar menambah soal berikutnya ("Soal N"), mengetik kunci, lalu menyimpan.
 2. Sistem memvalidasi tidak kosong dan tidak mengandung emoji, menyimpan, dan menambahkan soal ke daftar (hanya baca).
 - Kunci kosong atau hanya spasi: tolak di aplikasi dengan `KUNCI_KOSONG` (bagian 10), tanpa permintaan terkirim.
-- Kunci mengandung emoji: tolak di aplikasi dan di server dengan `KUNCI_MENGANDUNG_EMOJI` (bagian 10), tanpa permintaan terkirim bila tertolak di aplikasi. Definisi emoji memakai rentang kode titik eksplisit (lihat implementasi), bukan simbol ilmiah biasa (`#`, `*`, `→`, `©`, `®`, `™`, simbol matematika/kimia seperti `♂ ♀ ✓ ✕ ☉ ⚛`) sehingga teks soal biologi/kimia/fisika tetap lolos.
+- Kunci mengandung emoji: tolak di aplikasi dan di server dengan `KUNCI_MENGANDUNG_EMOJI` (bagian 10), tanpa permintaan terkirim bila tertolak di aplikasi. Simbol ilmiah biasa tetap diterima; definisi rentang emoji ada di implementasi (`backend/app/services/soal.py`).
 - Soal di atas batas jenis akun (15 untuk Free, 30 untuk Pro; FR18) atau penambahan setelah ada lembar jawaban: ditolak dengan `BATAS_SOAL_TERLAMPAUI` atau `SOAL_SETELAH_JAWABAN` (bagian 4 dan 10). Saat batas soal sudah tercapai, tombol tambah soal diganti pesan `BATAS_SOAL_TERLAMPAUI` agar Pengajar tidak membuka form yang pasti ditolak.
 - Gagal simpan: `GAGAL_TAMBAH_SOAL` (bagian 10), soal tidak ditambahkan, Pengajar boleh mencoba lagi.
 
