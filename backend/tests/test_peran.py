@@ -24,6 +24,7 @@ RUTE_PUBLIK = {
     ("POST", "/api/auth/keluar"),
     ("POST", "/api/auth/lupa-password"),
     ("POST", "/api/auth/atur-ulang-password"),
+    ("POST", "/api/auth/periksa-token-reset"),
     ("POST", "/api/midtrans/notifikasi"),
 }
 

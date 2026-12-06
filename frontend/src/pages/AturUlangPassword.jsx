@@ -8,6 +8,7 @@ import { validasiPanjangPassword } from "../lib/validasi.js";
 import {
   fieldPertamaBermasalah,
   galatAturUlangPasswordDariKode,
+  statusSetelahPeriksaToken,
 } from "../lib/galatAuth.js";
 import PesanForm from "../components/PesanForm.jsx";
 import Spinner from "../components/Spinner.jsx";
@@ -24,7 +25,9 @@ function AturUlangPassword() {
     const nilai = new URLSearchParams(window.location.search).get("token");
     return nilai && nilai.trim() !== "" ? nilai.trim() : null;
   });
-  const [tokenTidakSah, setTokenTidakSah] = useState(() => token === null);
+  const [statusToken, setStatusToken] = useState(() =>
+    token === null ? "tidak-sah" : "memeriksa",
+  );
   const [passwordBaru, setPasswordBaru] = useState("");
   const [konfirmasiPassword, setKonfirmasiPassword] = useState("");
   const [galat, setGalat] = useState({
@@ -43,6 +46,22 @@ function AturUlangPassword() {
       navigate(location.pathname, { replace: true });
     }
   }, [location.pathname, location.search, navigate]);
+
+  useEffect(() => {
+    if (token === null) return;
+    let dibatalkan = false;
+    (async () => {
+      try {
+        await auth.periksaTokenReset({ token });
+        if (!dibatalkan) setStatusToken("siap");
+      } catch (error) {
+        if (!dibatalkan) setStatusToken(statusSetelahPeriksaToken(error));
+      }
+    })();
+    return () => {
+      dibatalkan = true;
+    };
+  }, [token]);
 
   async function tanganiSubmit(peristiwa) {
     peristiwa.preventDefault();
@@ -86,7 +105,7 @@ function AturUlangPassword() {
       });
     } catch (error) {
       if (error?.kode === "TOKEN_RESET_TIDAK_VALID") {
-        setTokenTidakSah(true);
+        setStatusToken("tidak-sah");
       } else {
         const hasil = galatAturUlangPasswordDariKode(
           error?.kode,
@@ -124,7 +143,7 @@ function AturUlangPassword() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-latar px-4 py-6">
       <main className="flex w-full max-w-md flex-col gap-6">
         <section className="flex flex-col gap-6 rounded-lg border border-garis bg-permukaan p-6 shadow-sm">
-          {tokenTidakSah && (
+          {statusToken === "tidak-sah" && (
             <Link
               to="/lupa-password"
               className="inline-flex min-h-11 w-fit items-center gap-1.5 self-start text-sm font-semibold text-biru-utama underline"
@@ -139,14 +158,22 @@ function AturUlangPassword() {
             <h1 className="text-2xl font-bold leading-8 text-teks">
               Atur Ulang Password
             </h1>
-            {!tokenTidakSah && (
+            {statusToken === "siap" && (
               <p className="text-center text-sm leading-5 text-teks-redup">
                 Buat password baru untuk akun Anda. Minimal 8 karakter.
               </p>
             )}
           </div>
 
-          {tokenTidakSah ? (
+          {statusToken === "memeriksa" ? (
+            <div
+              role="status"
+              className="flex items-center justify-center gap-2 py-6"
+            >
+              <Spinner ukuran="size-5" />
+              <span>Memeriksa tautan…</span>
+            </div>
+          ) : statusToken === "tidak-sah" ? (
             <PesanForm
               varian="galat"
               pesan={PESAN_KODE.TOKEN_RESET_TIDAK_VALID}

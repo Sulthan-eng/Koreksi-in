@@ -355,6 +355,23 @@ async def atur_ulang_password(db: AsyncSession, token: str, password_baru: str) 
     await db.commit()
 
 
+async def periksa_token_reset(db: AsyncSession, token: str) -> None:
+    """Baca-saja: tanpa SELECT...FOR UPDATE dan tanpa commit/mutasi apa pun.
+    Dipakai halaman Atur Ulang Password untuk memeriksa token saat dibuka,
+    dengan aturan yang sama seperti atur_ulang_password (hash token, belum
+    kedaluwarsa, akun tidak nonaktif), tapi tidak mengonsumsi token."""
+    token_hash = hash_refresh_token(token)
+    pengguna = await db.scalar(select(Pengguna).where(Pengguna.reset_token_hash == token_hash))
+    if pengguna is None or pengguna.dinonaktifkan_pada is not None:
+        raise TOKEN_RESET_TIDAK_VALID
+
+    sekarang = datetime.now(UTC)
+    if pengguna.reset_dibuat_pada is None or (
+        sekarang - pengguna.reset_dibuat_pada > timedelta(minutes=_KEDALUWARSA_RESET_MENIT)
+    ):
+        raise TOKEN_RESET_TIDAK_VALID
+
+
 async def ubah_nama(db: AsyncSession, pengguna: Pengguna, nama: str) -> Pengguna:
     pengguna.nama = nama
     await db.commit()

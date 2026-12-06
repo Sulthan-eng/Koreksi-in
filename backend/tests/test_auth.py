@@ -755,6 +755,111 @@ async def test_balapan_atur_ulang_password_token_sama_hanya_satu_lolos(
     assert pengguna.reset_token_hash is None
 
 
+async def test_periksa_token_reset_valid_204(
+    client: AsyncClient,
+    _background_tasks_tidak_dijalankan: list[tuple],
+) -> None:
+    await daftar_terverifikasi(client, _DAFTAR)
+    await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
+    _, args, _ = _background_tasks_tidak_dijalankan[0]
+    token = args[1]
+
+    response = await client.post("/api/auth/periksa-token-reset", json={"token": token})
+
+    assert response.status_code == 204
+
+
+async def test_periksa_token_reset_token_acak_ditolak(client: AsyncClient) -> None:
+    response = await client.post(
+        "/api/auth/periksa-token-reset", json={"token": "token-acak-tidak-valid"}
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "kode": "TOKEN_RESET_TIDAK_VALID",
+        "pesan": "Tautan tidak berlaku atau sudah kedaluwarsa.",
+    }
+
+
+async def test_periksa_token_reset_kedaluwarsa_ditolak(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    _background_tasks_tidak_dijalankan: list[tuple],
+) -> None:
+    await daftar_terverifikasi(client, _DAFTAR)
+    await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
+    _, args, _ = _background_tasks_tidak_dijalankan[0]
+    token = args[1]
+
+    pengguna = await db_session.scalar(select(Pengguna).where(Pengguna.email == "budi@contoh.com"))
+    pengguna.reset_dibuat_pada = datetime.now(UTC) - timedelta(minutes=31)
+    await db_session.commit()
+
+    response = await client.post("/api/auth/periksa-token-reset", json={"token": token})
+
+    assert response.status_code == 400
+    assert response.json()["kode"] == "TOKEN_RESET_TIDAK_VALID"
+
+
+async def test_periksa_token_reset_akun_nonaktif_ditolak(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    _background_tasks_tidak_dijalankan: list[tuple],
+) -> None:
+    await daftar_terverifikasi(client, _DAFTAR)
+    await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
+    _, args, _ = _background_tasks_tidak_dijalankan[0]
+    token = args[1]
+
+    pengguna = await db_session.scalar(select(Pengguna).where(Pengguna.email == "budi@contoh.com"))
+    pengguna.dinonaktifkan_pada = datetime.now(UTC)
+    await db_session.commit()
+
+    response = await client.post("/api/auth/periksa-token-reset", json={"token": token})
+
+    assert response.status_code == 400
+    assert response.json()["kode"] == "TOKEN_RESET_TIDAK_VALID"
+
+
+async def test_periksa_token_reset_sudah_dipakai_ditolak(
+    client: AsyncClient,
+    _background_tasks_tidak_dijalankan: list[tuple],
+) -> None:
+    await daftar_terverifikasi(client, _DAFTAR)
+    await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
+    _, args, _ = _background_tasks_tidak_dijalankan[0]
+    token = args[1]
+
+    sukses = await client.post(
+        "/api/auth/atur-ulang-password", json={"token": token, "password_baru": "baru12345"}
+    )
+    assert sukses.status_code == 204
+
+    response = await client.post("/api/auth/periksa-token-reset", json={"token": token})
+
+    assert response.status_code == 400
+    assert response.json()["kode"] == "TOKEN_RESET_TIDAK_VALID"
+
+
+async def test_periksa_token_reset_tidak_mengonsumsi_token(
+    client: AsyncClient,
+    _background_tasks_tidak_dijalankan: list[tuple],
+) -> None:
+    await daftar_terverifikasi(client, _DAFTAR)
+    await client.post("/api/auth/lupa-password", json={"email": "budi@contoh.com"})
+    _, args, _ = _background_tasks_tidak_dijalankan[0]
+    token = args[1]
+
+    for _ in range(3):
+        periksa = await client.post("/api/auth/periksa-token-reset", json={"token": token})
+        assert periksa.status_code == 204
+
+    sukses = await client.post(
+        "/api/auth/atur-ulang-password", json={"token": token, "password_baru": "baru12345"}
+    )
+    assert sukses.status_code == 204
+
+
 async def test_lupa_password_gagal_kirim_email_tetap_respons_generik_tanpa_500(
     client: AsyncClient,
     _background_tasks_tidak_dijalankan: list[tuple],

@@ -7,6 +7,7 @@ import {
   galatGantiPasswordDariKode,
   galatMasukDariKode,
   galatUbahProfilDariKode,
+  statusSetelahPeriksaToken,
 } from "./galatAuth.js";
 
 test("galatDaftarDariKode - EMAIL_SUDAH_TERDAFTAR dipetakan ke kolom email", () => {
@@ -239,5 +240,26 @@ test("fieldPertamaBermasalah - mengabaikan field yang tidak ada di urutan", () =
   strictEqual(
     fieldPertamaBermasalah({ email: "Email wajib diisi." }, ["password"]),
     null,
+  );
+});
+
+test("statusSetelahPeriksaToken - TOKEN_RESET_TIDAK_VALID menghasilkan status tidak-sah", () => {
+  strictEqual(
+    statusSetelahPeriksaToken({
+      kode: "TOKEN_RESET_TIDAK_VALID",
+      pesan: "Tautan tidak berlaku atau sudah kedaluwarsa.",
+    }),
+    "tidak-sah",
+  );
+});
+
+test("statusSetelahPeriksaToken - kegagalan jaringan/server lain tetap menampilkan form (siap)", () => {
+  strictEqual(
+    statusSetelahPeriksaToken(new TypeError("network error")),
+    "siap",
+  );
+  strictEqual(
+    statusSetelahPeriksaToken({ kode: "UMUM", pesan: "Terjadi kesalahan." }),
+    "siap",
   );
 });
