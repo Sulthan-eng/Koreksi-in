@@ -66,6 +66,14 @@ export async function aturUlangPassword({ token, password_baru }) {
   });
 }
 
+export async function periksaTokenReset({ token }) {
+  return permintaan("/api/auth/periksa-token-reset", {
+    method: "POST",
+    body: { token },
+    autentikasi: false,
+  });
+}
+
 export async function ubahProfil({ nama }) {
   return permintaan("/api/auth/profil", {
     method: "PATCH",

@@ -49,6 +49,10 @@ export function galatGantiPasswordDariKode(kode, pesan) {
   return { passwordLama: null, passwordBaru: null, umum: pesan };
 }
 
+export function statusSetelahPeriksaToken(error) {
+  return error?.kode === "TOKEN_RESET_TIDAK_VALID" ? "tidak-sah" : "siap";
+}
+
 export function fieldPertamaBermasalah(galat, urutan) {
   return urutan.find((field) => galat[field]) ?? null;
 }

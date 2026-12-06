@@ -19,6 +19,7 @@ from app.schemas.auth import (
     LupaPasswordResponse,
     MasukRequest,
     MintaKodeResponse,
+    PeriksaTokenResetRequest,
     SayaResponse,
     TokenResponse,
     UbahProfilRequest,
@@ -176,3 +177,10 @@ async def atur_ulang_password(
     body: AturUlangPasswordRequest, db: AsyncSession = Depends(get_db)
 ) -> None:
     await auth_service.atur_ulang_password(db, body.token, body.password_baru)
+
+
+@router.post("/periksa-token-reset", status_code=204)
+async def periksa_token_reset(
+    body: PeriksaTokenResetRequest, db: AsyncSession = Depends(get_db)
+) -> None:
+    await auth_service.periksa_token_reset(db, body.token)

@@ -110,6 +110,15 @@ class AturUlangPasswordRequest(BaseModel):
         return _strip_dan_tolak_kosong(value)
 
 
+class PeriksaTokenResetRequest(BaseModel):
+    token: str = Field(min_length=1)
+
+    @field_validator("token")
+    @classmethod
+    def _validasi_token(cls, value: str) -> str:
+        return _strip_dan_tolak_kosong(value)
+
+
 class UbahProfilRequest(BaseModel):
     nama: str = Field(min_length=1, max_length=100)
 
