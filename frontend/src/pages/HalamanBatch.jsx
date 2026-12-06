@@ -18,6 +18,7 @@ import {
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAksiBatch } from "../hooks/useAksiBatch.js";
 import { NAMA_FILE_EKSPOR_DEFAULT, pesanGalatEkspor } from "../lib/ekspor.js";
+import { validasiTanpaEmoji } from "../lib/validasi.js";
 import { catatHasilPolling } from "../lib/pollingStatus.js";
 import { rapikanTeksOcr } from "../lib/teksOcr.js";
 import DialogKonfirmasi from "../components/DialogKonfirmasi.jsx";
@@ -247,6 +248,10 @@ function HalamanBatch() {
     if (sedangOcr) return;
     if (kunciJawaban.trim() === "") {
       setKesalahanSoal(PESAN_KODE.KUNCI_KOSONG);
+      return;
+    }
+    if (validasiTanpaEmoji(kunciJawaban) === "KUNCI_MENGANDUNG_EMOJI") {
+      setKesalahanSoal(PESAN_KODE.KUNCI_MENGANDUNG_EMOJI);
       return;
     }
     setSedangSimpan(true);

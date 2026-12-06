@@ -27,3 +27,12 @@ test("inisialDariNama - nama null/undefined mengembalikan string kosong", () => 
   strictEqual(inisialDariNama(null), "");
   strictEqual(inisialDariNama(undefined), "");
 });
+
+test("inisialDariNama - kata yang diakhiri emoji tetap diambil huruf pertama kata, bukan unit UTF-16 emoji", () => {
+  strictEqual(inisialDariNama("Farizan Fawwaz 😋"), "FF");
+});
+
+test("inisialDariNama - kata yang murni emoji diabaikan, dianggap tidak ada", () => {
+  strictEqual(inisialDariNama("😋 Budi"), "B");
+  strictEqual(inisialDariNama("😋"), "");
+});

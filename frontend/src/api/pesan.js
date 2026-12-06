@@ -102,6 +102,7 @@ export const PESAN_KODE = {
   BELUM_ADA_BATCH:
     "Belum ada batch. Buat batch pertama untuk mulai mengoreksi.",
   KUNCI_KOSONG: "Kunci jawaban tidak boleh kosong",
+  KUNCI_MENGANDUNG_EMOJI: "Kunci jawaban tidak boleh mengandung emoji.",
   BATAS_SOAL_TERLAMPAUI: pesanSudahMaksimalSoal("free"),
   BATAS_JAWABAN_TERLAMPAUI: `Upload ditolak: batas jawaban akun Free adalah ${BATAS_PER_AKUN.free.jawabanPerBatch}, tersisa 0 slot. Kurangi jumlah file atau upgrade ke Pro.`,
   SOAL_SETELAH_JAWABAN: "Soal tidak dapat ditambah setelah jawaban diunggah.",
