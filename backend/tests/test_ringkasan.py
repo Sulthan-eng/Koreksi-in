@@ -134,7 +134,9 @@ async def test_ringkasan_batch_selesai_tetap_terhitung(
     assert body["sisa_slot_jawaban"] == _FREE.maks_jawaban_per_batch
 
 
-async def test_ringkasan_pro_slot_null(client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_ringkasan_pro_slot_batch_aktif_null_tapi_slot_jawaban_angka(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
     token = await _token(client)
     await _set_langganan(
         db_session, "budi@contoh.com", StatusLangganan.PRO, datetime.now(UTC) + timedelta(days=30)
@@ -149,8 +151,50 @@ async def test_ringkasan_pro_slot_null(client: AsyncClient, db_session: AsyncSes
         "total_batch": 1,
         "peserta_didik_dikoreksi": 1,
         "sisa_slot_batch_aktif": None,
-        "sisa_slot_jawaban": None,
+        "sisa_slot_jawaban": _PRO.maks_jawaban_per_batch - 1,
     }
+
+
+async def test_ringkasan_pro_tanpa_batch_aktif_slot_jawaban_penuh(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    token = await _token(client)
+    await _set_langganan(
+        db_session, "budi@contoh.com", StatusLangganan.PRO, datetime.now(UTC) + timedelta(days=30)
+    )
+    await _buat_batch(db_session, "budi@contoh.com", status=StatusBatch.SELESAI)
+
+    response = await client.get("/api/ringkasan", headers=_auth(token))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["sisa_slot_batch_aktif"] is None
+    assert body["sisa_slot_jawaban"] == _PRO.maks_jawaban_per_batch
+
+
+async def test_ringkasan_pro_beberapa_batch_aktif_slot_jawaban_dijumlahkan(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    token = await _token(client)
+    await _set_langganan(
+        db_session, "budi@contoh.com", StatusLangganan.PRO, datetime.now(UTC) + timedelta(days=30)
+    )
+    id_batch_penuh = await _buat_batch(db_session, "budi@contoh.com", nama_batch="Penuh")
+    id_batch_setengah = await _buat_batch(db_session, "budi@contoh.com", nama_batch="Setengah")
+    await _buat_batch(db_session, "budi@contoh.com", nama_batch="Kosong")
+    await _isi_file_jawaban(
+        db_session, id_batch_penuh, [StatusProses.SELESAI] * _PRO.maks_jawaban_per_batch
+    )
+    await _isi_file_jawaban(db_session, id_batch_setengah, [StatusProses.SELESAI] * 20)
+
+    response = await client.get("/api/ringkasan", headers=_auth(token))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total_batch"] == 3
+    assert body["sisa_slot_batch_aktif"] is None
+    # Penuh: 0, setengah: 50 - 20 = 30, kosong: 50. Total: 0 + 30 + 50 = 80.
+    assert body["sisa_slot_jawaban"] == 0 + 30 + _PRO.maks_jawaban_per_batch
 
 
 async def test_ringkasan_pro_kedaluwarsa_diperlakukan_free(

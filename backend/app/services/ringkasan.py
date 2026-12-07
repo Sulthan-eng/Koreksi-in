@@ -34,20 +34,16 @@ async def ambil_ringkasan(db: AsyncSession, pengguna: Pengguna) -> Ringkasan:
 
     jenis = jenis_akun_efektif(pengguna)
     batas = BATAS_PER_JENIS_AKUN[jenis]
-    if jenis == StatusLangganan.PRO:
-        return Ringkasan(
-            total_batch=total_batch,
-            peserta_didik_dikoreksi=peserta_didik_dikoreksi,
-            sisa_slot_batch_aktif=None,
-            sisa_slot_jawaban=None,
-        )
 
-    jumlah_aktif = await db.scalar(
-        select(func.count())
-        .select_from(Batch)
-        .where(Batch.id_pengguna == pengguna.id_pengguna, Batch.status == StatusBatch.AKTIF)
-    )
-    sisa_slot_batch_aktif = max(0, batas.maks_batch_aktif - jumlah_aktif)
+    if jenis == StatusLangganan.PRO:
+        sisa_slot_batch_aktif = None
+    else:
+        jumlah_aktif = await db.scalar(
+            select(func.count())
+            .select_from(Batch)
+            .where(Batch.id_pengguna == pengguna.id_pengguna, Batch.status == StatusBatch.AKTIF)
+        )
+        sisa_slot_batch_aktif = max(0, batas.maks_batch_aktif - jumlah_aktif)
 
     jumlah_jawaban_per_batch_aktif = (
         await db.execute(
