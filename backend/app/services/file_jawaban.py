@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 BELUM_ADA_SOAL = AppError(
     kode="BELUM_ADA_SOAL",
-    pesan="Tambahkan minimal satu soal sebelum mengunggah jawaban.",
+    pesan="Tambahkan minimal satu kunci jawaban sebelum mengunggah jawaban.",
     status_code=400,
 )
 TIDAK_ADA_FILE = AppError(

@@ -303,7 +303,7 @@ async def test_tambah_soal_ke_16_ditolak(client: AsyncClient) -> None:
     assert response.status_code == 400
     assert response.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 15 soal per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 15 kunci jawaban per batch.",
     }
 
 
@@ -332,7 +332,7 @@ async def test_tambah_soal_setelah_file_jawaban_ditolak(
     assert response.status_code == 400
     assert response.json() == {
         "kode": "SOAL_SETELAH_JAWABAN",
-        "pesan": "Soal tidak dapat ditambah setelah jawaban diunggah.",
+        "pesan": "Kunci jawaban tidak dapat ditambah setelah jawaban diunggah.",
     }
 
     jumlah_soal = await db_session.scalar(select(Soal).where(Soal.id_batch == uuid.UUID(id_batch)))
@@ -1077,7 +1077,7 @@ async def test_tambah_soal_akun_pro_sampai_30_sukses_dan_ke_31_ditolak(
     assert ke_31.status_code == 400
     assert ke_31.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 30 soal per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 30 kunci jawaban per batch.",
     }
 
 
@@ -1123,7 +1123,7 @@ async def test_tambah_soal_akun_pro_kedaluwarsa_di_atas_batas_free_ditolak_data_
     assert ke_21.status_code == 400
     assert ke_21.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 15 soal per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 15 kunci jawaban per batch.",
     }
 
 
@@ -1207,7 +1207,7 @@ async def test_balapan_tambah_soal_pada_batas_hanya_satu_lolos(
     gagal = r1 if r1.status_code == 400 else r2
     assert gagal.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 15 soal per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 15 kunci jawaban per batch.",
     }
 
     jumlah_soal = await db_session.scalar(

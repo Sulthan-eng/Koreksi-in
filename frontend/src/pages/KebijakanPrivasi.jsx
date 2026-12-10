@@ -12,7 +12,7 @@ const SEKSI_KEBIJAKAN_PRIVASI = [
     judul: "1. Data yang disimpan",
     butir: [
       "Akun (nama, email, kata sandi disimpan sebagai hash, jenis akun dan masa berlaku).",
-      "Batch (nama batch, soal, kunci jawaban).",
+      "Batch (nama batch, kunci jawaban).",
       "Jawaban (berkas yang diunggah, nama peserta didik yang diisi pengajar, teks OCR, skor, nilai akhir).",
       "Pembayaran (nomor pesanan, paket, nominal, metode, status, waktu; data kartu tidak disimpan).",
       "Cookie hanya untuk menjaga sesi masuk.",
@@ -37,7 +37,7 @@ const SEKSI_KEBIJAKAN_PRIVASI = [
   {
     judul: "4. Penghapusan",
     butir: [
-      "Menghapus batch menghapus soal, berkas jawaban, dan hasilnya secara permanen.",
+      "Menghapus batch menghapus kunci jawaban, berkas jawaban, dan hasilnya secara permanen.",
       "Tidak ada fitur hapus akun mandiri.",
     ],
   },

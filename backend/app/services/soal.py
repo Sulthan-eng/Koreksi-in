@@ -36,11 +36,13 @@ KUNCI_MENGANDUNG_EMOJI = AppError(
 )
 SOAL_SETELAH_JAWABAN = AppError(
     kode="SOAL_SETELAH_JAWABAN",
-    pesan="Soal tidak dapat ditambah setelah jawaban diunggah.",
+    pesan="Kunci jawaban tidak dapat ditambah setelah jawaban diunggah.",
     status_code=400,
 )
 GAGAL_TAMBAH_SOAL = AppError(
-    kode="GAGAL_TAMBAH_SOAL", pesan="Gagal menambah soal, silakan coba lagi.", status_code=500
+    kode="GAGAL_TAMBAH_SOAL",
+    pesan="Gagal menambah kunci jawaban, silakan coba lagi.",
+    status_code=500,
 )
 OCR_KUNCI_GAGAL = AppError(
     kode="OCR_KUNCI_GAGAL",
@@ -52,7 +54,7 @@ OCR_KUNCI_GAGAL = AppError(
 def error_batas_soal(batas: int) -> AppError:
     return AppError(
         kode="BATAS_SOAL_TERLAMPAUI",
-        pesan=f"Sudah mencapai jumlah maksimal {batas} soal per batch.",
+        pesan=f"Sudah mencapai jumlah maksimal {batas} kunci jawaban per batch.",
         status_code=400,
     )
 

@@ -131,7 +131,7 @@ async def test_unggah_jawaban_belum_ada_soal(client: AsyncClient) -> None:
     assert response.status_code == 400
     assert response.json() == {
         "kode": "BELUM_ADA_SOAL",
-        "pesan": "Tambahkan minimal satu soal sebelum mengunggah jawaban.",
+        "pesan": "Tambahkan minimal satu kunci jawaban sebelum mengunggah jawaban.",
     }
 
 

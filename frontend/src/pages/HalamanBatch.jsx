@@ -36,7 +36,7 @@ const TAB_SOAL = "soal";
 const TAB_DASHBOARD = "dashboard";
 
 const DAFTAR_TAB = [
-  { id: TAB_SOAL, label: "Soal dan Jawaban" },
+  { id: TAB_SOAL, label: "Kunci dan Jawaban" },
   { id: TAB_DASHBOARD, label: "Dashboard Hasil Koreksi" },
 ];
 
@@ -391,6 +391,7 @@ function HalamanBatch() {
                   key={batch.id_batch}
                   idBatch={batch.id_batch}
                   namaAwal={batch.nama_batch}
+                  ukuran="judul"
                   onSukses={(batchBaru) => {
                     setBatch(batchBaru);
                     fokusPensilTertundaRef.current = true;
@@ -402,20 +403,20 @@ function HalamanBatch() {
                   }}
                 />
               </div>
-              <span className="mt-2 shrink-0">
+              <span className="mt-2.5 shrink-0">
                 <Lencana varian={bacaSaja ? "batch_selesai" : "batch_aktif"} />
               </span>
             </div>
           ) : (
-            <div className="min-w-0 leading-8">
+            <div className="min-w-0 leading-9">
               <h1
                 ref={judulRef}
                 tabIndex={-1}
-                className="inline wrap-anywhere text-2xl font-bold leading-8 text-teks"
+                className="inline wrap-anywhere text-3xl font-bold leading-9 text-teks"
               >
                 {batch.nama_batch}
               </h1>
-              <span className="-my-1.5 inline-flex items-center gap-2 align-top">
+              <span className="-my-1 inline-flex items-center gap-2 align-top">
                 <button
                   ref={pensilNamaRef}
                   type="button"
@@ -540,9 +541,30 @@ function HalamanBatch() {
             className="flex flex-col gap-6"
           >
             <section className="flex flex-col gap-4 rounded-lg border border-garis bg-permukaan p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-teks">
-                Soal dan Kunci Jawaban
-              </h2>
+              <h2 className="text-lg font-semibold text-teks">Kunci Jawaban</h2>
+
+              {!bacaSaja &&
+                daftarFileJawaban.length === 0 &&
+                daftarSoal.length < batasSoal && (
+                  <div className="flex flex-col items-start gap-2">
+                    <a
+                      href="/Template_Kunci_Jawaban.pdf"
+                      download="Template_Kunci_Jawaban.pdf"
+                      className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border-2 border-biru-utama bg-permukaan px-4 py-2 text-center font-semibold text-biru-utama hover:bg-biru-muda focus-visible:bg-biru-muda focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
+                    >
+                      <Download
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      Unduh Template Kunci Jawaban
+                    </a>
+                    <p className="text-sm leading-5 text-teks-redup">
+                      Satu berkas untuk satu kunci jawaban soal. Isi hanya kunci
+                      jawabannya (tanpa pertanyaan), simpan sebagai PDF, lalu
+                      unggah.
+                    </p>
+                  </div>
+                )}
 
               {pesanSukses &&
                 !formTerbuka &&
@@ -569,7 +591,7 @@ function HalamanBatch() {
                       className="flex flex-col gap-1 rounded-lg border border-garis bg-permukaan p-4"
                     >
                       <h3 className="font-semibold text-teks">
-                        Soal {soal.no_soal}
+                        Kunci Jawaban Soal ke-{soal.no_soal}
                       </h3>
                       <p className="whitespace-pre-wrap text-teks">
                         {soal.kunci_jawaban}
@@ -586,10 +608,13 @@ function HalamanBatch() {
                     noValidate
                     className="flex flex-col gap-4 border-t border-garis pt-4"
                   >
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-semibold text-teks">
-                        Soal {daftarSoal.length + 1}: Kunci Jawaban
-                      </span>
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="kunci_jawaban"
+                        className="text-sm font-semibold text-teks"
+                      >
+                        Kunci Jawaban Soal ke-{daftarSoal.length + 1}
+                      </label>
                       <div>
                         <input
                           type="file"
@@ -632,7 +657,7 @@ function HalamanBatch() {
                         }
                         className="w-full rounded-lg border border-garis bg-permukaan p-3 text-teks aria-invalid:border-kurang-mirip textarea-kunci-jawaban"
                       />
-                    </label>
+                    </div>
                     {kesalahanSoal && (
                       <PesanForm
                         varian="galat"
@@ -669,7 +694,7 @@ function HalamanBatch() {
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks"
                     >
                       <Plus className="size-4" aria-hidden="true" />
-                      Tambah Soal
+                      Tambah Kunci Jawaban
                     </button>
                   </div>
                 ))}
