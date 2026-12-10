@@ -391,6 +391,7 @@ function HalamanBatch() {
                   key={batch.id_batch}
                   idBatch={batch.id_batch}
                   namaAwal={batch.nama_batch}
+                  ukuran="judul"
                   onSukses={(batchBaru) => {
                     setBatch(batchBaru);
                     fokusPensilTertundaRef.current = true;
@@ -402,20 +403,20 @@ function HalamanBatch() {
                   }}
                 />
               </div>
-              <span className="mt-2 shrink-0">
+              <span className="mt-2.5 shrink-0">
                 <Lencana varian={bacaSaja ? "batch_selesai" : "batch_aktif"} />
               </span>
             </div>
           ) : (
-            <div className="min-w-0 leading-8">
+            <div className="min-w-0 leading-9">
               <h1
                 ref={judulRef}
                 tabIndex={-1}
-                className="inline wrap-anywhere text-2xl font-bold leading-8 text-teks"
+                className="inline wrap-anywhere text-3xl font-bold leading-9 text-teks"
               >
                 {batch.nama_batch}
               </h1>
-              <span className="-my-1.5 inline-flex items-center gap-2 align-top">
+              <span className="-my-1 inline-flex items-center gap-2 align-top">
                 <button
                   ref={pensilNamaRef}
                   type="button"
@@ -549,10 +550,13 @@ function HalamanBatch() {
                     <a
                       href="/Template_Kunci_Jawaban.pdf"
                       download="Template_Kunci_Jawaban.pdf"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks"
+                      className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-lg border-2 border-biru-utama bg-permukaan px-4 py-2 text-center font-semibold text-biru-utama hover:bg-biru-muda focus-visible:bg-biru-muda focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru-utama"
                     >
-                      <Download className="size-4" aria-hidden="true" />
-                      Unduh Template
+                      <Download
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                      Unduh Template Kunci Jawaban
                     </a>
                     <p className="text-sm leading-5 text-teks-redup">
                       Satu berkas untuk satu kunci jawaban soal. Isi hanya kunci

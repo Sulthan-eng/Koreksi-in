@@ -11,6 +11,7 @@ import Spinner from "./Spinner.jsx";
 function FormEditNamaBatch({
   idBatch,
   namaAwal,
+  ukuran = "standar",
   onSukses,
   onBatal,
   onSedangSimpan,
@@ -98,7 +99,11 @@ function FormEditNamaBatch({
                 tanganiBatal();
               }
             }}
-            className="h-11 w-full rounded-lg border border-garis bg-permukaan px-3 text-base font-normal text-teks aria-disabled:opacity-50 aria-invalid:border-kurang-mirip"
+            className={
+              ukuran === "judul"
+                ? "min-h-11 w-full rounded-lg border border-garis bg-permukaan px-3 py-1 text-3xl font-bold leading-9 text-teks aria-disabled:opacity-50 aria-invalid:border-kurang-mirip"
+                : "h-11 w-full rounded-lg border border-garis bg-permukaan px-3 text-base font-normal text-teks aria-disabled:opacity-50 aria-invalid:border-kurang-mirip"
+            }
           />
         </label>
         {galat && (
