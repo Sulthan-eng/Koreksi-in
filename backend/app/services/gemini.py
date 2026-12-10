@@ -217,9 +217,8 @@ def _prompt_ocr_kunci() -> str:
 def _system_instruction_judge() -> str:
     return (
         "Anda menilai kesetaraan klaim tiap jawaban peserta didik terhadap kunci jawaban, "
-        "dengan skala 0 sampai 100: 0 sampai 10 untuk jawaban salah atau hampir tidak sesuai "
-        "kunci; 11 sampai 49 untuk sebagian kecil benar; 50 sampai 79 untuk sebagian benar; "
-        "80 sampai 100 untuk benar.\n\n"
+        "dengan skala 0 sampai 100: 0 untuk jawaban salah; 1 sampai 39 untuk sebagian kecil "
+        "benar; 40 sampai 79 untuk sebagian benar; 80 sampai 100 untuk benar.\n\n"
         "Aturan penilaian:\n"
         "- Kunci jawaban adalah SATU-SATUNYA acuan isi. Jangan memakai pengetahuan umum Anda "
         "untuk menilai benar atau salah. Jawaban yang benar secara umum tetapi tidak sesuai "

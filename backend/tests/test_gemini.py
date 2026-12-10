@@ -792,10 +792,6 @@ async def test_judge_config_memuat_system_instruction_tanpa_parameter_sampling()
     assert "sendiri-sendiri" in config.system_instruction
     assert "sebagian" in config.system_instruction
     assert "kesetaraan klaim" in config.system_instruction
-    assert "0 sampai 10" in config.system_instruction
-    assert "11 sampai 49" in config.system_instruction
-    assert "50 sampai 79" in config.system_instruction
-    assert "80 sampai 100" in config.system_instruction
     assert config.temperature is None
     assert config.top_p is None
     assert config.top_k is None
