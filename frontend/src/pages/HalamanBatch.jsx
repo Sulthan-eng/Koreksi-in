@@ -542,6 +542,26 @@ function HalamanBatch() {
             <section className="flex flex-col gap-4 rounded-lg border border-garis bg-permukaan p-6 shadow-sm">
               <h2 className="text-lg font-semibold text-teks">Kunci Jawaban</h2>
 
+              {!bacaSaja &&
+                daftarFileJawaban.length === 0 &&
+                daftarSoal.length < batasSoal && (
+                  <div className="flex flex-col items-start gap-2">
+                    <a
+                      href="/Template_Kunci_Jawaban.pdf"
+                      download="Template_Kunci_Jawaban.pdf"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks"
+                    >
+                      <Download className="size-4" aria-hidden="true" />
+                      Unduh Template
+                    </a>
+                    <p className="text-sm leading-5 text-teks-redup">
+                      Satu berkas untuk satu kunci jawaban soal. Isi hanya kunci
+                      jawabannya (tanpa pertanyaan), simpan sebagai PDF, lalu
+                      unggah.
+                    </p>
+                  </div>
+                )}
+
               {pesanSukses &&
                 !formTerbuka &&
                 daftarFileJawaban.length === 0 && (
@@ -591,7 +611,7 @@ function HalamanBatch() {
                       >
                         Kunci Jawaban Soal ke-{daftarSoal.length + 1}
                       </label>
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div>
                         <input
                           type="file"
                           ref={refInputFileKunci}
@@ -617,20 +637,7 @@ function HalamanBatch() {
                           )}
                           Upload File
                         </button>
-                        <a
-                          href="/Template_Kunci_Jawaban.pdf"
-                          download="Template_Kunci_Jawaban.pdf"
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks"
-                        >
-                          <Download className="size-4" aria-hidden="true" />
-                          Unduh Template
-                        </a>
                       </div>
-                      <p className="text-sm leading-5 text-teks-redup">
-                        Satu berkas untuk satu kunci jawaban soal. Isi hanya
-                        kunci jawabannya (tanpa pertanyaan), simpan sebagai PDF,
-                        lalu unggah.
-                      </p>
                       <textarea
                         id="kunci_jawaban"
                         ref={refKunciTextarea}
