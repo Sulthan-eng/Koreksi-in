@@ -536,7 +536,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                                   ? `galat-edit-${item.id_koreksi}`
                                   : undefined
                               }
-                              className="w-full rounded-lg border border-garis bg-permukaan p-3 text-teks aria-invalid:border-kurang-mirip"
+                              className="w-full rounded-lg border border-garis bg-permukaan p-3 text-teks aria-invalid:border-galat"
                             />
                           </label>
                           {kesalahanEdit && (
@@ -600,7 +600,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                             className="mt-1 text-sm leading-5 max-lg:text-right"
                           />
                         ) : (
-                          <p className="mt-1 text-sm leading-5 text-kurang-mirip max-lg:text-right">
+                          <p className="mt-1 text-sm leading-5 text-galat max-lg:text-right">
                             Teks tersimpan, tetapi skor belum berhasil dihitung
                             ulang. Coba lagi.
                           </p>
@@ -656,7 +656,7 @@ function TabHasilKoreksi({ idBatch, daftarSoal, bacaSaja }) {
                                   ? `galat-nilai-${item.id_koreksi}`
                                   : undefined
                               }
-                              className="w-24 rounded-lg border border-garis bg-permukaan p-2 text-teks aria-invalid:border-kurang-mirip"
+                              className="w-24 rounded-lg border border-garis bg-permukaan p-2 text-teks aria-invalid:border-galat"
                             />
                           </label>
                           {kesalahanNilai && (

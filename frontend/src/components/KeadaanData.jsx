@@ -21,7 +21,7 @@ function KeadaanData({ keadaan, pesan, className = "" }) {
   if (keadaan === "gagal") {
     if (!pesan) return null;
     return (
-      <p role="alert" className={`text-kurang-mirip ${className}`.trim()}>
+      <p role="alert" className={`text-galat ${className}`.trim()}>
         {pesan}
       </p>
     );

@@ -21,6 +21,7 @@ class Kategori(enum.Enum):
     SANGAT_MIRIP = "sangat_mirip"
     CUKUP_MIRIP = "cukup_mirip"
     KURANG_MIRIP = "kurang_mirip"
+    TIDAK_MIRIP = "tidak_mirip"
 
 
 class Peran(enum.Enum):

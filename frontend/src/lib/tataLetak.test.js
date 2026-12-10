@@ -511,11 +511,23 @@ describe("render komponen nyata KebijakanPrivasi, Footer, dan tata letak", () =>
 });
 
 describe("integrasi tampilan Pemasaran, Beranda, dan Lencana batch Selesai", () => {
-  it("memakai warna hijau yang sama dengan status file Selesai untuk lencana batch_selesai", () => {
+  it("memakai warna hijau yang sama dengan status file Selesai untuk lencana batch_selesai serta memisahkan token kategori dan galat", () => {
     const lencanaSrc = bacaSumber("components/Lencana.jsx");
     assert.match(
       lencanaSrc,
       /batch_selesai:\s*\{\s*teks:\s*"Selesai",\s*kelas:\s*"bg-sangat-mirip-latar text-sangat-mirip"/,
+    );
+    assert.match(
+      lencanaSrc,
+      /gagal:\s*\{\s*teks:\s*"Gagal",\s*kelas:\s*"bg-galat-latar text-galat"/,
+    );
+    assert.match(
+      lencanaSrc,
+      /kurang_mirip:\s*\{\s*teks:\s*"Kurang Mirip",\s*kelas:\s*"bg-kurang-mirip-latar text-kurang-mirip"/,
+    );
+    assert.match(
+      lencanaSrc,
+      /tidak_mirip:\s*\{\s*teks:\s*"Tidak Mirip",\s*kelas:\s*"bg-tidak-mirip-latar text-tidak-mirip"/,
     );
   });
 
@@ -528,12 +540,13 @@ describe("integrasi tampilan Pemasaran, Beranda, dan Lencana batch Selesai", () 
       "nilai akhir tetap di tangan Anda",
       "Tanpa kartu kredit",
       "Dibaca dan diberi skor",
-      "3 Peserta Didik",
+      "4 Peserta Didik",
       "Alur kerja efisien",
       "Teknologi &amp; keunggulan",
       "Transparan &amp; fleksibel",
       'id="free-dan-pro"',
       "Free dan Pro",
+      "Kunci jawaban per batch",
       "Mulai gratis, tingkatkan kapan saja sesuai kebutuhan koreksi kelas Anda.",
       "Uji coba awal",
       "Untuk Pengajar aktif",
@@ -559,6 +572,7 @@ describe("integrasi tampilan Pemasaran, Beranda, dan Lencana batch Selesai", () 
       "Tanpa pemotongan biaya sepihak",
       "Tingkatkan akurasi",
       "isian singkat",
+      "Soal per batch",
     ];
     for (const teks of teksTerlarang) {
       assert.ok(
@@ -651,6 +665,6 @@ describe("integrasi tampilan Pemasaran, Beranda, dan Lencana batch Selesai", () 
       );
     }
     assert.match(tabelSrc, /Ubah Langganan/);
-    assert.match(tabelSrc, /text-kurang-mirip/);
+    assert.match(tabelSrc, /text-galat/);
   });
 });

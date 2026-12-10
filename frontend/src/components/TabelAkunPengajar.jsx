@@ -143,7 +143,7 @@ function TabelAkunPengajar({
                         onClick={(peristiwa) =>
                           onBukaNonaktifkan(akun, peristiwa.currentTarget)
                         }
-                        className={`${KELAS_TOMBOL_AKSI} text-kurang-mirip`}
+                        className={`${KELAS_TOMBOL_AKSI} text-galat`}
                       >
                         Nonaktifkan
                       </button>

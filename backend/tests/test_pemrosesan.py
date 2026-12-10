@@ -118,10 +118,14 @@ def _hapus_batch_lewat_sesi_lain(id_batch: uuid.UUID) -> None:
 
 
 def test_kategori_dari_skor_batas() -> None:
-    assert pemrosesan.kategori_dari_skor(39) == Kategori.KURANG_MIRIP
-    assert pemrosesan.kategori_dari_skor(40) == Kategori.CUKUP_MIRIP
+    assert pemrosesan.kategori_dari_skor(0) == Kategori.TIDAK_MIRIP
+    assert pemrosesan.kategori_dari_skor(10) == Kategori.TIDAK_MIRIP
+    assert pemrosesan.kategori_dari_skor(11) == Kategori.KURANG_MIRIP
+    assert pemrosesan.kategori_dari_skor(49) == Kategori.KURANG_MIRIP
+    assert pemrosesan.kategori_dari_skor(50) == Kategori.CUKUP_MIRIP
     assert pemrosesan.kategori_dari_skor(79) == Kategori.CUKUP_MIRIP
     assert pemrosesan.kategori_dari_skor(80) == Kategori.SANGAT_MIRIP
+    assert pemrosesan.kategori_dari_skor(100) == Kategori.SANGAT_MIRIP
 
 
 def test_buat_grup_file_tunggal_besar_tetap_satu_grup() -> None:
@@ -168,7 +172,7 @@ async def test_jawaban_kosong_tidak_memicu_judge(
     hasil = await db_session.scalar(select(HasilKoreksi).where(HasilKoreksi.id_file == fj.id_file))
     assert hasil.teks_ocr == ""
     assert hasil.skor_sistem == 0
-    assert hasil.kategori == Kategori.KURANG_MIRIP
+    assert hasil.kategori == Kategori.TIDAK_MIRIP
     await db_session.refresh(fj)
     assert fj.status_proses == StatusProses.SELESAI
 
@@ -1170,7 +1174,7 @@ async def test_ocr_ulang_memetakan_indeks_file_hilang_ke_grup_asal(
     assert peta_hasil[(files[3].id_file, s1)].skor_sistem == 85
     assert peta_hasil[(files[3].id_file, s2)].teks_ocr == ""
     assert peta_hasil[(files[3].id_file, s2)].skor_sistem == 0
-    assert peta_hasil[(files[3].id_file, s2)].kategori == Kategori.KURANG_MIRIP
+    assert peta_hasil[(files[3].id_file, s2)].kategori == Kategori.TIDAK_MIRIP
 
 
 async def test_ocr_ulang_lembar_kosong_tetap_nol_setelah_tepat_satu_kali_ulang(
@@ -1197,7 +1201,7 @@ async def test_ocr_ulang_lembar_kosong_tetap_nol_setelah_tepat_satu_kali_ulang(
         )
         assert hasil.teks_ocr == ""
         assert hasil.skor_sistem == 0
-        assert hasil.kategori == Kategori.KURANG_MIRIP
+        assert hasil.kategori == Kategori.TIDAK_MIRIP
 
 
 async def test_ocr_tidak_diulang_bila_semua_file_punya_item(
@@ -1270,7 +1274,7 @@ async def test_ocr_tidak_diulang_bila_hanya_sebagian_nomor_soal_kosong(
     assert hasil_s1.skor_sistem == 82
     assert hasil_s2.teks_ocr == ""
     assert hasil_s2.skor_sistem == 0
-    assert hasil_s2.kategori == Kategori.KURANG_MIRIP
+    assert hasil_s2.kategori == Kategori.TIDAK_MIRIP
     await db_session.refresh(fj)
     assert fj.status_proses == StatusProses.SELESAI
 

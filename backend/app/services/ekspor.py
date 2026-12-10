@@ -55,6 +55,7 @@ _LABEL_KATEGORI: dict[Kategori, str] = {
     Kategori.SANGAT_MIRIP: "Sangat Mirip",
     Kategori.CUKUP_MIRIP: "Cukup Mirip",
     Kategori.KURANG_MIRIP: "Kurang Mirip",
+    Kategori.TIDAK_MIRIP: "Tidak Mirip",
 }
 
 

@@ -136,7 +136,7 @@ function DialogUbahLangganan({ akun, onBatal, onSimpan }) {
                   : undefined
               }
               aria-describedby={galat ? idGalat : undefined}
-              className="h-11 w-full rounded-lg border border-garis bg-permukaan px-3 text-teks aria-invalid:border-kurang-mirip disabled:opacity-50"
+              className="h-11 w-full rounded-lg border border-garis bg-permukaan px-3 text-teks aria-invalid:border-galat disabled:opacity-50"
             />
           </label>
         )}

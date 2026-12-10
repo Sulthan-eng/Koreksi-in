@@ -25,7 +25,7 @@ BATAS_PER_JENIS_AKUN: dict[StatusLangganan, BatasAkun] = {
     ),
     StatusLangganan.PRO: BatasAkun(
         maks_batch_aktif=None,
-        maks_soal_per_batch=30,
+        maks_soal_per_batch=50,
         maks_jawaban_per_batch=50,
     ),
 }

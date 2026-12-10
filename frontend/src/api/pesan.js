@@ -1,7 +1,7 @@
 // Angka batas di bawah harus sama persis dengan tabel batas di docs/SPEC.md bagian 4 (dan backend/app/services/langganan.py).
 export const BATAS_PER_AKUN = {
   free: { soalPerBatch: 15, jawabanPerBatch: 15 },
-  pro: { soalPerBatch: 30, jawabanPerBatch: 50 },
+  pro: { soalPerBatch: 50, jawabanPerBatch: 50 },
 };
 
 export function batasSoalUntukAkun(statusLangganan) {

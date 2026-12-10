@@ -96,7 +96,7 @@ const PETA_PAKET_PRO = new Map(
 
 export const DAFTAR_MANFAAT_PRO = [
   "Batch aktif tidak dibatasi",
-  "30 soal per batch",
+  "50 kunci jawaban per batch",
   "50 jawaban per batch",
   "Ekspor rekap nilai",
 ];

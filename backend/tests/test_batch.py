@@ -1046,7 +1046,7 @@ async def test_buat_batch_akun_pro_kedaluwarsa_diperlakukan_sebagai_free(
     assert b3_sukses.status_code == 201
 
 
-async def test_tambah_soal_akun_pro_sampai_30_sukses_dan_ke_31_ditolak(
+async def test_tambah_soal_akun_pro_sampai_50_sukses_dan_ke_51_ditolak(
     client: AsyncClient, db_session: AsyncSession
 ) -> None:
     token = await _token(client)
@@ -1060,7 +1060,7 @@ async def test_tambah_soal_akun_pro_sampai_30_sukses_dan_ke_31_ditolak(
     buat = await client.post("/api/batch", json={"nama_batch": "Batch Pro"}, headers=_auth(token))
     id_batch = buat.json()["id_batch"]
 
-    for nomor in range(1, 31):
+    for nomor in range(1, 51):
         response = await client.post(
             f"/api/batch/{id_batch}/soal",
             json={"kunci_jawaban": f"Kunci {nomor}"},
@@ -1069,15 +1069,15 @@ async def test_tambah_soal_akun_pro_sampai_30_sukses_dan_ke_31_ditolak(
         assert response.status_code == 201
         assert response.json()["no_soal"] == nomor
 
-    ke_31 = await client.post(
+    ke_51 = await client.post(
         f"/api/batch/{id_batch}/soal",
-        json={"kunci_jawaban": "Kunci ke-31"},
+        json={"kunci_jawaban": "Kunci ke-51"},
         headers=_auth(token),
     )
-    assert ke_31.status_code == 400
-    assert ke_31.json() == {
+    assert ke_51.status_code == 400
+    assert ke_51.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 30 kunci jawaban per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 50 kunci jawaban per batch.",
     }
 
 

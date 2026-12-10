@@ -329,7 +329,7 @@ function Beranda() {
                     }
                     aria-invalid={kesalahanForm ? "true" : undefined}
                     aria-describedby={kesalahanForm ? "galat-nama" : undefined}
-                    className="h-11 w-full rounded-lg border border-garis bg-permukaan px-3 text-teks aria-invalid:border-kurang-mirip"
+                    className="h-11 w-full rounded-lg border border-garis bg-permukaan px-3 text-teks aria-invalid:border-galat"
                   />
                 </label>
                 {kesalahanForm && (

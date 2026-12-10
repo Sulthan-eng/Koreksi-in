@@ -313,7 +313,7 @@ async def test_ocr_kunci_batas_soal_tercapai(client: AsyncClient, monkeypatch) -
     }
 
 
-async def test_ocr_kunci_akun_pro_batas_30_soal(
+async def test_ocr_kunci_akun_pro_batas_50_soal(
     client: AsyncClient, db_session: AsyncSession, monkeypatch
 ) -> None:
     token = await _token(client)
@@ -326,37 +326,37 @@ async def test_ocr_kunci_akun_pro_batas_30_soal(
     db_session.add_all(
         [
             Soal(id_batch=uuid.UUID(id_batch), no_soal=nomor, kunci_jawaban=f"Kunci {nomor}")
-            for nomor in range(1, 30)
+            for nomor in range(1, 50)
         ]
     )
     await db_session.commit()
-    _mock_ocr_kunci(monkeypatch, teks="Kunci soal ke-30")
+    _mock_ocr_kunci(monkeypatch, teks="Kunci soal ke-50")
 
-    # Saat baru ada 29 soal, OCR kunci soal ke-30 masih diizinkan.
-    res_ke_30 = await client.post(
+    # Saat baru ada 49 soal, OCR kunci soal ke-50 masih diizinkan.
+    res_ke_50 = await client.post(
         f"/api/batch/{id_batch}/soal/ocr-kunci",
         files={"file": ("kunci.png", _PNG, "image/png")},
         headers=_auth(token),
     )
-    assert res_ke_30.status_code == 200
-    assert res_ke_30.json() == {"teks": "Kunci soal ke-30"}
+    assert res_ke_50.status_code == 200
+    assert res_ke_50.json() == {"teks": "Kunci soal ke-50"}
 
-    # Tambah soal ke-30, lalu OCR kunci berikutnya ditolak.
+    # Tambah soal ke-50, lalu OCR kunci berikutnya ditolak.
     await client.post(
         f"/api/batch/{id_batch}/soal",
-        json={"kunci_jawaban": "Kunci 30"},
+        json={"kunci_jawaban": "Kunci 50"},
         headers=_auth(token),
     )
 
-    res_ke_31 = await client.post(
+    res_ke_51 = await client.post(
         f"/api/batch/{id_batch}/soal/ocr-kunci",
         files={"file": ("kunci.png", _PNG, "image/png")},
         headers=_auth(token),
     )
-    assert res_ke_31.status_code == 400
-    assert res_ke_31.json() == {
+    assert res_ke_51.status_code == 400
+    assert res_ke_51.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 30 kunci jawaban per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 50 kunci jawaban per batch.",
     }
 
 

@@ -1,7 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { PESAN_KODE } from "../api/pesan.js";
 import {
+  PESAN_KODE,
+  batasSoalUntukAkun,
+  pesanSudahMaksimalSoal,
+} from "../api/pesan.js";
+import {
+  DAFTAR_MANFAAT_PRO,
   DAFTAR_PAKET_PRO,
   JEDA_POLLING_TRANSAKSI_MS,
   MAKS_PERCOBAAN_POLLING_TRANSAKSI,
@@ -51,6 +56,16 @@ describe("paket Pro dan ringkasan", () => {
     assert.equal(
       persenHematPaket({ durasiHari: 90, nominal: 90000 }, DAFTAR_PAKET_PRO[0]),
       0,
+    );
+  });
+
+  it("memuat manfaat Pro 50 kunci jawaban per batch dan batas akun yang selaras", () => {
+    assert.ok(DAFTAR_MANFAAT_PRO.includes("50 kunci jawaban per batch"));
+    assert.equal(batasSoalUntukAkun("free"), 15);
+    assert.equal(batasSoalUntukAkun("pro"), 50);
+    assert.equal(
+      pesanSudahMaksimalSoal("pro"),
+      "Sudah mencapai jumlah maksimal 50 kunci jawaban per batch.",
     );
   });
 });

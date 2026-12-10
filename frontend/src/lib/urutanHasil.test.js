@@ -46,6 +46,13 @@ const SAMPEL = [
     kategori: "sangat_mirip",
     skor_revisi: null,
   },
+  {
+    id_koreksi: "6",
+    nama_peserta_didik: "Dina",
+    skor_sistem: 8,
+    kategori: "tidak_mirip",
+    skor_revisi: 40,
+  },
 ];
 
 describe("OPSI_URUTAN_HASIL", () => {
@@ -61,7 +68,7 @@ describe("OPSI_URUTAN_HASIL", () => {
         "Skor kemiripan (tertinggi)",
         "Skor kemiripan (terendah)",
         "Kategori (Sangat Mirip dulu)",
-        "Kategori (Kurang Mirip dulu)",
+        "Kategori (Tidak Mirip dulu)",
       ],
     );
     assert.equal(OPSI_URUTAN_HASIL[0].nilai, URUTAN_BAWAAN);
@@ -79,7 +86,7 @@ describe("urutkanHasilKoreksi", () => {
     assert.deepEqual(SAMPEL, salinanAwal);
     assert.deepEqual(
       hasilBawaan.map((x) => x.id_koreksi),
-      ["1", "2", "3", "4", "5"],
+      ["1", "2", "3", "4", "5", "6"],
     );
   });
 
@@ -87,13 +94,13 @@ describe("urutkanHasilKoreksi", () => {
     const naik = urutkanHasilKoreksi(SAMPEL, "nama_naik");
     assert.deepEqual(
       naik.map((x) => x.nama_peserta_didik),
-      ["andi pratama", "Budi Santoso", "Citra", "jawa2", "jawa10"],
+      ["andi pratama", "Budi Santoso", "Citra", "Dina", "jawa2", "jawa10"],
     );
 
     const turun = urutkanHasilKoreksi(SAMPEL, "nama_turun");
     assert.deepEqual(
       turun.map((x) => x.nama_peserta_didik),
-      ["jawa10", "jawa2", "Citra", "Budi Santoso", "andi pratama"],
+      ["jawa10", "jawa2", "Dina", "Citra", "Budi Santoso", "andi pratama"],
     );
   });
 
@@ -107,6 +114,7 @@ describe("urutkanHasilKoreksi", () => {
         ["sangat_mirip", "jawa10"],
         ["cukup_mirip", "Budi Santoso"],
         ["kurang_mirip", "andi pratama"],
+        ["tidak_mirip", "Dina"],
       ],
     );
 
@@ -114,6 +122,7 @@ describe("urutkanHasilKoreksi", () => {
     assert.deepEqual(
       terendah.map((x) => [x.kategori, x.nama_peserta_didik]),
       [
+        ["tidak_mirip", "Dina"],
         ["kurang_mirip", "andi pratama"],
         ["cukup_mirip", "Budi Santoso"],
         ["sangat_mirip", "Citra"],
@@ -131,6 +140,7 @@ describe("urutkanHasilKoreksi", () => {
         [90, "jawa2"],
         [70, "andi pratama"],
         [70, "Budi Santoso"],
+        [40, "Dina"],
         [null, "Citra"],
         [null, "jawa10"],
       ],
@@ -140,6 +150,7 @@ describe("urutkanHasilKoreksi", () => {
     assert.deepEqual(
       terendah.map((x) => [x.skor_revisi, x.nama_peserta_didik]),
       [
+        [40, "Dina"],
         [70, "andi pratama"],
         [70, "Budi Santoso"],
         [90, "jawa2"],
@@ -153,7 +164,7 @@ describe("urutkanHasilKoreksi", () => {
     const denganNull = [
       ...SAMPEL,
       {
-        id_koreksi: "6",
+        id_koreksi: "7",
         nama_peserta_didik: "Ayu",
         skor_sistem: null,
         kategori: null,
@@ -170,6 +181,7 @@ describe("urutkanHasilKoreksi", () => {
         [80, "jawa10"],
         [65, "Budi Santoso"],
         [30, "andi pratama"],
+        [8, "Dina"],
         [null, "Ayu"],
       ],
     );
@@ -178,6 +190,7 @@ describe("urutkanHasilKoreksi", () => {
     assert.deepEqual(
       terendah.map((x) => [x.skor_sistem, x.nama_peserta_didik]),
       [
+        [8, "Dina"],
         [30, "andi pratama"],
         [65, "Budi Santoso"],
         [80, "jawa2"],
@@ -300,6 +313,10 @@ describe("statusKontrolUrutan dan pengumumanUrutan", () => {
     assert.equal(
       pengumumanUrutan("nilai_akhir_naik"),
       "Diurutkan menurut Nilai akhir (terendah).",
+    );
+    assert.equal(
+      pengumumanUrutan("kategori_terendah"),
+      "Diurutkan menurut Kategori (Tidak Mirip dulu).",
     );
     assert.equal(pengumumanUrutan("bawaan"), "Diurutkan menurut Default.");
     assert.equal(pengumumanUrutan("tidak_ada"), "");
