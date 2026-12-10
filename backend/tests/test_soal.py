@@ -309,7 +309,7 @@ async def test_ocr_kunci_batas_soal_tercapai(client: AsyncClient, monkeypatch) -
     assert response.status_code == 400
     assert response.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 15 soal per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 15 kunci jawaban per batch.",
     }
 
 
@@ -356,7 +356,7 @@ async def test_ocr_kunci_akun_pro_batas_30_soal(
     assert res_ke_31.status_code == 400
     assert res_ke_31.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 30 soal per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 30 kunci jawaban per batch.",
     }
 
 
@@ -387,7 +387,7 @@ async def test_ocr_kunci_akun_pro_kedaluwarsa_di_atas_batas_free_ditolak(
     assert response.status_code == 400
     assert response.json() == {
         "kode": "BATAS_SOAL_TERLAMPAUI",
-        "pesan": "Sudah mencapai jumlah maksimal 15 soal per batch.",
+        "pesan": "Sudah mencapai jumlah maksimal 15 kunci jawaban per batch.",
     }
 
 

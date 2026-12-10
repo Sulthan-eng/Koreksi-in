@@ -14,7 +14,7 @@ export function batasJawabanUntukAkun(statusLangganan) {
 }
 
 export function pesanSudahMaksimalSoal(statusLangganan) {
-  return `Sudah mencapai jumlah maksimal ${batasSoalUntukAkun(statusLangganan)} soal per batch.`;
+  return `Sudah mencapai jumlah maksimal ${batasSoalUntukAkun(statusLangganan)} kunci jawaban per batch.`;
 }
 
 export function pesanSisaSlotJawaban(sisa) {
@@ -105,16 +105,18 @@ export const PESAN_KODE = {
   KUNCI_MENGANDUNG_EMOJI: "Kunci jawaban tidak boleh mengandung emoji.",
   BATAS_SOAL_TERLAMPAUI: pesanSudahMaksimalSoal("free"),
   BATAS_JAWABAN_TERLAMPAUI: `Upload ditolak: batas jawaban akun Free adalah ${BATAS_PER_AKUN.free.jawabanPerBatch}, tersisa 0 slot. Kurangi jumlah file atau upgrade ke Pro.`,
-  SOAL_SETELAH_JAWABAN: "Soal tidak dapat ditambah setelah jawaban diunggah.",
+  SOAL_SETELAH_JAWABAN:
+    "Kunci jawaban tidak dapat ditambah setelah jawaban diunggah.",
   GAGAL_BUAT_BATCH: "Gagal membuat batch, silakan coba lagi",
   GAGAL_UBAH_NAMA_BATCH: "Gagal mengubah nama batch, silakan coba lagi",
-  GAGAL_TAMBAH_SOAL: "Gagal menambah soal, silakan coba lagi.",
-  BELUM_ADA_SOAL: "Tambahkan minimal satu soal sebelum mengunggah jawaban.",
-  BELUM_ADA_SOAL_BATCH: "Belum ada soal pada batch ini.",
+  GAGAL_TAMBAH_SOAL: "Gagal menambah kunci jawaban, silakan coba lagi.",
+  BELUM_ADA_SOAL:
+    "Tambahkan minimal satu kunci jawaban sebelum mengunggah jawaban.",
+  BELUM_ADA_SOAL_BATCH: "Belum ada kunci jawaban pada batch ini.",
   KUNCI_TERSIMPAN: "Kunci jawaban tersimpan.",
   SUDAH_MAKSIMAL_SOAL: pesanSudahMaksimalSoal("free"),
   PERINGATAN_SEBELUM_UNGGAH:
-    "Pastikan semua soal sudah ditambahkan. Setelah jawaban diunggah, soal tidak dapat ditambah lagi.",
+    "Pastikan semua kunci jawaban sudah ditambahkan. Setelah jawaban diunggah, kunci jawaban tidak dapat ditambah lagi.",
   GAGAL_STATUS_PEMROSESAN:
     "Gagal memuat status pemrosesan, coba muat ulang halaman",
   KONEKSI_TERPUTUS: "Koneksi internet terputus, coba muat ulang halaman.",

@@ -28,8 +28,7 @@ Istilah UI wajib Bahasa Indonesia. Nama di kode mengikuti ERD (Indonesia), lihat
 | Admin | `Pengguna.peran = 'admin'` | Mengelola akun Pengajar dan memantau penggunaan. Dibuat developer, tidak ada menu tambah Admin |
 | Peserta didik | kolom `nama_peserta_didik` | Hanya nama yang diketik Pengajar, tanpa akun |
 | Batch Koreksi | tabel `Batch` | Satu sesi koreksi berisi soal dan lembar jawaban. Status Aktif atau Selesai |
-| Soal | tabel `Soal` | Satu butir. Hanya menyimpan nomor dan kunci jawaban, TIDAK menyimpan teks soal |
-| Kunci Jawaban | `Soal.kunci_jawaban` | Teks jawaban benar |
+| Kunci Jawaban | tabel `Soal`, kolom `kunci_jawaban` | Satu butir hanya menyimpan nomor dan teks kunci jawaban (TIDAK menyimpan teks soal). Di UI bagian kunci jawaban memakai label "Kunci Jawaban" dan "Kunci Jawaban Soal ke-N"; di Dashboard Hasil Koreksi dan ekspor tetap "Soal N" |
 | Lembar Jawaban | tabel `File_Jawaban` | Satu file (foto, scan, PDF) milik satu peserta didik, boleh berisi jawaban beberapa soal |
 | Hasil Koreksi | tabel `Hasil_Koreksi` | Satu baris per Lembar Jawaban per Soal |
 | Skor Kemiripan | `Hasil_Koreksi.skor_sistem` | Bilangan bulat 0 sampai 100 dari LLM-judge |
@@ -58,7 +57,7 @@ Status: **Selesai** (sudah di kode dan lolos uji), **Perbaikan** (sudah ada, ada
 | FR8 | Unggah jawaban peserta didik | UC-05 | Selesai. Batas jumlah jawaban per akun berlaku lewat FR18 |
 | FR9 | Nama peserta didik diisi manual | UC-05 | Selesai |
 | FR10 | OCR jawaban peserta didik | UC-05 | Selesai |
-| FR11 | Status pemrosesan per file dan Coba Lagi manual | UC-06 | Selesai (status di daftar file pada tab Soal dan Jawaban; Coba Lagi manual) |
+| FR11 | Status pemrosesan per file dan Coba Lagi manual | UC-06 | Selesai (status di daftar file pada tab Kunci dan Jawaban; Coba Lagi manual) |
 | FR12 | Hitung skor kemiripan | - | Selesai |
 | FR13 | Petakan skor ke kategori (ambang tetap 80 dan 40) | - | Selesai |
 | FR14 | Tabel Dashboard Hasil Koreksi, termasuk urutkan hasil | UC-07 dan UC-26 | Selesai |
@@ -98,8 +97,8 @@ Aturan umum:
 
 - Lembar jawaban WAJIB mencantumkan nomor soal. Sistem memisahkan jawaban per soal berdasarkan nomor itu.
 - Satu soal punya satu kunci berupa teks. Kunci diketik atau berasal dari OCR file kunci lalu diedit Pengajar (FR5 sampai FR7, F-KUNCI-FILE). Yang tersimpan tetap teks.
-- Nomor soal dibuat sistem berurutan (1, 2, 3, dst). Tampilan per soal berjudul "Soal 1", "Soal 2".
-- Soal TIDAK BOLEH ditambah setelah ada Lembar Jawaban pertama di batch itu. Pesan: "Soal tidak dapat ditambah setelah jawaban diunggah."
+- Nomor soal dibuat sistem berurutan (1, 2, 3, dst). Tampilan per butir di bagian kunci jawaban berjudul "Kunci Jawaban Soal ke-1", "Kunci Jawaban Soal ke-2".
+- Kunci jawaban TIDAK BOLEH ditambah setelah ada Lembar Jawaban pertama di batch itu. Pesan: "Kunci jawaban tidak dapat ditambah setelah jawaban diunggah."
 - Format file jawaban: PDF, PNG, JPG/JPEG. Maksimal 10 MB per file. PDF maksimal 15 halaman. Validasi berdasarkan isi file (signature byte), bukan hanya ekstensi.
 - Unggahan bersifat all-or-nothing per kiriman: jika satu file atau satu nama dalam satu kiriman tidak valid, TOLAK kiriman itu, simpan apa pun tidak untuk kiriman itu, dan tampilkan alasannya.
 - Nama peserta didik diisi per file, tidak boleh kosong (setelah trim), maksimal 100 karakter. Nama yang sama boleh dipakai berulang.
@@ -235,13 +234,13 @@ Edit Nama Batch (FR3, UC-25): Pengajar mengubah nama batch berstatus `aktif` mau
 
 ### F-KUNCI (FR4, UC-04, hanya ketik)
 Endpoint (prefix `/api/batch/{id_batch}/soal`, semua butuh login Pengajar): `GET` (daftar soal urut `no_soal`), `POST` (`{kunci_jawaban}` → `SoalResponse`, `no_soal` dibuat sistem berurutan, tidak diterima dari klien).
-Di tab Soal dan Jawaban (`docs/UI.md` bagian 5, Seksi "Soal dan Kunci Jawaban"):
-1. Pengajar menambah soal berikutnya ("Soal N"), mengetik kunci, lalu menyimpan.
-2. Sistem memvalidasi tidak kosong dan tidak mengandung emoji, menyimpan, dan menambahkan soal ke daftar (hanya baca).
+Di tab Kunci dan Jawaban (`docs/UI.md` bagian 5, Seksi "Kunci Jawaban"):
+1. Pengajar menambah kunci jawaban berikutnya ("Kunci Jawaban Soal ke-N"), mengetik kunci, lalu menyimpan.
+2. Sistem memvalidasi tidak kosong dan tidak mengandung emoji, menyimpan, dan menambahkan kunci jawaban ke daftar (hanya baca).
 - Kunci kosong atau hanya spasi: tolak di aplikasi dengan `KUNCI_KOSONG` (bagian 10), tanpa permintaan terkirim.
 - Kunci mengandung emoji: tolak di aplikasi dan di server dengan `KUNCI_MENGANDUNG_EMOJI` (bagian 10), tanpa permintaan terkirim bila tertolak di aplikasi. Simbol ilmiah biasa tetap diterima; definisi rentang emoji ada di implementasi (`backend/app/services/soal.py`).
-- Soal di atas batas jenis akun (15 untuk Free, 30 untuk Pro; FR18) atau penambahan setelah ada lembar jawaban: ditolak dengan `BATAS_SOAL_TERLAMPAUI` atau `SOAL_SETELAH_JAWABAN` (bagian 4 dan 10). Saat batas soal sudah tercapai, tombol tambah soal diganti pesan `BATAS_SOAL_TERLAMPAUI` agar Pengajar tidak membuka form yang pasti ditolak.
-- Gagal simpan: `GAGAL_TAMBAH_SOAL` (bagian 10), soal tidak ditambahkan, Pengajar boleh mencoba lagi.
+- Kunci jawaban di atas batas jenis akun (15 untuk Free, 30 untuk Pro; FR18) atau penambahan setelah ada lembar jawaban: ditolak dengan `BATAS_SOAL_TERLAMPAUI` atau `SOAL_SETELAH_JAWABAN` (bagian 4 dan 10). Saat batas sudah tercapai, tombol "Tambah Kunci Jawaban" diganti pesan `BATAS_SOAL_TERLAMPAUI` agar Pengajar tidak membuka form yang pasti ditolak.
+- Gagal simpan: `GAGAL_TAMBAH_SOAL` (bagian 10), kunci jawaban tidak ditambahkan, Pengajar boleh mencoba lagi.
 
 ### F-UNGGAH (FR8, FR9, FR11 bagian tampilan, UC-05, UC-06)
 Endpoint (prefix `/api/batch/{id_batch}/file-jawaban`, semua butuh login Pengajar, isolasi batch sama seperti F-KUNCI): `GET` (daftar file jawaban batch itu urut `diunggah_pada` naik, masing-masing `{id_file, nama_peserta_didik, status_proses, pesan_error}`), `POST` (multipart: `files` (0-10 file) dan `nama_peserta_didik` (daftar nama sejajar urutan file) → daftar `FileJawabanResponse` yang baru dibuat, status 201).
@@ -272,7 +271,7 @@ Tab tabel Dashboard Hasil Koreksi (`docs/UI.md` bagian 5, Tab Dashboard Hasil Ko
 ### Rincian per fitur
 Bagian ini memuat aturan dan pesan fitur supaya agent tahu batasnya. Status tiap fitur mengacu ke bagian 3. Untuk fitur yang masih berstatus "Belum dikerjakan", endpoint, nama kolom baru, dan kode error diputuskan di Plan mode saat fitur diminta.
 
-**F-KUNCI-FILE (FR5, FR6, FR7, UC-04 alur alternatif, backend dan frontend lolos ujung ke ujung di localhost).** Di form "Tambah Soal" ada opsi "Upload File" (gambar atau PDF) berdampingan dengan kolom teks kunci (bukan mode terpisah). File dikirim ke OCR (satu panggilan Gemini, lewat `services/gemini.py`, dengan indikator loading), hasilnya mengisi kolom teks yang sama dan dapat diedit sebelum "Simpan Kunci Jawaban" (yang sudah ada, F-KUNCI, tetap satu-satunya aksi yang menyimpan).
+**F-KUNCI-FILE (FR5, FR6, FR7, UC-04 alur alternatif, backend dan frontend lolos ujung ke ujung di localhost).** Di form "Tambah Kunci Jawaban" ada opsi "Upload File" (gambar atau PDF) berdampingan dengan tombol "Unduh Template" (mengunduh berkas statis `/Template_Kunci_Jawaban.pdf` dari `frontend/public/`, disertai petunjuk singkat satu berkas untuk satu kunci jawaban soal tanpa pertanyaan) di atas kolom teks kunci (bukan mode terpisah). File dikirim ke OCR (satu panggilan Gemini, lewat `services/gemini.py`, dengan indikator loading), hasilnya mengisi kolom teks yang sama dan dapat diedit sebelum "Simpan Kunci Jawaban" (yang sudah ada, F-KUNCI, tetap satu-satunya aksi yang menyimpan).
 
 Backend: `POST /api/batch/{id_batch}/soal/ocr-kunci` (login Pengajar, isolasi batch sama seperti F-KUNCI), multipart dengan **satu** field `file` (bukan daftar — desain endpoint sendiri yang membatasi satu file per panggilan, tanpa kode error terpisah untuk itu). Sukses → `{teks}`, status 200. **Stateless**: file tidak pernah ditulis ke `UPLOAD_DIR` atau database, hanya diproses lalu dibuang; tidak menyentuh tabel `Soal`. Pemeriksaan SEBELUM memanggil Gemini (hemat kuota untuk file yang pasti ditolak), memakai fungsi bersama `pastikan_bisa_tambah_soal` yang juga dipakai F-KUNCI (bukan disalin): batch Aktif (`BATCH_SUDAH_SELESAI`), belum ada lembar jawaban (`SOAL_SETELAH_JAWABAN`), belum mencapai batas soal (`BATAS_SOAL_TERLAMPAUI`). Setelah pemeriksaan tersebut selesai, transaksi baca database segera diakhiri agar koneksi pool dilepaskan sebelum validasi berkas dan pemanggilan Gemini. Lalu validasi file memakai ulang `baca_dan_validasi_file` dari F-UNGGAH (`TIDAK_ADA_FILE` bila kosong, `FORMAT_FILE_TIDAK_DIDUKUNG`, `FILE_TERLALU_BESAR`, `PDF_TERLALU_BANYAK_HALAMAN`, `PDF_TIDAK_DAPAT_DIBACA`). Hasil OCR kosong, hanya spasi, atau mengandung penanda khusus `[[TIDAK_ADA_TEKS]]` (prompt di `gemini.py` meminta model membalas PERSIS dengan penanda ini, tanpa kalimat penjelas, bila berkas tidak berisi teks yang dapat dibaca — menghindari kalimat bebas lolos masuk ke kolom kunci) diperlakukan sebagai gagal dengan `OCR_KUNCI_GAGAL` (500, bagian 10; menutupi kuota harian habis, gagal sementara setelah retry, gagal permanen, hasil kosong, dan penanda tidak ada teks). Pemeriksaan memakai "mengandung" bukan "sama dengan", agar tetap tertangkap bila model menambahkan spasi atau teks lain di sekitar penanda. Batas yang diketahui: penanda ini bergantung pada kepatuhan model terhadap instruksi prompt (bukan dijamin struktur keluaran), jadi tinjauan Pengajar di kolom teks sebelum "Simpan Kunci Jawaban" tetap jaring pengaman terakhir bila model lolos membalas kalimat bebas lain.
 
@@ -280,7 +279,7 @@ Aturan waktu (NFR1, pengecualian dari kebijakan retry OCR jawaban/judge di bagia
 
 Panggilan OCR kunci memakai anggaran RPD harian yang sama dengan pemrosesan jawaban (setiap panggilan "berharga" 1); tidak ada batas pemakaian per Pengajar.
 
-Frontend (`HalamanBatch.jsx`): gagal baca menampilkan `OCR_KUNCI_GAGAL` (bagian 10) di slot galat yang sama dengan `KUNCI_KOSONG` tanpa mengubah isi kolom. Jika kolom sudah berisi teks, dialog konfirmasi penggantian muncul **sebelum** OCR dipanggil agar menekan Batal tidak memboroskan kuota Gemini. File kunci disimpan di state terpisah dari file jawaban sehingga tidak memicu peringatan tinggalkan halaman milik F-UNGGAH. Detail tombol, penguncian `aria-disabled`/`readOnly`, pengosongan `<input type="file">`, dan teks dialog mengikuti `docs/UI.md` bagian 5 (Seksi "Soal dan Kunci Jawaban").
+Frontend (`HalamanBatch.jsx`): gagal baca menampilkan `OCR_KUNCI_GAGAL` (bagian 10) di slot galat yang sama dengan `KUNCI_KOSONG` tanpa mengubah isi kolom. Jika kolom sudah berisi teks, dialog konfirmasi penggantian muncul **sebelum** OCR dipanggil agar menekan Batal tidak memboroskan kuota Gemini. File kunci disimpan di state terpisah dari file jawaban sehingga tidak memicu peringatan tinggalkan halaman milik F-UNGGAH. Detail tombol, tautan "Unduh Template", penguncian `aria-disabled`/`readOnly`, pengosongan `<input type="file">`, dan teks dialog mengikuti `docs/UI.md` bagian 5 (Seksi "Kunci Jawaban").
 
 **F-RETRY (FR11 bagian retry, UC-06).** Backend dan frontend lolos ujung ke ujung di localhost. Tombol "Coba Lagi" pada file berstatus Gagal mengirim ulang file itu sendiri (bukan grup aslinya) ke OCR, selalu mulai dari OCR lagi (tidak ada jalur "hanya judge" meski OCR sebelumnya sudah berhasil), dan mengubah status file itu menjadi Diproses. Tidak ada batas jumlah Coba Lagi. `File_Jawaban.jumlah_retry` bertambah satu setiap Coba Lagi manual diterima; retry otomatis (bagian 8) tidak dihitung. Tidak tersedia untuk batch Selesai.
 Backend: `POST /api/batch/{id_batch}/file-jawaban/{id_file}/coba-lagi` (login Pengajar, isolasi batch sama seperti F-KUNCI) → `FileJawabanResponse` dengan `status_proses = "diproses"`, status 200. Hanya file berstatus `gagal` yang bisa dicoba ulang: peralihan `gagal` → `diproses` beserta `jumlah_retry + 1` dan pengosongan `pesan_error` dilakukan lewat satu UPDATE bersyarat (`WHERE status_proses = 'gagal'`) agar dua klik berturut-turut tidak memicu dua pemrosesan — klik kedua tidak mengubah baris apa pun dan mendapat galat yang sama seperti file bukan Gagal. Pemrosesan berjalan di latar belakang seperti unggahan (endpoint langsung merespons, lalu memanggil ulang fungsi pemrosesan yang sama persis dengan unggahan — tidak ada jalur Gemini baru); hasil koreksi memakai upsert yang sudah ada (kunci `id_file` + `id_soal`) sehingga `skor_revisi` dan `skor_hitung_ulang` tidak pernah tersentuh oleh Coba Lagi. File berstatus `diproses` atau `selesai`: 400 `FILE_BUKAN_GAGAL`. Batch Selesai: 400 `BATCH_SUDAH_SELESAI`. File tidak ada atau bukan milik batch itu: 404 `FILE_JAWABAN_TIDAK_DITEMUKAN`. Kegagalan tak terduga saat commit: 500 `GAGAL_COBA_LAGI`. Sama seperti unggahan (F-UNGGAH): jika server mati di antara commit status `diproses` dan mulainya tugas latar pemrosesan, file tertinggal berstatus `diproses` selamanya (server restart menandainya `gagal` lewat aturan bagian 8) — sifat ini tidak diselesaikan khusus oleh F-RETRY.
@@ -405,17 +404,17 @@ Kode error batch dan soal (bagian 4, 9):
 | `BATAS_BATCH_AKTIF_TERCAPAI` | 400 | "Batas batch aktif untuk akun Free telah tercapai. Upgrade ke Pro untuk batch tidak terbatas." |
 | `KUNCI_KOSONG` | 400 | "Kunci jawaban tidak boleh kosong" |
 | `KUNCI_MENGANDUNG_EMOJI` | 400 | "Kunci jawaban tidak boleh mengandung emoji." |
-| `BATAS_SOAL_TERLAMPAUI` | 400 | "Sudah mencapai jumlah maksimal N soal per batch." (N = 15 untuk Free, 30 untuk Pro) |
-| `SOAL_SETELAH_JAWABAN` | 400 | "Soal tidak dapat ditambah setelah jawaban diunggah." |
+| `BATAS_SOAL_TERLAMPAUI` | 400 | "Sudah mencapai jumlah maksimal N kunci jawaban per batch." (N = 15 untuk Free, 30 untuk Pro) |
+| `SOAL_SETELAH_JAWABAN` | 400 | "Kunci jawaban tidak dapat ditambah setelah jawaban diunggah." |
 | `GAGAL_BUAT_BATCH` | 500 | "Gagal membuat batch, silakan coba lagi" |
 | `GAGAL_UBAH_NAMA_BATCH` | 500 | "Gagal mengubah nama batch, silakan coba lagi" |
-| `GAGAL_TAMBAH_SOAL` | 500 | "Gagal menambah soal, silakan coba lagi." |
+| `GAGAL_TAMBAH_SOAL` | 500 | "Gagal menambah kunci jawaban, silakan coba lagi." |
 
 Kode error unggah jawaban (bagian 4, 9):
 
 | Kode | Status | Pesan |
 |---|---|---|
-| `BELUM_ADA_SOAL` | 400 | "Tambahkan minimal satu soal sebelum mengunggah jawaban." |
+| `BELUM_ADA_SOAL` | 400 | "Tambahkan minimal satu kunci jawaban sebelum mengunggah jawaban." |
 | `MAKS_FILE_TERLAMPAUI` | 400 | "Maksimal 10 file per unggahan." |
 | `BATAS_JAWABAN_TERLAMPAUI` | 400 | Free: "Upload ditolak: batas jawaban akun Free adalah 15, tersisa N slot. Kurangi jumlah file atau upgrade ke Pro." / Pro: "Upload ditolak: batas jawaban akun Pro adalah 50, tersisa N slot. Kurangi jumlah file." |
 | `TIDAK_ADA_FILE` | 400 | "Pilih minimal satu file untuk diunggah." |
@@ -661,6 +660,6 @@ Item di sini TIDAK BOLEH diimplementasikan berdasarkan asumsi. Angkat saat Plan 
 | 2026-12-02 | Perapian dokumentasi (tanpa perubahan kode): penomoran ulang menjadi 32 FR tanpa celah dan hapus label persetujuan; selaraskan pembagian peran SPEC/UI/README/STYLE/CLAUDE, ringkas SPEC bagian 11 beserta alasannya, kurangi pengulangan pesan galat dan teks layar di SPEC bagian 9 dan UI.md, serta ringkas changelog bagian 14. |
 | 2026-12-04 | Pemasaran dan Kebijakan Privasi dikeluarkan dari FR (halaman pendukung, bukan FR atau UC), total jadi 31 FR, FR28–FR32 menjadi FR27–FR31. |
 | 2026-12-05 | Verifikasi email kode 6 angka pada registrasi (FR1): tabel `Verifikasi_Pendaftaran`, `POST /daftar` hanya mengirim kode, endpoint `/verifikasi-email` dan `/kirim-ulang-kode`, 4 kode galat baru, pembersihan oportunistik, halaman `/verifikasi-email` (lihat bagian 5, 6, 10, `docs/UI.md`). |
-| 2026-12-06 | Perbaiki inisial nama agar aman terhadap emoji (bilah atas, Profil) dan tolak emoji pada kunci jawaban saat Simpan Kunci Jawaban (FR4, F-KUNCI): kode galat `KUNCI_MENGANDUNG_EMOJI`, simbol ilmiah tetap diterima (lihat bagian 9, 10, `docs/UI.md`). |
+| 2026-12-06 | Perbaiki inisial nama agar aman terhadap emoji, tolak emoji pada kunci jawaban (`KUNCI_MENGANDUNG_EMOJI`), ganti istilah UI "soal" menjadi "kunci jawaban" (tab Kunci dan Jawaban, pesan galat terkait), dan tambah tombol "Unduh Template" (`Template_Kunci_Jawaban.pdf`) di form kunci (FR4–FR7, lihat bagian 9, 10, `docs/UI.md`). |
 | 2026-12-06 | Atur Ulang Password memeriksa token saat halaman dibuka, bukan hanya saat Simpan (FR1, F-RESET): endpoint baru `POST /api/auth/periksa-token-reset` (baca saja, tidak mengonsumsi token), keadaan memeriksa dengan spinner di frontend sebelum menampilkan form atau tampilan token tidak sah (lihat bagian 6, 9, 10, `docs/UI.md`). |
 | 2026-12-07 | Perbaiki F-RINGKASAN (FR21): `sisa_slot_jawaban` (sebelumnya `sisa_slot_jawaban_per_batch`) kini menjumlahkan sisa slot semua batch Aktif Pengajar (bukan hanya batch Aktif terbaru), agar akun Free dengan beberapa batch Aktif (bekas Pro) menampilkan sisa yang benar (lihat F-RINGKASAN, `docs/UI.md`). |

@@ -36,7 +36,7 @@ const TAB_SOAL = "soal";
 const TAB_DASHBOARD = "dashboard";
 
 const DAFTAR_TAB = [
-  { id: TAB_SOAL, label: "Soal dan Jawaban" },
+  { id: TAB_SOAL, label: "Kunci dan Jawaban" },
   { id: TAB_DASHBOARD, label: "Dashboard Hasil Koreksi" },
 ];
 
@@ -540,9 +540,7 @@ function HalamanBatch() {
             className="flex flex-col gap-6"
           >
             <section className="flex flex-col gap-4 rounded-lg border border-garis bg-permukaan p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-teks">
-                Soal dan Kunci Jawaban
-              </h2>
+              <h2 className="text-lg font-semibold text-teks">Kunci Jawaban</h2>
 
               {pesanSukses &&
                 !formTerbuka &&
@@ -569,7 +567,7 @@ function HalamanBatch() {
                       className="flex flex-col gap-1 rounded-lg border border-garis bg-permukaan p-4"
                     >
                       <h3 className="font-semibold text-teks">
-                        Soal {soal.no_soal}
+                        Kunci Jawaban Soal ke-{soal.no_soal}
                       </h3>
                       <p className="whitespace-pre-wrap text-teks">
                         {soal.kunci_jawaban}
@@ -586,11 +584,14 @@ function HalamanBatch() {
                     noValidate
                     className="flex flex-col gap-4 border-t border-garis pt-4"
                   >
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-sm font-semibold text-teks">
-                        Soal {daftarSoal.length + 1}: Kunci Jawaban
-                      </span>
-                      <div>
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="kunci_jawaban"
+                        className="text-sm font-semibold text-teks"
+                      >
+                        Kunci Jawaban Soal ke-{daftarSoal.length + 1}
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="file"
                           ref={refInputFileKunci}
@@ -616,7 +617,20 @@ function HalamanBatch() {
                           )}
                           Upload File
                         </button>
+                        <a
+                          href="/Template_Kunci_Jawaban.pdf"
+                          download="Template_Kunci_Jawaban.pdf"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks"
+                        >
+                          <Download className="size-4" aria-hidden="true" />
+                          Unduh Template
+                        </a>
                       </div>
+                      <p className="text-sm leading-5 text-teks-redup">
+                        Satu berkas untuk satu kunci jawaban soal. Isi hanya
+                        kunci jawabannya (tanpa pertanyaan), simpan sebagai PDF,
+                        lalu unggah.
+                      </p>
                       <textarea
                         id="kunci_jawaban"
                         ref={refKunciTextarea}
@@ -632,7 +646,7 @@ function HalamanBatch() {
                         }
                         className="w-full rounded-lg border border-garis bg-permukaan p-3 text-teks aria-invalid:border-kurang-mirip textarea-kunci-jawaban"
                       />
-                    </label>
+                    </div>
                     {kesalahanSoal && (
                       <PesanForm
                         varian="galat"
@@ -669,7 +683,7 @@ function HalamanBatch() {
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks"
                     >
                       <Plus className="size-4" aria-hidden="true" />
-                      Tambah Soal
+                      Tambah Kunci Jawaban
                     </button>
                   </div>
                 ))}
