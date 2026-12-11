@@ -361,7 +361,7 @@ function HalamanBatch() {
         </Link>
         <div
           role="alert"
-          className="flex flex-col items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+          className="flex flex-col items-start gap-2 rounded-lg bg-galat-latar px-4 py-3 text-sm leading-5 text-galat"
         >
           <p>{kesalahan || PESAN_KODE.KONEKSI_TERPUTUS}</p>
           <Link to="/" className="font-semibold underline">
@@ -473,7 +473,7 @@ function HalamanBatch() {
                 setKodeKesalahanEkspor(null);
                 aksi.pilihHapus(batch);
               }}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-kurang-mirip aria-disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-galat aria-disabled:opacity-50"
             >
               <Trash2 className="size-4" aria-hidden="true" />
               Hapus Batch
@@ -655,7 +655,7 @@ function HalamanBatch() {
                         aria-describedby={
                           kesalahanSoal ? "galat-kunci" : undefined
                         }
-                        className="w-full rounded-lg border border-garis bg-permukaan p-3 text-teks aria-invalid:border-kurang-mirip textarea-kunci-jawaban"
+                        className="w-full rounded-lg border border-garis bg-permukaan p-3 text-teks aria-invalid:border-galat textarea-kunci-jawaban"
                       />
                     </div>
                     {kesalahanSoal && (

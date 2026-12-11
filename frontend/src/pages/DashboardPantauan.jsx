@@ -131,9 +131,9 @@ function DashboardPantauan() {
           label: "File Gagal",
           nilai: formatAngka(data.jumlah_file_gagal),
           ikon: FileX,
-          warnaGaris: "bg-kurang-mirip",
-          kelasIkon: "bg-kurang-mirip-latar text-kurang-mirip",
-          kelasNilai: "text-kurang-mirip",
+          warnaGaris: "bg-galat",
+          kelasIkon: "bg-galat-latar text-galat",
+          kelasNilai: "text-galat",
         },
       ]
     : [];

@@ -212,7 +212,7 @@ function Invoice() {
           className="flex flex-col items-center gap-4 rounded-lg border border-garis bg-permukaan p-8 text-center shadow-sm"
         >
           <CircleAlert
-            className="size-8 text-kurang-mirip"
+            className="size-8 text-galat"
             aria-hidden="true"
           />
           <p className="text-base leading-6">

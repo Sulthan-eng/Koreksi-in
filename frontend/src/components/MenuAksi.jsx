@@ -97,7 +97,7 @@ function MenuAksi({ label, aksi, nonaktif = false, refTombol }) {
               ref={(elemen) => (itemRefs.current[indeks] = elemen)}
               onClick={() => pilihItem(item)}
               className={`flex min-h-11 items-center rounded-md px-3 text-left hover:bg-biru-muda focus-visible:bg-biru-muda ${
-                item.varian === "merusak" ? "text-kurang-mirip" : "text-teks"
+                item.varian === "merusak" ? "text-galat" : "text-teks"
               }`}
             >
               {item.label}

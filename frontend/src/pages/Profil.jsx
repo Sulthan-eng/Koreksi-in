@@ -255,7 +255,7 @@ function Profil() {
       ) : !dibuatPada ? (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+          className="flex items-start gap-2 rounded-lg bg-galat-latar px-4 py-3 text-sm leading-5 text-galat"
         >
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{PESAN_KODE.GAGAL_MUAT_PROFIL}</span>

@@ -16,7 +16,7 @@ const VARIAN_LENCANA = {
   },
   gagal: {
     teks: "Gagal",
-    kelas: "bg-kurang-mirip-latar text-kurang-mirip",
+    kelas: "bg-galat-latar text-galat",
   },
 
   // Kategori kualitatif
@@ -31,6 +31,10 @@ const VARIAN_LENCANA = {
   kurang_mirip: {
     teks: "Kurang Mirip",
     kelas: "bg-kurang-mirip-latar text-kurang-mirip",
+  },
+  tidak_mirip: {
+    teks: "Tidak Mirip",
+    kelas: "bg-tidak-mirip-latar text-tidak-mirip",
   },
 
   // Status langganan

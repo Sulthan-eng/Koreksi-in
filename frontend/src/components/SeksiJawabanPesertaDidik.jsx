@@ -465,7 +465,7 @@ function SeksiJawabanPesertaDidik({
                   ref={refGalatSlot}
                   tabIndex={-1}
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+                  className="flex items-start gap-2 rounded-lg bg-galat-latar px-4 py-3 text-sm leading-5 text-galat"
                 >
                   <CircleAlert
                     className="mt-0.5 size-4 shrink-0"
@@ -504,7 +504,7 @@ function SeksiJawabanPesertaDidik({
                   ref={refGalatTengah}
                   tabIndex={-1}
                   role="alert"
-                  className="rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+                  className="rounded-lg bg-galat-latar px-4 py-3 text-sm leading-5 text-galat"
                 >
                   {pesanGagalTengah}
                 </p>
@@ -515,7 +515,7 @@ function SeksiJawabanPesertaDidik({
                   ref={refGalatUmum}
                   tabIndex={-1}
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+                  className="flex items-start gap-2 rounded-lg bg-galat-latar px-4 py-3 text-sm leading-5 text-galat"
                 >
                   <CircleAlert
                     className="mt-0.5 size-4 shrink-0"
@@ -577,7 +577,7 @@ function SeksiJawabanPesertaDidik({
                   <li
                     key={item.id}
                     className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-lg border bg-permukaan p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:gap-4 ${
-                      item.galatFile ? "border-kurang-mirip" : "border-garis"
+                      item.galatFile ? "border-galat" : "border-garis"
                     }`}
                   >
                     <div className="max-lg:contents lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-2 lg:pt-7">
@@ -613,7 +613,7 @@ function SeksiJawabanPesertaDidik({
                         </span>
                       )}
                       {item.galatFile && (
-                        <span className="flex items-start gap-2 text-sm leading-5 text-kurang-mirip max-lg:col-span-2 max-lg:row-start-2">
+                        <span className="flex items-start gap-2 text-sm leading-5 text-galat max-lg:col-span-2 max-lg:row-start-2">
                           <CircleAlert
                             className="mt-0.5 size-4 shrink-0"
                             aria-hidden="true"
@@ -643,7 +643,7 @@ function SeksiJawabanPesertaDidik({
                           }
                           className={`h-11 w-full min-w-0 rounded-lg border bg-permukaan px-3 text-teks aria-disabled:bg-latar aria-disabled:text-teks-redup ${
                             item.galatNama
-                              ? "border-kurang-mirip"
+                              ? "border-galat"
                               : "border-garis"
                           }`}
                         />
@@ -655,7 +655,7 @@ function SeksiJawabanPesertaDidik({
                             refGalatNama.current[item.id] = el;
                           }}
                           tabIndex={-1}
-                          className="text-sm leading-5 text-kurang-mirip"
+                          className="text-sm leading-5 text-galat"
                         >
                           {item.galatNama}
                         </p>
@@ -673,7 +673,7 @@ function SeksiJawabanPesertaDidik({
                         if (sedangUpload) return;
                         hapusBaris(index);
                       }}
-                      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-garis bg-permukaan text-kurang-mirip aria-disabled:cursor-not-allowed aria-disabled:opacity-60 max-lg:col-start-2 max-lg:row-start-1 lg:col-start-3 lg:row-start-1 lg:mt-7"
+                      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-garis bg-permukaan text-galat aria-disabled:cursor-not-allowed aria-disabled:opacity-60 max-lg:col-start-2 max-lg:row-start-1 lg:col-start-3 lg:row-start-1 lg:mt-7"
                     >
                       <Trash2 className="size-5" aria-hidden="true" />
                     </button>
@@ -687,7 +687,7 @@ function SeksiJawabanPesertaDidik({
                   ref={refGalatSlot}
                   tabIndex={-1}
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+                  className="flex items-start gap-2 rounded-lg bg-galat-latar px-4 py-3 text-sm leading-5 text-galat"
                 >
                   <CircleAlert
                     className="mt-0.5 size-4 shrink-0"
@@ -703,7 +703,7 @@ function SeksiJawabanPesertaDidik({
                   ref={refGalatBermasalah}
                   tabIndex={-1}
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg bg-kurang-mirip-latar px-4 py-3 text-sm leading-5 text-kurang-mirip"
+                  className="flex items-start gap-2 rounded-lg bg-galat-latar px-4 py-3 text-sm leading-5 text-galat"
                 >
                   <CircleAlert
                     className="mt-0.5 size-4 shrink-0"
@@ -756,7 +756,7 @@ function SeksiJawabanPesertaDidik({
           )}
 
           {kesalahanStatus && (
-            <p role="alert" className="text-sm leading-5 text-kurang-mirip">
+            <p role="alert" className="text-sm leading-5 text-galat">
               {kesalahanStatus}
             </p>
           )}
@@ -817,7 +817,7 @@ function SeksiJawabanPesertaDidik({
                           </span>
                           {fileJawaban.status_proses === "gagal" &&
                             fileJawaban.pesan_error && (
-                              <span className="block text-sm leading-5 text-kurang-mirip">
+                              <span className="block text-sm leading-5 text-galat">
                                 {fileJawaban.pesan_error}
                               </span>
                             )}

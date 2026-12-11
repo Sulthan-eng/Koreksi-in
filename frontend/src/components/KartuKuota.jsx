@@ -10,14 +10,14 @@ import {
 const KELAS_BILAH = {
   normal: "bg-biru-utama",
   "mendekati-batas": "bg-cukup-mirip",
-  "hampir-habis": "bg-kurang-mirip",
-  "batas-tercapai": "bg-kurang-mirip",
+  "hampir-habis": "bg-galat",
+  "batas-tercapai": "bg-galat",
 };
 
 const KELAS_LENCANA = {
   "mendekati-batas": "bg-cukup-mirip-latar text-cukup-mirip",
-  "hampir-habis": "bg-kurang-mirip-latar text-kurang-mirip",
-  "batas-tercapai": "bg-kurang-mirip-latar text-kurang-mirip",
+  "hampir-habis": "bg-galat-latar text-galat",
+  "batas-tercapai": "bg-galat-latar text-galat",
 };
 
 function KartuKuota({ kuota }) {

@@ -7,7 +7,7 @@ const KELAS_UTAMA =
 const KELAS_SEKUNDER =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-teks disabled:opacity-50";
 const KELAS_SEKUNDER_MERUSAK =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-kurang-mirip disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-permukaan px-4 font-semibold text-galat disabled:opacity-50";
 
 function DialogKonfirmasi({
   terbuka,

@@ -9,7 +9,7 @@ export const OPSI_URUTAN_HASIL = [
   { nilai: "skor_turun", label: "Skor kemiripan (tertinggi)" },
   { nilai: "skor_naik", label: "Skor kemiripan (terendah)" },
   { nilai: "kategori_terbaik", label: "Kategori (Sangat Mirip dulu)" },
-  { nilai: "kategori_terendah", label: "Kategori (Kurang Mirip dulu)" },
+  { nilai: "kategori_terendah", label: "Kategori (Tidak Mirip dulu)" },
 ];
 
 export const KOLOM_URUT_HASIL = {
@@ -40,9 +40,10 @@ export const KOLOM_URUT_HASIL = {
 };
 
 const BOBOT_KATEGORI = {
-  sangat_mirip: 3,
-  cukup_mirip: 2,
-  kurang_mirip: 1,
+  sangat_mirip: 4,
+  cukup_mirip: 3,
+  kurang_mirip: 2,
+  tidak_mirip: 1,
 };
 
 const PEMBANDING_NAMA = new Intl.Collator("id", {

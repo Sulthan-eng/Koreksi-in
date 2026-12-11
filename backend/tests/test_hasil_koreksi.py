@@ -472,7 +472,7 @@ async def test_edit_teks_ocr_sama_tapi_hitung_ulang_true_panggil_judge_lagi(
     assert response.status_code == 200
     body = response.json()
     assert body["skor_sistem"] == 10
-    assert body["kategori"] == "kurang_mirip"
+    assert body["kategori"] == "tidak_mirip"
     assert body["skor_hitung_ulang"] is False
     judge_mock.assert_awaited_once()
 

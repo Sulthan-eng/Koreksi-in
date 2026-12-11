@@ -34,6 +34,11 @@ const CONTOH_HASIL_KOREKSI = [
     skor: 32,
     varianKategori: "kurang_mirip",
   },
+  {
+    nama: "Dimas Saputra",
+    skor: 8,
+    varianKategori: "tidak_mirip",
+  },
 ];
 
 const LANGKAH_CARA_KERJA = [
@@ -59,7 +64,7 @@ const LANGKAH_CARA_KERJA = [
 
 const BARIS_PERBANDINGAN = [
   { fitur: "Batch aktif", free: "1", pro: "Tidak dibatasi" },
-  { fitur: "Soal per batch", free: "15", pro: "30" },
+  { fitur: "Kunci jawaban per batch", free: "15", pro: "50" },
   { fitur: "Jawaban peserta didik per batch", free: "15", pro: "50" },
 ];
 
@@ -282,7 +287,7 @@ function Pemasaran() {
                       Dashboard Hasil Koreksi
                     </p>
                     <span className="rounded-full bg-biru-muda px-2.5 py-0.5 text-xs font-semibold text-biru-utama">
-                      3 Peserta Didik
+                      4 Peserta Didik
                     </span>
                   </div>
                   <div className="overflow-x-auto">
@@ -315,13 +320,13 @@ function Pemasaran() {
                             key={baris.nama}
                             className="border-b border-garis last:border-b-0"
                           >
-                            <td className="py-3 pr-3 font-semibold whitespace-nowrap text-teks">
+                            <td className="py-2.5 pr-3 font-semibold whitespace-nowrap text-teks">
                               {baris.nama}
                             </td>
-                            <td className="py-3 pr-3 text-center text-teks">
+                            <td className="py-2.5 pr-3 text-center text-teks">
                               {baris.skor}
                             </td>
-                            <td className="py-3">
+                            <td className="py-2.5">
                               <Lencana varian={baris.varianKategori} />
                             </td>
                           </tr>
@@ -425,15 +430,10 @@ function Pemasaran() {
                   Skor kemiripan dan kategori
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  <span className="inline-flex items-center rounded-full bg-sangat-mirip-latar px-2.5 py-0.5 text-sm font-semibold leading-5 text-sangat-mirip">
-                    Sangat Mirip
-                  </span>
-                  <span className="inline-flex items-center rounded-full bg-cukup-mirip-latar px-2.5 py-0.5 text-sm font-semibold leading-5 text-cukup-mirip">
-                    Cukup Mirip
-                  </span>
-                  <span className="inline-flex items-center rounded-full bg-kurang-mirip-latar px-2.5 py-0.5 text-sm font-semibold leading-5 text-kurang-mirip">
-                    Kurang Mirip
-                  </span>
+                  <Lencana varian="sangat_mirip" />
+                  <Lencana varian="cukup_mirip" />
+                  <Lencana varian="kurang_mirip" />
+                  <Lencana varian="tidak_mirip" />
                 </div>
                 <p className="text-sm leading-5 text-teks-redup">
                   Skor sebagai rekomendasi, bukan nilai akhir.

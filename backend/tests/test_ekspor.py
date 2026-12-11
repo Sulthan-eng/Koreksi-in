@@ -342,11 +342,11 @@ async def test_ekspor_struktur_isi_urutan_nilai_akhir_kosong_dan_rata_rata(
     # Rata-rata = (80 + 90 + 0) / 3 = 56.67
     await _buat_hasil(db_session, p1.id_file, id_soal_1, 80, Kategori.SANGAT_MIRIP, None)
     await _buat_hasil(db_session, p1.id_file, id_soal_2, 60, Kategori.CUKUP_MIRIP, 90)
-    await _buat_hasil(db_session, p1.id_file, id_soal_3, 0, Kategori.KURANG_MIRIP, None)
+    await _buat_hasil(db_session, p1.id_file, id_soal_3, 0, Kategori.TIDAK_MIRIP, None)
 
-    # Budi: Soal 1 (85, revisi 0 -> pakai 0!), Soal 2 (100, belum revisi), Soal 3 (None, None)
+    # Budi: Soal 1 (30, revisi 0 -> pakai 0!), Soal 2 (100, belum revisi), Soal 3 (None, None)
     # Rata-rata = (0 + 100) / 2 = 50
-    await _buat_hasil(db_session, p2.id_file, id_soal_1, 85, Kategori.SANGAT_MIRIP, 0)
+    await _buat_hasil(db_session, p2.id_file, id_soal_1, 30, Kategori.KURANG_MIRIP, 0)
     await _buat_hasil(db_session, p2.id_file, id_soal_2, 100, Kategori.SANGAT_MIRIP, None)
     await _buat_hasil(db_session, p2.id_file, id_soal_3, None, None, None)
 
@@ -397,7 +397,7 @@ async def test_ekspor_struktur_isi_urutan_nilai_akhir_kosong_dan_rata_rata(
     assert _nilai_sel(wb, "H3") == "Cukup Mirip"
     assert _nilai_sel(wb, "I3") == 90
     assert _nilai_sel(wb, "J3") == 0  # Skor 0 bukan kosong
-    assert _nilai_sel(wb, "K3") == "Kurang Mirip"
+    assert _nilai_sel(wb, "K3") == "Tidak Mirip"
     assert _nilai_sel(wb, "L3") is None
     assert _nilai_sel(wb, "M3") == 56.67
 
@@ -405,8 +405,8 @@ async def test_ekspor_struktur_isi_urutan_nilai_akhir_kosong_dan_rata_rata(
     assert _nilai_sel(wb, "A4") == 2
     assert _nilai_sel(wb, "B4") == "Budi"
     assert _nilai_sel(wb, "C4") == "Selesai"
-    assert _nilai_sel(wb, "D4") == 85
-    assert _nilai_sel(wb, "E4") == "Sangat Mirip"
+    assert _nilai_sel(wb, "D4") == 30
+    assert _nilai_sel(wb, "E4") == "Kurang Mirip"
     assert _nilai_sel(wb, "F4") == 0  # Nilai Akhir 0 sah & dipakai untuk Rata-rata
     assert _nilai_sel(wb, "G4") == 100
     assert _nilai_sel(wb, "H4") == "Sangat Mirip"

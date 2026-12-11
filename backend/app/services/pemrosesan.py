@@ -45,9 +45,11 @@ PESAN_GAGAL_UMUM = "Gagal membaca file, silakan coba lagi."
 def kategori_dari_skor(skor: int) -> Kategori:
     if skor >= 80:
         return Kategori.SANGAT_MIRIP
-    if skor >= 40:
+    if skor >= 50:
         return Kategori.CUKUP_MIRIP
-    return Kategori.KURANG_MIRIP
+    if skor >= 11:
+        return Kategori.KURANG_MIRIP
+    return Kategori.TIDAK_MIRIP
 
 
 @dataclass(frozen=True)
@@ -351,7 +353,7 @@ async def _jalankan_gemini_grup(grup: list[_Berkas], soal_list: list[_DataSoal])
             key = f"{i}:{s.no_soal}"
             teks = teks_per_item.get(key, "")
             if not teks.strip():
-                teks_disimpan, skor, kategori = "", 0, Kategori.KURANG_MIRIP
+                teks_disimpan, skor, kategori = "", 0, kategori_dari_skor(0)
             elif key in skor_per_item:
                 skor = skor_per_item[key]
                 teks_disimpan, kategori = teks, kategori_dari_skor(skor)

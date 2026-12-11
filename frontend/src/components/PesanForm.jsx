@@ -9,8 +9,8 @@ const VARIAN_PESAN = {
   },
   galat: {
     role: "alert",
-    warna: "text-kurang-mirip",
-    latar: "bg-kurang-mirip-latar",
+    warna: "text-galat",
+    latar: "bg-galat-latar",
   },
   netral: {
     warna: "text-teks",
