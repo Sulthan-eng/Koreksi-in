@@ -24,9 +24,9 @@ primary_region = "sin"
   # boot berikutnya dan dapat dicoba lagi lewat "Coba Lagi" (SPEC bagian 8).
   # Sebelum demo atau penilaian, kembalikan ke auto_stop_machines = "off" dan
   # min_machines_running = 1.
-  auto_stop_machines = "off"
+  auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
 
   [[http_service.checks]]
     method = "GET"
